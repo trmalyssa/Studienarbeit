@@ -53,7 +53,8 @@ const ZIEL_RUNDEN = 3;          // das Ziel muss in den letzten 3 Runden (10 bis
                                 // (alle Texte im Spiel leiten sich aus diesem Wert ab: siehe zielFenster())
 const STARTBUDGET = 8000;
 const GRUNDEINKOMMEN = 1200;    // fester Anteil pro Runde
-const EINKOMMEN_FAKTOR = 0.9;   // Anteil aus Tourismus × Wirtschaft (je in %)
+const EINKOMMEN_FAKTOR = 0.65;  // Anteil aus Tourismus × Wirtschaft (je in %); bewusst knapp, damit auch
+                                // späte Runden Entscheidungen verlangen (vorher 0,9: bis zu 39.000 € blieben übrig)
 const KOSTEN_FAKTOR = 1.5;      // Preisniveau aller Maßnahmen (Knappheit des Budgets)
 
 // Kennzahlen nähern sich ihrem Richtwert: pro Runde wird dieser Anteil der
@@ -72,7 +73,8 @@ const UEBERLAUFEN = 0.5;
 // Müll in Teilen pro 100 m Strand
 const MUELL_START = 250;        // Ausgangslage, nahe am OSPAR-Median 2018–2020 (252)
 const MUELL_SCHWELLE = 20;      // EU-Schwellenwert: unter 20 Teile = guter Umweltzustand
-const MUELL_ABTRAG = 0.5;       // Anteil des Bestands, der pro Runde natürlich verschwindet (Wellen, Wind, Gezeiten)
+const MUELL_ABTRAG = 0.5;       // Anteil des Bestands, den Wellen, Wind und Gezeiten pro Runde vom Strand holen.
+                                // Im Spiel neutral dargestellt: Der Müll ist nicht weg, sondern wieder im Meer.
 // Neuer Müll pro Runde aus drei Quellen (ohne Maßnahmen). Der Strand-Anteil
 // gilt bei Tourismus 60 %; zur Hälfte wächst er mit der Zahl der Gäste.
 const EINTRAG_GRUND = { strand: 15, meer: 12.5, land: 15.5 };
@@ -106,7 +108,7 @@ const STARTWERTE = {
 // (foerderaufruf, foerderHinweis, Etikett „gefördert“), den nur ein Ereignis auslöst.
 const EREIGNISSE_AKTIV = false;
 // Zufallsereignisse: so viele, in diesen Runden. Level 1 bleibt ereignisfrei,
-// in Level 3 bleibt Zeit, den guten Umweltzustand zu stabilisieren.
+// in Level 3 bleibt Zeit, das Nachhaltigkeitsziel zu stabilisieren.
 const EREIGNIS_RUNDEN = { von: 4, bis: 8, anzahl: 4 };
 
 // kostenFaktor: Preisnachlass oder -aufschlag auf alle Maßnahmen in diesem Level.
@@ -126,10 +128,32 @@ const SAEULEN = [
   { id: "sozial",    name: "Soziales", untertitel: "Akzeptanz der Bevölkerung" }
 ];
 const ZURUECKSTELLEN = "zurueckstellen";   // Entscheidung: in dieser Säule nichts umsetzen
-const ANGEBOT_PRO_SAEULE = 3;              // so viele Maßnahmen werden je Säule angeboten
 
 // Reihenfolge der Regionen; jede Runde gelten die Ökologie-Maßnahmen für einen dieser Bereiche
 const REGIONEN_FOLGE = ["strand", "meer", "land"];
+
+// Feste Angebotstabelle: welche Maßnahmen in welcher Runde zur Wahl stehen (Index 0 = Runde 1).
+// Sie hängt nicht von den eigenen Entscheidungen ab. Deshalb stimmen die Etiketten „wieder in Runde X“
+// und „letzte Gelegenheit“ immer, und man kann auf eine Maßnahme sparen. Bereits umgesetzte Maßnahmen
+// (außer wiederholbaren) fallen aus dem Angebot heraus.
+// Regeln beim Zusammenstellen:
+// - Ökologie folgt dem Bereich der Runde (Strand → Meer → Land), jede Maßnahme kommt zwei- bis dreimal.
+// - Ökonomie mischt in jeder Runde Wachstum (mit Nebenwirkungen) und grünere Wege.
+// - Soziales wechselt im Takt von sechs Runden, jede Maßnahme kommt sechsmal.
+const ANGEBOT_PLAN = [
+  /* 1 Strand */ { oeko: ["schilder", "kontrollen", "brutschutz"],        oekonomie: ["kreuzfahrt", "quoten", "fischmarkt"],      sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
+  /* 2 Meer   */ { oeko: ["netzrueckgabe", "schutzgebiet", "flugrouten"], oekonomie: ["flugverkehr", "gewerbe", "oekotourismus"], sozial: ["buergerdialog", "umweltbildung", "schallschutz"] },
+  /* 3 Land   */ { oeko: ["pfand", "muellfaenger", "abwasser"],           oekonomie: ["quoten", "windpark", "fischmarkt"],        sozial: ["umweltbildung", "schallschutz", "umstiegshilfe"] },
+  /* 4 Strand */ { oeko: ["schilder", "kontrollen", "strandreinigung"],   oekonomie: ["kreuzfahrt", "gewerbe", "hotels"],         sozial: ["schallschutz", "umstiegshilfe", "fischerkooperation"] },
+  /* 5 Meer   */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"], oekonomie: ["flugverkehr", "oekotourismus", "kurtaxe"], sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
+  /* 6 Land   */ { oeko: ["muellfaenger", "abwasser", "aue"],             oekonomie: ["co2ausgleich", "windpark", "fischmarkt"],  sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] },
+  /* 7 Strand */ { oeko: ["kontrollen", "brutschutz", "strandreinigung"], oekonomie: ["quoten", "hotels", "kurtaxe"],             sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
+  /* 8 Meer   */ { oeko: ["netzrueckgabe", "flugrouten", "hafenabfall"],  oekonomie: ["kreuzfahrt", "co2ausgleich", "oekotourismus"], sozial: ["buergerdialog", "umweltbildung", "schallschutz"] },
+  /* 9 Land   */ { oeko: ["pfand", "abwasser", "biokraftstoff"],          oekonomie: ["flugverkehr", "gewerbe", "windpark"],      sozial: ["umweltbildung", "schallschutz", "umstiegshilfe"] },
+  /* 10 Strand*/ { oeko: ["schilder", "brutschutz", "strandreinigung"],   oekonomie: ["quoten", "fischmarkt", "kurtaxe"],         sozial: ["schallschutz", "umstiegshilfe", "fischerkooperation"] },
+  /* 11 Meer  */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"], oekonomie: ["co2ausgleich", "hotels", "oekotourismus"], sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
+  /* 12 Land  */ { oeko: ["muellfaenger", "biokraftstoff", "aue"],        oekonomie: ["kreuzfahrt", "flugverkehr", "gewerbe"],    sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] }
+];
 
 // Darstellung der Bereiche: eigene Farbe und eigenes Symbol, damit sofort klar ist,
 // für welchen Bereich die Ökologie-Maßnahmen dieser Runde gelten (Etikett im Maßnahmen-Fenster)
@@ -166,7 +190,10 @@ const QUELLEN = [
   { id: "land",   name: "Flüsse und Hinterland" }
 ];
 
-// Mindestwerte des „guten Umweltzustands“. Sie gelten in den letzten ZIEL_RUNDEN Runden gleichzeitig.
+// Mindestwerte des Nachhaltigkeitsziels. Sie gelten in den letzten ZIEL_RUNDEN Runden gleichzeitig.
+// (Früher hieß das Ziel „guter Umweltzustand“. Dieser Begriff der EU-Meeresstrategie-Rahmenrichtlinie ist aber
+// rein ökologisch definiert; das Ziel des Spiels umfasst auch Wirtschaft, Tourismus und Akzeptanz. Für den
+// Strandmüll gilt weiter der EU-Schwellenwert des guten Umweltzustands.)
 // Die Werte sind so gesetzt, dass mehrere unterschiedliche Wege das Ziel erreichen (geprüft mit
 // tools/ziel-suche.js); höhere Werte machten es auf allen Wegen unerreichbar.
 const GUTER_ZUSTAND = { meeresgesundheit: 75, artenvielfalt: 75, wirtschaft: 55, tourismus: 50, akzeptanz: 55 };
@@ -194,20 +221,25 @@ const SAEULEN_KENNZAHLEN = {
   sozial:    { akzeptanz: 1 }
 };
 // Rundenscore = (1 − SCHWAECHSTE) × Mittelwert der drei Säulen + SCHWAECHSTE × schwächste Säule.
-// So lässt sich ein Defizit in einer Säule durch die anderen nur zur Hälfte ausgleichen
-// („starke Nachhaltigkeit“: Natur, Wirtschaft und Gesellschaft sind nicht beliebig austauschbar).
+// So lässt sich ein Defizit in einer Säule durch die anderen nur teilweise ausgleichen: Mindeststandards für
+// alle drei Säulen. Das ist NICHT „starke Nachhaltigkeit“ im fachlichen Sinn (dort ist Naturkapital nicht
+// ersetzbar, die Ökologie bildet eine feste Grenze); die Spielinfo und die Quizfrage erklären den Unterschied.
 const SAEULEN_SCHWAECHSTE = 0.6;
 
 // Sollkurs als Stützpunkte [Runde, Sollwert]; dazwischen wird linear gerechnet, danach gilt der letzte Wert.
 // Die Werte stammen aus dem Balancing-Test (tools/kurs-ableiten.js) und werden dort geprüft:
-// Es muss mindestens ein Weg geben, der in allen 12 Runden auf Kurs liegt (= 100 Punkte).
+// Es muss mindestens ein Weg geben, der in allen 12 Runden auf Kurs liegt (≈ 100 Punkte).
+// Tourismus und Akzeptanz liegen nicht mehr unter ihren Startwerten (früher 52 und 56): Sonst waren Ökonomie
+// und Soziales fast immer „auf Kurs“, und nur die Ökologie entschied über den Score. Geprüft mit
+// 3.000 Zufallsspielen: Ökonomie ist jetzt in rund 11 %, Soziales in rund 18 % der Runden die schwächste Säule
+// (vorher 4 % und 8 %); der beste gefundene Weg erreicht 99,8 Punkte und das Nachhaltigkeitsziel.
 const KURS = {
   meeresgesundheit: [[0, 52],[1, 53],[2, 55],[3, 57],[4, 60],[5, 64],[6, 68],[7, 70],[8, 72],[9, 74],[10, 75]],
   artenvielfalt:    [[0, 52],[2, 52],[3, 53],[4, 57],[5, 61],[6, 65],[7, 69],[8, 72],[9, 74],[10, 75]],
   strandmuell:      [[0, 250],[1, 175],[2, 135],[3, 105],[4, 85],[5, 60],[6, 48],[7, 42],[8, 36],[9, 26],[10, 19]],   // Teile pro 100 m: weniger ist besser
   wirtschaft:       [[0, 50],[3, 51],[6, 54],[9, 56]],
-  tourismus:        [[0, 52]],
-  akzeptanz:        [[0, 56]]
+  tourismus:        [[0, 58],[6, 60],[9, 62]],
+  akzeptanz:        [[0, 62],[6, 60]]
 };
 
 const KENNZAHL_NAMEN = {
@@ -219,7 +251,7 @@ const KENNZAHL_NAMEN = {
   akzeptanz:        "Akzeptanz"
 };
 
-// Mindestbedingungen für den „guten Umweltzustand“.
+// Mindestbedingungen für das Nachhaltigkeitsziel.
 // s = Momentaufnahme einer Runde (siehe momentaufnahme)
 function mindestZiel(id, name, mindest) {
   return { id: id, text: name + " mind. " + mindest + " %",
@@ -765,13 +797,39 @@ const QUELLEN_FLUGVERKEHR = [
     url: "https://www.easa.europa.eu/en/node/130804" },
   { thema: "Anteil am Flugkraftstoff 2024 rund 0,3 %", name: "IATA nach International Airport Review, 2024",
     url: "https://www.internationalairportreview.com/news/232770/iata-reveals-saf-production-growth-in-2024-urges-acceleration-to-meet-decarbonisation-targets" },
-  { thema: "Werbung mit „klimaneutral“ durch Ausgleich", name: "IHK Dresden zur EmpCo-Richtlinie",
-    url: "https://www.ihk.de/dresden/servicenavigation/presse-publikationen/meldungen/neue-gesetzliche-anforderungen-7174388" },
+  { thema: "Werbung mit „klimaneutral“ durch Ausgleich", name: "Richtlinie (EU) 2024/825 (EmpCo), EUR-Lex",
+    url: "https://eur-lex.europa.eu/eli/dir/2024/825/oj" },
   { thema: "Fluglärm unter Wasser", name: "Erbe et al., Marine Pollution Bulletin 2018",
     url: "https://agris.fao.org/search/en/records/65df83bc0f3e94b9e5d95dfa" },
   { thema: "Seehunde flüchten bei Störungen", name: "Nationalpark Wattenmeer, Wassersport-Faltblatt 2025",
     url: "https://www.nationalpark-wattenmeer.de/wp-content/uploads/2025/12/Wassersport-Folder-2025.pdf" }
 ];
+
+// Belege für Modell und Spielregeln (Pop-up „Quellen“). Die Stärke der einzelnen Wirkungen bleibt eine Annahme.
+const QUELLEN_MODELL = [
+  { thema: "Startwert Strandmüll (rund 250 Teile pro 100 m, Median 2018 bis 2020 im Nordostatlantik)",
+    name: "OSPAR, Quality Status Report 2023: Marine Litter",
+    url: "https://oap.ospar.org/en/ospar-assessments/quality-status-reports/qsr-2023/thematic-assessments/marine-litter/pressures/" },
+  { thema: "Strandmüll in der Region Größere Nordsee (Median 205 Teile pro 100 m)",
+    name: "OSPAR, Beach Litter Technical Supplement, Region Greater North Sea",
+    url: "https://oap.ospar.org/media/filer_public/f8/08/f8085ceb-0252-432f-9053-11d94ab10277/beach_litter_technical_supplement_5_ospar_region_gns.pdf" },
+  { thema: "EU-Schwellenwert unter 20 Teile pro 100 m", name: "Gemeinsame Forschungsstelle der EU (JRC), 2020",
+    url: "https://publications.jrc.ec.europa.eu/repository/handle/JRC121707" },
+  { thema: "Begriff „guter Umweltzustand“", name: "Meeresstrategie-Rahmenrichtlinie 2008/56/EG, EUR-Lex",
+    url: "https://eur-lex.europa.eu/eli/dir/2008/56/oj" },
+  { thema: "Quellen des Mülls (Strand, Fischerei und Schifffahrt, Flüsse) als Orientierung für die Anteile",
+    name: "OSPAR, Quality Status Report 2023: Marine Litter (Thematic Assessment)",
+    url: "https://oap.ospar.org/media/filer_public/41/1b/411b78c2-cb52-46e6-b239-a38a00c38ed1/p00878_qsr2023_marine_litter_ta.pdf" },
+  { thema: "Drei Säulen der Nachhaltigkeit", name: "Brundtland-Bericht „Our Common Future“, 1987",
+    url: "https://sustainabledevelopment.un.org/content/documents/5987our-common-future.pdf" },
+  { thema: "Starke und schwache Nachhaltigkeit", name: "Ott und Döring (bpb, APuZ)",
+    url: "https://www.bpb.de/apuz/30431/der-schutz-des-naturerbes-als-postulat-der-zukunftsverantwortung" }
+];
+
+// Link auf eine Quelle { name, url } für Pop-ups
+function quelleLink(q) {
+  return '<a href="' + escapeHtml(q.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(q.name) + "</a>";
+}
 
 // ==========================================================
 // 3. EREIGNISSE (nur Daten)
@@ -907,6 +965,9 @@ const FOERDERPROGRAMME = [
 // (Füße der Figur). Aus den Aussagen wird jede Runde die wichtigste gewählt,
 // deren Bedingung zutrifft und die noch nicht gesagt wurde.
 // wenn(z, w): z = Spielzustand, w = aktive Wirkungen der Runde
+// wunsch: Maßnahme, die sich die Person wünscht. Solche Aussagen kommen nur in Runden, in denen diese
+//         Maßnahme im Angebot steht; das Anliegen-Fenster nennt sie dann als passende Maßnahme.
+// passt:  wie wunsch, aber die Aussage (eine Warnung) kommt auch ohne Angebot; der Hinweis nur mit.
 const PERSONEN = {
   strand: { name: "Merle", rolle: "betreibt den Strandkiosk", x: 70.3, y: 37, farbe: "#E2A92B", kleidung: "kiosk" },
   meer:   { name: "Jannik", rolle: "Kutterfischer im Hafen", x: 92.6, y: 56.5, farbe: "#1D4F8C", kleidung: "fischer" },
@@ -926,7 +987,7 @@ function belastungAbwasser(w) {
 
 const AUSSAGEN = {
   strand: [
-    { id: "akzeptanz", prio: 9, wenn: function (z) { return z.akzeptanz < 45; },
+    { id: "akzeptanz", passt: "buergerdialog", prio: 9, wenn: function (z) { return z.akzeptanz < 45; },
       text: "Viele hier haben das Gefühl, dass über ihre Köpfe hinweg entschieden wird. Wenn du erklärst, " +
         "warum die Maßnahmen nötig sind, ziehen die Leute eher mit." },
     { id: "ueberlaufen", prio: 8.5, wenn: function (z) { return z.kennzahlen.tourismus > TOURISMUS_GRENZE; },
@@ -960,10 +1021,10 @@ const AUSSAGEN = {
     { id: "nachschub", prio: 6, wenn: function (z) { return kuerzlich(z, "aufraeumen", 2) && z.eintrag.gesamt > 25; },
       text: "Nach der Aufräumaktion war der Strand wunderschön. Aber jede Woche wird neuer Müll angespült. " +
         "Woher kommt das eigentlich alles?" },
-    { id: "liegenlassen", prio: 5, wenn: function (z, w) { return w.eintragStrand > 0.9 && z.strandmuell > 80; },
+    { id: "liegenlassen", wunsch: "schilder", prio: 5, wenn: function (z, w) { return w.eintragStrand > 0.9 && z.strandmuell > 80; },
       text: "Jeden Morgen sammle ich Flaschen und Verpackungen vor meinem Kiosk auf. Viele Gäste lassen " +
         "ihren Müll einfach liegen, und Mülleimer gibt es kaum." },
-    { id: "aufklaerung", prio: 4, wenn: function (z) { return !istUmgesetzt(z, "umweltbildung"); },
+    { id: "aufklaerung", wunsch: "umweltbildung", prio: 4, wenn: function (z) { return !istUmgesetzt(z, "umweltbildung"); },
       text: "Viele Gäste wissen gar nicht, wie lange eine Plastikflasche im Meer bleibt. Vielleicht hilft " +
         "Aufklärung auf Dauer mehr als jeder Strafzettel." },
     { id: "sauber", prio: 3, wenn: function (z) { return z.strandmuell < 60; },
@@ -989,7 +1050,7 @@ const AUSSAGEN = {
     { id: "selektiv", prio: 6.8, wenn: function (z) { return kuerzlich(z, "selektivfang", 2); },
       text: "Die neuen Netze mit Fluchtfenstern kosten mich anfangs ein paar Kilo Fang. Dafür sehe ich " +
         "weniger Jungfische und Beifang an Bord. Ob das reicht, wenn die Bestände so klein sind?" },
-    { id: "netze", prio: 7, wenn: function (z) { return !istUmgesetzt(z, "netzrueckgabe"); },
+    { id: "netze", wunsch: "netzrueckgabe", prio: 7, wenn: function (z) { return !istUmgesetzt(z, "netzrueckgabe"); },
       text: "Bei jedem Sturm gehen Netze verloren, und ein kaputtes Netz zu entsorgen kostet uns Geld. " +
         "Gäbe es eine kostenlose Abgabe im Hafen, würden das viele nutzen." },
     { id: "schutzSorge", prio: 7.5, wenn: function (z) { return !istUmgesetzt(z, "schutzgebiet"); },
@@ -998,7 +1059,7 @@ const AUSSAGEN = {
     { id: "schutzErfolg", prio: 5, wenn: function (z) { return istUmgesetzt(z, "schutzgebiet") && z.kennzahlen.artenvielfalt >= 65; },
       text: "Am Rand des Schutzgebiets fange ich wieder größere Fische. Die Jungfische wachsen dort in " +
         "Ruhe auf. Damit hätte ich nicht gerechnet." },
-    { id: "rundfluege", prio: 6.6, wenn: function (z) { return !istUmgesetzt(z, "flugrouten"); },
+    { id: "rundfluege", wunsch: "flugrouten", prio: 6.6, wenn: function (z) { return !istUmgesetzt(z, "flugrouten"); },
       text: "Wenn ein Rundflug tief über die Sandbank zieht, robben alle Seehunde ins Wasser, auch die " +
         "Mütter mit ihren Jungen. Von oben sieht das bestimmt schön aus. Für die Tiere ist es Stress." },
     { id: "klar", prio: 3, wenn: function (z) { return z.kennzahlen.meeresgesundheit >= 80; },
@@ -1009,16 +1070,16 @@ const AUSSAGEN = {
         "hier die Lebensgrundlage." }
   ],
   land: [
-    { id: "akzeptanz", prio: 9, wenn: function (z) { return z.akzeptanz < 45; },
+    { id: "akzeptanz", passt: "buergerdialog", prio: 9, wenn: function (z) { return z.akzeptanz < 45; },
       text: "Im Werk heißt es, an der Küste wird über unsere Köpfe hinweg entschieden. Redet mit den Leuten, " +
         "bevor die nächste Auflage kommt." },
-    { id: "arbeit", prio: 8, wenn: function (z) { return z.kennzahlen.wirtschaft < 45; },
+    { id: "arbeit", passt: "umstiegshilfe", prio: 8, wenn: function (z) { return z.kennzahlen.wirtschaft < 45; },
       text: "Die Auftragslage ist schlecht, und jede neue Auflage macht es schwerer. Umweltschutz ist " +
         "wichtig, aber die Leute brauchen auch ihre Arbeit." },
     { id: "gewerbe", prio: 7.5, wenn: function (z) { return kuerzlich(z, "gewerbe", 2); },
       text: "Im neuen Gewerbegebiet wird eingestellt, das freut uns. Nur der Graben dahinter sieht nach " +
         "jedem Regen aus wie eine Müllkippe." },
-    { id: "fluglaerm", prio: 7.2, wenn: function (z) { return istUmgesetzt(z, "flugverkehr") && !istUmgesetzt(z, "schallschutz"); },
+    { id: "fluglaerm", wunsch: "schallschutz", prio: 7.2, wenn: function (z) { return istUmgesetzt(z, "flugverkehr") && !istUmgesetzt(z, "schallschutz"); },
       text: "Unsere Siedlung liegt genau in der Einflugschneise. Seit dem Ausbau weckt uns die erste Maschine " +
         "um sechs Uhr. Wenigstens bessere Fenster könnte die Gemeinde doch bezahlen." },
     { id: "co2ausgleich", prio: 6.8, wenn: function (z) { return kuerzlich(z, "co2ausgleich", 3); },
@@ -1030,13 +1091,13 @@ const AUSSAGEN = {
     { id: "aue", prio: 6.5, wenn: function (z) { return kuerzlich(z, "aue", 3); },
       text: "Wo früher der Bach im Betonbett lief, wachsen jetzt Weiden. Bis das Wasser wirklich klarer " +
         "wird, dauert es noch, aber die Kinder spielen schon wieder am Ufer." },
-    { id: "fluss", prio: 6, wenn: function (z) { return !istUmgesetzt(z, "muellfaenger"); },
+    { id: "fluss", wunsch: "muellfaenger", prio: 6, wenn: function (z) { return !istUmgesetzt(z, "muellfaenger"); },
       text: "Nach jedem Regen treibt der Fluss Plastik aus der ganzen Gegend Richtung Küste. Der Müll kommt " +
         "nicht nur vom Strand, sondern von uns allen hier im Hinterland." },
     { id: "abwasserSorge", prio: 5, wenn: function (z) { return !istUmgesetzt(z, "abwasser"); },
       text: "Alle zeigen wegen des Abwassers auf unser Werk. Eine Kläranlage nachzurüsten geht, aber nicht " +
         "über Nacht. Wenn es zu schnell geht, stehen Arbeitsplätze auf dem Spiel." },
-    { id: "pfand", prio: 4, wenn: function (z) { return !istUmgesetzt(z, "pfand"); },
+    { id: "pfand", wunsch: "pfand", prio: 4, wenn: function (z) { return !istUmgesetzt(z, "pfand"); },
       text: "In den Straßengräben liegen überall Dosen und Einwegflaschen. Wenn eine Flasche Geld wert " +
         "wäre, würde sie niemand wegwerfen." },
     { id: "standard", prio: 0, wenn: function () { return true; },
@@ -1055,6 +1116,9 @@ const AUSSAGEN = {
 //   melden sich die Menschen vor Ort. Die Fakten kommen im Quiz von Runde 1 vor.
 // - Ab Runde 2: ein Infopunkt pro Runde, im Gebiet der Runde (Strand → Meer → Land).
 //   Freiwillig und nur in seiner Runde sichtbar. Die Frage dazu kommt im Abschlussquiz.
+//   bonus: true = Bonuswissen ohne Bezug zu den Entscheidungen im Spiel (Tiere, Tiefsee, Erdgeschichte).
+//   Dazu gibt es keine Frage im Abschlussquiz; so bleibt es bei sechs Fragen. Die Frage-Daten bleiben
+//   erhalten, falls ein längeres Quiz gewünscht ist.
 // x/y = Mitte des Zeichens auf der Karte in Prozent
 const INFOPUNKT_PFLICHT_RUNDE = 1;
 
@@ -1062,23 +1126,27 @@ const INFOPUNKTE = [
   // ---------- Runde 1: Pflicht ----------
   {
     id: "schwelle", runde: 1, region: "strand", x: 15, y: 40, titel: "Wie viel Müll ist zu viel?",
-    text: "An Stränden des Nordostatlantiks liegen im Mittel rund 250 Müllteile auf 100 m. Als guter " +
-      "Umweltzustand gilt in der EU: weniger als 20 Teile."
+    quelle: { name: "OSPAR, Quality Status Report 2023: Marine Litter", url: "https://oap.ospar.org/en/ospar-assessments/quality-status-reports/qsr-2023/thematic-assessments/marine-litter/pressures/" },
+    text: "An Stränden des Nordostatlantiks lagen 2018 bis 2020 im Median rund 250 Müllteile auf 100 m, an der " +
+      "Nordsee rund 200. Als guter Umweltzustand gilt in der EU: weniger als 20 Teile."
   },
   {
     id: "ueberfischung", runde: 1, region: "meer", x: 50, y: 80, titel: "Leere Netze",
+    quelle: { name: "FAO, The State of World Fisheries and Aquaculture 2024", url: "https://openknowledge.fao.org/server/api/core/bitstreams/1273bc36-339b-43d2-8163-af4d805f2ad2/content/sofia/2024/key-messages.html" },
     text: "Weltweit gelten 37,7 % der überwachten Fischbestände als überfischt (FAO-Bericht 2024). " +
       "Der Anteil steigt seit Jahrzehnten."
   },
   {
     id: "meeresspiegel", runde: 1, region: "land", x: 30, y: 17, titel: "Steigendes Wasser",
+    quelle: { name: "NASA Sea Level Change: Melting ocean ice affects sea level", url: "https://sealevel.nasa.gov/news/261/melting-ocean-ice-affects-sea-level-unlike-ice-cubes-in-a-glass" },
     text: "Der Meeresspiegel steigt, weil Eis an Land schmilzt und sich erwärmtes Wasser ausdehnt. " +
-      "Schmelzendes Meereis hebt ihn nicht an, denn es schwimmt bereits."
+      "Schmelzendes Meereis hebt ihn kaum an, denn es schwimmt bereits."
   },
 
   // ---------- ab Runde 2: freiwillig, im Wechsel der Gebiete ----------
   {
-    id: "tiefsee", runde: 2, region: "meer", x: 70, y: 86, titel: "Unbekannte Tiefe",
+    id: "tiefsee", runde: 2, region: "meer", bonus: true, x: 70, y: 86, titel: "Unbekannte Tiefe",
+    quelle: { name: "Bell et al., Science Advances 2025", url: "https://doi.org/10.1126/sciadv.adp8602" },
     text: "Mehr als 90 % des Ozeans sind Tiefsee, also tiefer als 200 m. Gesehen haben Menschen davon " +
       "nur einen winzigen Bruchteil: weniger als 0,001 % des Tiefseebodens.",
     frage: {
@@ -1090,6 +1158,7 @@ const INFOPUNKTE = [
   },
   {
     id: "fluss", runde: 3, region: "land", x: 32, y: 10, titel: "Müll auf Reisen",
+    quelle: { name: "OSPAR, Quality Status Report 2023: Marine Litter (Thematic Assessment)", url: "https://oap.ospar.org/media/filer_public/41/1b/411b78c2-cb52-46e6-b239-a38a00c38ed1/p00878_qsr2023_marine_litter_ta.pdf" },
     text: "Viel Müll an der Küste wird gar nicht am Strand weggeworfen. Flüsse tragen Verpackungen, " +
       "Flaschen und Mikroplastik aus dem Binnenland bis ins Meer.",
     frage: {
@@ -1105,7 +1174,8 @@ const INFOPUNKTE = [
     }
   },
   {
-    id: "kegelrobbe", runde: 4, region: "strand", x: 8, y: 39, titel: "Gast auf der Sandbank",
+    id: "kegelrobbe", runde: 4, region: "strand", bonus: true, x: 8, y: 39, titel: "Gast auf der Sandbank",
+    quelle: { name: "NABU, Die Kegelrobbe: Deutschlands größtes Raubtier", url: "https://www.nabu.de/natur-und-artenwissen/saeugetiere/portraets-saeugetiere/die-kegelrobbe" },
     text: "Die Kegelrobbe ist das größte Raubtier Deutschlands. Um 1910 war sie im Wattenmeer durch " +
       "Bejagung ausgerottet. Seit sie streng geschützt ist, wächst der Bestand wieder.",
     frage: {
@@ -1117,6 +1187,7 @@ const INFOPUNKTE = [
   },
   {
     id: "schweinswal", runde: 5, region: "meer", x: 30, y: 72, titel: "Der heimische Wal",
+    quelle: { name: "Bundesamt für Naturschutz, Sylter Außenriff und Östliche Deutsche Bucht", url: "https://www.bfn.de/en/sylt-outer-reefeastern-german-bight-nca" },
     text: "Der Schweinswal ist der einzige heimische Wal in Nord- und Ostsee. Seine wichtigste " +
       "Kinderstube in der deutschen Nordsee liegt vor Sylt und Amrum.",
     frage: {
@@ -1128,6 +1199,7 @@ const INFOPUNKTE = [
   },
   {
     id: "naehrstoffe", runde: 6, region: "land", x: 96, y: 27, titel: "Zu viel Dünger im Wasser",
+    quelle: { name: "Umweltbundesamt, Flusseinträge und direkte Einträge in die Nordsee", url: "https://www.umweltbundesamt.de/daten/wasser/nordsee/flusseintraege-direkte-eintraege-in-die-nordsee" },
     text: "Nährstoffe aus Abwasser und Dünger lassen Algen massenhaft wachsen. Sterben die Algen ab, " +
       "verbraucht ihr Abbau den Sauerstoff im Wasser.",
     frage: {
@@ -1138,12 +1210,14 @@ const INFOPUNKTE = [
         "Sie machen das Wasser zu salzig.",
         "Sie kühlen das Wasser stark ab."
       ], richtig: 1,
-      erklaerung: "Die Nährstoffe selbst sind nicht das Problem, sondern die Algenblüte, die sie auslösen. " +
-        "Beim Abbau der abgestorbenen Algen entstehen sauerstoffarme Zonen, in denen kaum etwas überlebt."
+      erklaerung: "Nicht die Nährstoffe selbst vergiften die Fische, sondern ihre Folge: Zu viele Nährstoffe " +
+        "(Eutrophierung) lösen Algenblüten aus. Beim Abbau der abgestorbenen Algen entstehen sauerstoffarme Zonen, " +
+        "in denen kaum etwas überlebt."
     }
   },
   {
-    id: "gezeiten", runde: 7, region: "strand", x: 62, y: 38, titel: "Ebbe und Flut",
+    id: "gezeiten", runde: 7, region: "strand", bonus: true, x: 62, y: 38, titel: "Ebbe und Flut",
+    quelle: { name: "Nationalpark Wattenmeer, Faltblatt Gezeiten", url: "https://www.nationalpark-wattenmeer.de/wp-content/uploads/2021/10/FB_Gezeiten-web.pdf" },
     text: "An der Nordsee steigt und fällt das Wasser zweimal am Tag. Bei Ebbe fällt das Watt trocken, " +
       "und Würmer, Muscheln und Schnecken werden für Vögel erreichbar.",
     frage: {
@@ -1155,6 +1229,7 @@ const INFOPUNKTE = [
   },
   {
     id: "seegras", runde: 8, region: "meer", x: 22, y: 72, titel: "Wiesen unter Wasser",
+    quelle: { name: "UN-Umweltprogramm (UNEP), Seagrass", url: "https://www.unep.org/news-and-stories/story/seagrass-secret-weapon-fight-against-global-heating" },
     text: "Seegraswiesen wachsen im flachen, klaren Wasser. Sie sind Kinderstube für junge Fische und " +
       "speichern Kohlenstoff im Boden.",
     frage: {
@@ -1171,6 +1246,7 @@ const INFOPUNKTE = [
   },
   {
     id: "versauerung", runde: 9, region: "land", x: 66, y: 6, titel: "Saurer werdendes Meer",
+    quelle: { name: "NOAA, Ocean Acidification", url: "https://www.noaa.gov/education/resource-collections/ocean-coasts/ocean-acidification" },
     text: "Der Ozean nimmt rund 30 % des Kohlendioxids auf, das in die Luft gelangt. Dadurch ist das " +
       "Oberflächenwasser seit Beginn der Industrialisierung um rund 30 % saurer geworden.",
     frage: {
@@ -1182,6 +1258,7 @@ const INFOPUNKTE = [
   },
   {
     id: "sandregenpfeifer", runde: 10, region: "strand", x: 17, y: 39, titel: "Nest im Sand",
+    quelle: { name: "NABU, Rote Liste der Brutvögel Deutschlands 2021", url: "https://www.nabu.de/tiere-und-pflanzen/voegel/artenschutz/rote-listen/roteliste-2021.html" },
     text: "Der Sandregenpfeifer legt seine Eier gut getarnt in eine flache Mulde im Sand. In Deutschland " +
       "gilt er als vom Aussterben bedroht.",
     frage: {
@@ -1197,18 +1274,20 @@ const INFOPUNKTE = [
     }
   },
   {
-    id: "pottwal", runde: 11, region: "meer", x: 84, y: 84, titel: "Rekordtaucher",
-    text: "Pottwale jagen Tintenfische in über 2.000 m Tiefe. Dort ist der Druck rund 200-mal so hoch " +
-      "wie an der Oberfläche.",
+    id: "pottwal", runde: 11, region: "meer", bonus: true, x: 84, y: 84, titel: "Rekordtaucher",
+    quelle: { name: "NOAA Fisheries, Sperm Whale", url: "https://www.fisheries.noaa.gov/species/sperm-whale" },
+    text: "Pottwale jagen Tintenfische in der Tiefe. Ihre Tauchgänge führen regelmäßig auf rund 600 m und " +
+      "dauern bis zu 45 Minuten. Dort ist der Druck rund 60-mal so hoch wie an der Oberfläche.",
     frage: {
       frage: "Wie tief tauchen Pottwale auf der Jagd nach Tintenfischen?",
-      antworten: ["etwa 20 m", "etwa 200 m", "über 2.000 m", "über 20.000 m"], richtig: 2,
-      erklaerung: "Pottwale tauchen über 2 km tief. Ihre Lunge fällt dabei kontrolliert zusammen. Über " +
-        "20.000 m ist unmöglich: Die tiefste Stelle des Ozeans liegt bei rund 11 km."
+      antworten: ["etwa 20 m", "etwa 60 m", "etwa 600 m", "über 20.000 m"], richtig: 2,
+      erklaerung: "Pottwale tauchen regelmäßig rund 600 m tief und bleiben bis zu 45 Minuten unten. Ihre Lunge " +
+        "fällt dabei kontrolliert zusammen. Über 20.000 m ist unmöglich: Die tiefste Stelle des Ozeans liegt bei rund 11 km."
     }
   },
   {
-    id: "doggerland", runde: 12, region: "land", x: 46, y: 9, titel: "Versunkenes Land",
+    id: "doggerland", runde: 12, region: "land", bonus: true, x: 46, y: 9, titel: "Versunkenes Land",
+    quelle: { name: "University of Bradford, Europe’s Lost Frontiers", url: "https://bradford.ac.uk/archaeological-forensic-sciences/research/europes-lost-frontiers" },
     text: "Vor rund 10.000 Jahren verband eine große Landmasse England mit dem Festland, dort, wo heute " +
       "die südliche Nordsee liegt. Als die Gletscher der Eiszeit schmolzen, stieg der Meeresspiegel und " +
       "überflutete dieses Doggerland.",
@@ -1223,36 +1302,45 @@ const INFOPUNKTE = [
 ];
 
 // Quizfragen am Rundenende. art: "infopunkt" = aus den Infopunkten der Runde,
-// "vorab" = kam noch nicht vor, die Erklärung bringt das Wissen (Pretesting),
+// "vorab" = Bonusfrage: kam noch nicht vor, die Erklärung bringt das Wissen (Pretesting). Weil man sie nur
+//           raten kann, zählt sie NICHT in den Wissensscore (siehe quizAntwortWerten).
 // "spiel" = aus dem Spielgeschehen. Runden ohne Frage: nur der Infopunkt.
+// quelle: Beleg für die Erklärung (erscheint nach der Antwort und im Pop-up „Quellen“). Fragen zu Spielmechanik
+//         oder Grundlagenphysik (Wasserdruck) haben keine eigene Quelle.
 const FRAGEN = [
   // Runde 1: drei Fragen zu den drei Pflicht-Infopunkten
   { id: "schwelle", runde: 1, art: "infopunkt",
+    quelle: { name: "Gemeinsame Forschungsstelle der EU (JRC), Schwellenwert für Strandmüll, 2020", url: "https://publications.jrc.ec.europa.eu/repository/handle/JRC121707" },
     frage: "Wie viele Müllteile auf 100 m Strand gelten in der EU höchstens als guter Umweltzustand?",
     antworten: ["weniger als 20", "weniger als 100", "weniger als 250", "weniger als 500"], richtig: 0,
     erklaerung: "Die EU-Mitgliedstaaten haben 20 Teile auf 100 m als Schwellenwert festgelegt. Zu " +
       "Spielbeginn liegen an deinem Strand rund 250 Teile, mehr als zwölfmal so viel." },
   { id: "ueberfischt", runde: 1, art: "infopunkt",
+    quelle: { name: "FAO, The State of World Fisheries and Aquaculture 2024", url: "https://openknowledge.fao.org/server/api/core/bitstreams/1273bc36-339b-43d2-8163-af4d805f2ad2/content/sofia/2024/key-messages.html" },
     frage: "Welcher Anteil der weltweit überwachten Fischbestände gilt als überfischt?",
     antworten: ["rund 10 %", "rund 25 %", "rund 38 %", "rund 60 %"], richtig: 2,
     erklaerung: "Laut FAO-Bericht 2024 sind es 37,7 %, und der Anteil steigt seit Jahrzehnten. Große, " +
       "gut verwaltete Bestände stehen meist besser da als kleine." },
   { id: "meereis", runde: 1, art: "infopunkt",
-    frage: "Was hebt den Meeresspiegel NICHT direkt an?",
+    quelle: { name: "NASA Sea Level Change: Melting ocean ice affects sea level", url: "https://sealevel.nasa.gov/news/261/melting-ocean-ice-affects-sea-level-unlike-ice-cubes-in-a-glass" },
+    frage: "Was trägt am wenigsten zum Anstieg des Meeresspiegels bei?",
     antworten: ["schmelzende Gletscher in den Alpen", "schmelzendes Meereis in der Arktis",
       "die Ausdehnung von erwärmtem Meerwasser", "schmelzendes Eis auf Grönland"], richtig: 1,
-    erklaerung: "Meereis schwimmt bereits und verdrängt so viel Wasser, wie es beim Schmelzen hinzufügt. " +
-      "Den Anstieg verursachen Eis an Land, das ins Meer fließt, und die Ausdehnung des wärmer " +
-      "werdenden Wassers. Tief liegende Inseln und Küsten sind dadurch bedroht." },
+    erklaerung: "Meereis schwimmt bereits und verdrängt fast so viel Wasser, wie es beim Schmelzen hinzufügt. " +
+      "Weil es aus Süßwasser besteht, hebt es den Meeresspiegel nur minimal an (laut NASA rund 3 % der Wirkung " +
+      "von Landeis). Den Anstieg verursachen vor allem Eis an Land, das ins Meer fließt, und die Ausdehnung des " +
+      "wärmer werdenden Wassers. Tief liegende Inseln und Küsten sind dadurch bedroht." },
 
   // Runde 2
   { id: "kartiert", runde: 2, art: "vorab",
+    quelle: { name: "Nippon Foundation-GEBCO Seabed 2030, Juni 2025", url: "https://tnfsa.nippon-foundation.or.jp/news/2756701" },
     frage: "Welcher Anteil des Meeresbodens ist mit moderner Technik (Fächerecholot) genau vermessen?",
     antworten: ["rund 5 %", "rund 27 %", "rund 60 %", "rund 90 %"], richtig: 1,
     erklaerung: "Laut dem Projekt Seabed 2030 waren es im Juni 2025 27,3 %. Satelliten liefern zwar eine " +
       "grobe Karte des gesamten Bodens, Details zeigt aber erst das Echolot vom Schiff aus. Die oft " +
       "zitierten „5 % erforscht“ sind keine belegte Zahl." },
   { id: "ozeane", runde: 2, art: "vorab",
+    quelle: { name: "NOAA Ocean Service, How many oceans are there?", url: "https://oceanservice.noaa.gov/facts/howmanyoceans.html" },
     frage: "Welche Aufzählung nennt die fünf Ozeane der Erde?",
     antworten: [
       "Pazifik, Atlantik, Indischer Ozean, Mittelmeer und Nordsee",
@@ -1271,6 +1359,7 @@ const FRAGEN = [
       "= 1 bar. In 10 m Tiefe drückt also zusätzlich eine Kraft von etwa 100.000 Newton auf jeden " +
       "Quadratmeter. Im Marianengraben, rund 11 km tief, sind es etwa 1.100 bar." },
   { id: "waerme", runde: 3, art: "vorab",
+    quelle: { name: "NASA, Vital Signs: Ocean Warming", url: "https://climate.nasa.gov/vital-signs/ocean-warming/" },
     frage: "Welcher Anteil der zusätzlichen Wärme durch den Klimawandel landet im Ozean?",
     antworten: ["rund 10 %", "rund 30 %", "rund 50 %", "über 90 %"], richtig: 3,
     erklaerung: "Der Ozean nimmt über 90 % der zusätzlichen Wärme auf. Das bremst die Erwärmung an Land, " +
@@ -1278,6 +1367,7 @@ const FRAGEN = [
 
   // Fragen zum Drei-Säulen-Modell und zu Zielkonflikten (Runden 4, 6, 9 und 10)
   { id: "saeulen", runde: 4, art: "spiel",
+    quelle: { name: "Weltkommission für Umwelt und Entwicklung, Our Common Future (Brundtland-Bericht), 1987", url: "https://sustainabledevelopment.un.org/content/documents/5987our-common-future.pdf" },
     frage: "Wofür steht das Drei-Säulen-Modell der Nachhaltigkeit?",
     antworten: [
       "Ökologie, Ökonomie und Soziales sollen gleichzeitig berücksichtigt werden.",
@@ -1302,18 +1392,22 @@ const FRAGEN = [
       "Einheimischen und Gästen auf Widerstand, und wer die Last trägt, ist nicht immer derjenige, der " +
       "profitiert. Im Spiel kostet ein solcher Beschluss deshalb dauerhaft Zustimmung." },
   { id: "starke", runde: 9, art: "spiel",
+    quelle: { name: "Ott und Döring, Der Schutz des Naturerbes als Postulat der Zukunftsverantwortung (bpb, APuZ)", url: "https://www.bpb.de/apuz/30431/der-schutz-des-naturerbes-als-postulat-der-zukunftsverantwortung" },
     frage: "Was unterscheidet starke von schwacher Nachhaltigkeit?",
     antworten: [
-      "Bei starker Nachhaltigkeit lässt sich Natur nur begrenzt durch Geld oder Technik ersetzen.",
+      "Bei starker Nachhaltigkeit gilt Naturkapital als nicht durch Geld oder Technik ersetzbar.",
       "Starke Nachhaltigkeit gilt nur für große Staaten.",
       "Schwache Nachhaltigkeit verbietet jede wirtschaftliche Nutzung der Natur.",
       "Beide meinen dasselbe, nur das Wort ist ein anderes."
     ], richtig: 0,
     erklaerung: "Schwache Nachhaltigkeit nimmt an, dass sich Verluste an Natur durch Geld und Technik " +
-      "ausgleichen lassen, solange das Gesamtvermögen nicht sinkt. Starke Nachhaltigkeit hält manche " +
-      "Naturleistungen für unersetzbar. Deshalb zieht im Spiel die schwächste Säule den Score stärker " +
-      "nach unten: Eine starke Wirtschaft gleicht ein krankes Meer nicht aus." },
+      "ausgleichen lassen, solange das Gesamtvermögen nicht sinkt. Starke Nachhaltigkeit hält Naturkapital " +
+      "für nicht ersetzbar: Die Natur setzt Grenzen, innerhalb derer sich Wirtschaft und Gesellschaft " +
+      "entwickeln. Das Spiel liegt dazwischen: Die schwächste Säule zieht den Score stärker nach unten, so " +
+      "dass sich die Säulen nur teilweise ausgleichen. Streng nach starker Nachhaltigkeit wäre ein gesundes " +
+      "Meer eine feste Bedingung, die kein Wirtschaftserfolg aufwiegt." },
   { id: "uebergang", runde: 10, art: "spiel",
+    quelle: { name: "ILO, Guidelines for a just transition, 2015", url: "https://www.ilo.org/publications/guidelines-just-transition-towards-environmentally-sustainable-economies" },
     frage: "Was meint der Begriff „gerechter Übergang“ (Just Transition)?",
     antworten: [
       "Wer durch Umweltauflagen Arbeit oder Einkommen verliert, wird beim Umstieg unterstützt.",
@@ -1328,6 +1422,7 @@ const FRAGEN = [
 
   // ab Runde 5: ein bis zwei Fragen; Runde 12 hat keine, danach folgt das Abschlussquiz
   { id: "geisternetz", runde: 5, art: "vorab",
+    quelle: { name: "FAO und UNEP, Abandoned, lost or otherwise discarded fishing gear, 2009", url: "https://www.fao.org/4/i0620e/i0620e00.htm" },
     frage: "Was passiert mit Fischernetzen, die im Meer verloren gehen?",
     antworten: [
       "Sie zersetzen sich in wenigen Wochen.",
@@ -1338,17 +1433,20 @@ const FRAGEN = [
     erklaerung: "Solche Geisternetze bestehen meist aus Kunststoff und halten viele Jahre. Tiere verfangen " +
       "sich darin und verenden. Dauerhaft hilft am meisten, wenn gar nicht erst Netze verloren gehen." },
   { id: "krake", runde: 6, art: "vorab",
+    quelle: { name: "Smithsonian Magazine, Ten wild facts about octopuses", url: "https://www.smithsonianmag.com/science-nature/ten-wild-facts-about-octopuses-they-have-three-hearts-big-brains-and-blue-blood-7625828/" },
     frage: "Wie viele Herzen hat ein Krake?",
     antworten: ["eines", "zwei", "drei", "acht"], richtig: 2,
     erklaerung: "Zwei Kiemenherzen pumpen das Blut durch die Kiemen, ein Körperherz versorgt den Rest des " +
       "Körpers. Sein Blut ist blau, weil es kupferhaltiges Hämocyanin statt Hämoglobin enthält." },
   { id: "mikroplastik", runde: 7, art: "vorab",
+    quelle: { name: "Umweltbundesamt, Was ist Mikroplastik?", url: "https://www.umweltbundesamt.de/service/uba-fragen/was-ist-mikroplastik" },
     frage: "Ab welcher Größe nennt man Kunststoffteilchen Mikroplastik?",
     antworten: ["kleiner als 5 mm", "kleiner als 5 cm", "kleiner als 0,001 mm", "nur Plastik aus Kosmetik"], richtig: 0,
     erklaerung: "Als Mikroplastik gelten Teilchen unter 5 mm. Ein großer Teil entsteht, wenn Flaschen, " +
       "Tüten oder Netze durch Sonne und Wellen zerfallen. Wer heute Müll vom Strand holt, verhindert " +
       "also auch das Mikroplastik von morgen." },
   { id: "flugklima", runde: 7, art: "vorab",
+    quelle: { name: "Lee et al., Atmospheric Environment 2021", url: "https://doi.org/10.1016/j.atmosenv.2020.117834" },
     frage: "Welcher Anteil der Klimawirkung des Fliegens geht nicht auf das CO2 zurück, sondern vor allem auf " +
       "Kondensstreifen und Stickoxide?",
     antworten: ["fast nichts", "etwa ein Zehntel", "etwa ein Drittel", "etwa zwei Drittel"], richtig: 3,
@@ -1365,12 +1463,14 @@ const FRAGEN = [
     erklaerung: "Strandmüll ist ein Bestand mit Zufluss. Aufräumen senkt den Bestand einmalig, am Zufluss " +
       "ändert es nichts. Dauerhaft sauber wird der Strand erst, wenn weniger neuer Müll entsteht." },
   { id: "sauerstoff", runde: 9, art: "vorab",
+    quelle: { name: "NOAA Ocean Service, How much oxygen comes from the ocean?", url: "https://oceanservice.noaa.gov/facts/ocean-oxygen.html" },
     frage: "Welcher Anteil des Sauerstoffs, der jedes Jahr auf der Erde entsteht, wird im Meer gebildet?",
     antworten: ["fast nichts", "rund 10 %", "rund die Hälfte", "fast alles"], richtig: 2,
     erklaerung: "Winziges Plankton bildet rund die Hälfte des Sauerstoffs. Fast genauso viel verbrauchen " +
       "Meereslebewesen und der Abbau toter Biomasse aber wieder. Was wir atmen, stammt größtenteils aus " +
       "dem Vorrat der Atmosphäre, der sich über Jahrmillionen aufgebaut hat." },
   { id: "blauwal", runde: 11, art: "vorab",
+    quelle: { name: "NOAA Fisheries, Blue Whale", url: "https://www.fisheries.noaa.gov/species/blue-whale" },
     frage: "Welches ist das größte Tier, das nach heutigem Wissen je auf der Erde gelebt hat?",
     antworten: ["Brachiosaurus", "Megalodon", "Blauwal", "Pottwal"], richtig: 2,
     erklaerung: "Der Blauwal wird über 30 m lang und deutlich über 100 t schwer. Er ernährt sich fast " +
@@ -1393,7 +1493,7 @@ const HINTERGRUNDBILDER = [
 ];
 
 const START_BILD_DAUER = 16000;   // ms, so lange steht ein Hintergrundbild
-const START_VERSION = "Version 10";
+const START_VERSION = "Version 11";
 
 // Ladebildschirm nach Namenseingabe und Spielstart (siehe Abschnitt „Ladebildschirm“ unten).
 // Feste Gesamtdauer: Der Ladebildschirm steht immer genau gesamtDauer ms, egal wie oft übersprungen wird.
@@ -1487,7 +1587,8 @@ const MEERESFAKTEN = [
     id: "seehund",
     titel: "Seehunde: tiefster Stand seit 2010",
     text: "2023 zählten Fachleute im Wattenmeer 22.621 Tiere, der dritte Rückgang in Folge. Die Ursache ist noch unklar.",
-    quelle: { name: "ORF nach Gemeinsamem Wattenmeersekretariat, 2023", url: "https://orf.at/stories/3338410/" }
+    quelle: { name: "Gemeinsames Wattenmeersekretariat, Harbour Seal Report 2023",
+      url: "https://www.waddensea-worldheritage.org/sites/default/files/Harbour_Seal_Report_2023.pdf" }
   },
   {
     id: "auster",
@@ -1532,17 +1633,17 @@ const MEERESFAKTEN = [
   },
   {
     id: "korallen",
-    titel: "84 % der Korallenriffe leiden unter Hitze",
-    text: "Die vierte weltweite Korallenbleiche läuft seit 2023 und hat Riffe in 82 Ländern und Gebieten erfasst.",
-    quelle: { name: "NOAA und International Coral Reef Initiative, 2025",
-      url: "https://maritime-executive.com/article/unprecedented-bleaching-event-affects-84-percent-of-world-s-corals" }
+    titel: "84 % der Korallenriffe litten unter Hitze",
+    text: "Die vierte weltweite Korallenbleiche (2023 bis 2025) traf Riffe in mindestens 83 Ländern und Gebieten.",
+    quelle: { name: "NOAA Coral Reef Watch, Global Bleaching Status 2025",
+      url: "https://coralreefwatch.noaa.gov/satellite/research/coral_bleaching_report.php" }
   },
   {
     id: "hochsee",
     titel: "Erstmals Schutz für die Hohe See",
     text: "Seit Januar 2026 gilt das UN-Hochseeabkommen. Es erlaubt Schutzgebiete in Meeren, die keinem Staat gehören.",
-    quelle: { name: "SeafoodSource, 2025",
-      url: "https://www.seafoodsource.com/news/environment-sustainability/high-seas-treaty-crosses-ratification-threshold-enters-force-in-january-2026" }
+    quelle: { name: "Europäische Kommission, Generaldirektion Maritime Angelegenheiten, 2026",
+      url: "https://oceans-and-fisheries.ec.europa.eu/news/high-seas-treaty-enters-force-milestone-ocean-conservation-2026-01-16_en" }
   },
   {
     id: "thunfisch",
@@ -1572,7 +1673,7 @@ const MEERESFAKTEN = [
   {
     id: "spuelsaum",
     titel: "Rund 400 Müllteile auf 100 m Strand",
-    text: "So viel liegt im Mittel an der Nordsee, an der Ostsee rund 70. Mindestens 70 % davon sind Kunststoff.",
+    text: "So viel ergaben ältere Zählungen im Mittel an der deutschen Nordsee, an der Ostsee rund 70. Mindestens 70 % sind Kunststoff.",
     quelle: { name: "Umweltbundesamt, Runder Tisch Meeresmüll",
       url: "https://www.umweltbundesamt.de/presse/pressemitteilungen/runder-tisch-gegen-meeresmuell-geht-in-die-zweite" }
   },
@@ -1638,8 +1739,7 @@ const MEERESFAKTEN = [
     id: "tiefsee-gesehen",
     titel: "Weniger als 0,001 % der Tiefsee gesehen",
     text: "Mehr haben Menschen bisher nicht vom Tiefseeboden beobachtet: eine Fläche etwa so groß wie Rhode Island.",
-    quelle: { name: "NPR nach Bell et al., Science Advances 2025",
-      url: "https://www.npr.org/2025/05/07/nx-s1-5387502/deep-seafloor-ocean-mapped-rhode-island" }
+    quelle: { name: "Bell et al., Science Advances 2025", url: "https://doi.org/10.1126/sciadv.adp8602" }
   }
 ];
 
@@ -1676,12 +1776,12 @@ function neuerZustand(zufall) {
     trend: {},                 // Änderung jeder Kennzahl in der letzten Runde
     verlauf: [],               // Momentaufnahmen: Index 0 = Start, dann je Runde
     anliegen: [],              // Anliegen der aktuellen Runde (Sprechblasen)
-    anhoerung: { gesamt: 0, zuSchnell: 0 },   // Zähler für die Auswertung (Zuhören)
+    anhoerung: { gesamt: 0, zuSchnell: 0, proRunde: {} },   // Zähler für die Auswertung (Zuhören); proRunde: Abzug je Runde
     gesagt: [],                // bereits geäußerte Aussagen, z. B. "meer:netze"
     infopunkteGelesen: [],     // ids der geöffneten Infopunkte
     robbeGelesen: [],          // Runden, in denen die Kegelrobbe angeklickt wurde
     muellBilanz: null,         // Müllbilanz der letzten Runde (für das Strandmüll-Pop-up)
-    quiz: { richtig: 0, gestellt: 0, ergebnisse: [] },
+    quiz: { richtig: 0, gestellt: 0, bonusRichtig: 0, bonusGestellt: 0, ergebnisse: [] },
     beendet: false
   };
   z.eintrag = eintragBerechnen(z, aktiveWirkung(z, 1));
@@ -1742,6 +1842,12 @@ function kostenBerechnen(z, m) {
   const basis = m.kosten + (m.kostenAnstieg || 0) * bisher;
   const level = aktuellesLevel(Math.min(z.runde, RUNDEN));
   return Math.round(basis * KOSTEN_FAKTOR * level.kostenFaktor / 50) * 50;
+}
+
+// Aufschlag für jede weitere Umsetzung einer wiederholbaren Maßnahme, mit Preisniveau und Level-Faktor
+function aufschlagBerechnen(z, m) {
+  const level = aktuellesLevel(Math.min(z.runde, RUNDEN));
+  return Math.round((m.kostenAnstieg || 0) * KOSTEN_FAKTOR * level.kostenFaktor / 50) * 50;
 }
 
 function aktuellesLevel(runde) {
@@ -1966,6 +2072,51 @@ function rueckstaende(s, saeuleId) {
   });
 }
 
+// Welche Wirkungen schaden einer Säule? (Schlüssel und Wert aus „wirkung“ einer Maßnahme)
+const SAEULE_SCHADEN = {
+  oeko: function (k, v) {
+    return (k.indexOf("eintrag") === 0 && v > 1) || (k.indexOf("druck") === 0 && v > 0) || (k === "artenvielfalt" && v < 0);
+  },
+  oekonomie: function (k, v) { return (k === "wirtschaft" || k === "tourismus") && v < 0; },
+  sozial: function (k, v) { return k === "akzeptanz" && v < 0; }
+};
+
+// Ursachen eines Einbruchs: Wirkungen früherer und aktueller Maßnahmen, die in dieser Runde gegen die Säule
+// arbeiten. Weil Maßnahmen verzögert wirken, zählt nicht, was in der Runde beschlossen wurde, sondern was in ihr
+// wirkte (auch Beschlüsse aus früheren Runden). Dazu Sofortwirkungen auf die Akzeptanz und überflogene Anliegen.
+function ursachen(z, runde, saeuleId) {
+  const liste = [];
+  const schadet = SAEULE_SCHADEN[saeuleId];
+  z.effekte.forEach(function (e) {
+    if (!e.massnahme || e.start > runde || (e.ende !== null && runde >= e.ende)) return;
+    const teile = {};
+    Object.keys(e.wirkung).forEach(function (k) { if (schadet(k, e.wirkung[k])) teile[k] = e.wirkung[k]; });
+    if (!Object.keys(teile).length) return;
+    const vorhanden = liste.find(function (u) { return u.massnahme === e.massnahme && u.beschlossen === e.beschlossen; });
+    if (vorhanden) {
+      vorhanden.text += ", " + wirkungBeschreiben(teile);
+    } else {
+      liste.push({ massnahme: e.massnahme, name: e.quelle, beschlossen: e.beschlossen, text: wirkungBeschreiben(teile) });
+    }
+  });
+  if (saeuleId === "sozial") {
+    massnahmenInRunde(z, runde).forEach(function (m) {
+      if ((m.akzeptanz || 0) >= 0) return;
+      const text = "Akzeptanz sofort " + vorzeichen(m.akzeptanz);
+      const vorhanden = liste.find(function (u) { return u.massnahme === m.id && u.beschlossen === runde; });
+      if (vorhanden) {
+        vorhanden.text = text + ", " + vorhanden.text;
+      } else {
+        liste.push({ massnahme: m.id, name: m.name, beschlossen: runde, text: text });
+      }
+    });
+    const abzug = z.anhoerung.proRunde[runde];
+    if (abzug) liste.push({ massnahme: null, name: "Überflogene Anliegen", beschlossen: runde, text: "Akzeptanz −" + abzug });
+  }
+  // Jüngste Beschlüsse zuerst
+  return liste.sort(function (a, b) { return b.beschlossen - a.beschlossen; });
+}
+
 // Maßnahmen, die in einer Runde umgesetzt wurden
 function massnahmenInRunde(z, runde) {
   const liste = [];
@@ -1976,7 +2127,7 @@ function massnahmenInRunde(z, runde) {
 }
 
 // Die größten Konflikte des Spiels: Runden, in denen eine Säule deutlich nachgab,
-// zusammen mit den Maßnahmen dieser Runde (Anlass für die Reflexion)
+// zusammen mit den Ursachen, die in dieser Runde wirkten (Anlass für die Reflexion)
 function konflikte(z, anzahl) {
   const liste = [];
   for (let i = 1; i < z.verlauf.length; i++) {
@@ -1986,7 +2137,7 @@ function konflikte(z, anzahl) {
       const fall = davor.saeulen[sa.id] - jetzt.saeulen[sa.id];
       if (fall >= 8 && i > 1) {
         liste.push({ runde: jetzt.runde, saeule: sa, von: davor.saeulen[sa.id], auf: jetzt.saeulen[sa.id],
-          fall: fall, grund: rueckstaende(jetzt, sa.id), massnahmen: massnahmenInRunde(z, jetzt.runde) });
+          fall: fall, grund: rueckstaende(jetzt, sa.id), ursachen: ursachen(z, jetzt.runde, sa.id) });
       }
     });
   }
@@ -2069,50 +2220,25 @@ function bereichName(id) {
   return BEREICHE.find(function (b) { return b.id === id; }).name;
 }
 
-// Zeigt höchstens ANGEBOT_PRO_SAEULE Einträge; bei mehr rückt mit jedem
-// Versatz ein anderer Ausschnitt nach. Reihenfolge bleibt erhalten.
-function ausschnitt(offen, versatz) {
-  if (offen.length <= ANGEBOT_PRO_SAEULE) return offen;
-  const start = versatz % offen.length;
-  const auswahl = [];
-  for (let i = 0; i < ANGEBOT_PRO_SAEULE; i++) {
-    auswahl.push(offen[(start + i) % offen.length]);
-  }
-  return offen.filter(function (m) { return auswahl.indexOf(m) >= 0; });
+// Maßnahmen, die laut ANGEBOT_PLAN in einer Runde für eine Säule vorgesehen sind (ohne Prüfung auf „umgesetzt“)
+function planDerRunde(saeule, runde) {
+  const zeile = ANGEBOT_PLAN[runde - 1];
+  return zeile ? zeile[saeule].map(massnahmeFinden).filter(Boolean) : [];
 }
 
-function offeneMassnahmen(z, filter) {
-  return MASSNAHMEN.filter(function (m) {
-    return filter(m) && (m.wiederholbar || !istUmgesetzt(z, m.id));
-  });
-}
-
-// Angebot einer Säule in einer Runde.
-// Ökologie: Maßnahmen der Region im Fokus, bei jedem Besuch rückt eine andere nach.
-// Ökonomie und Soziales: wechselnder Ausschnitt aller offenen Maßnahmen.
+// Angebot einer Säule in einer Runde: der feste Plan ohne bereits umgesetzte Maßnahmen
+// (wiederholbare bleiben im Angebot)
 function angebot(z, saeule, runde) {
-  if (saeule === "oeko") {
-    const region = regionDerRunde(runde);
-    const offen = offeneMassnahmen(z, function (m) { return m.saeule === "oeko" && m.bereich === region; });
-    return ausschnitt(offen, Math.floor((runde - 1) / REGIONEN_FOLGE.length));
-  }
-  const offen = offeneMassnahmen(z, function (m) { return m.saeule === saeule; });
-  return ausschnitt(offen, runde - 1);
+  return planDerRunde(saeule, runde).filter(function (m) {
+    return m.wiederholbar || !istUmgesetzt(z, m.id);
+  });
 }
 
-// Ab welcher Runde steht eine Maßnahme nach dieser Runde wieder zur Wahl? Gerechnet wird mit dem
-// heutigen Stand (die aktuelle Auswahl gilt als umgesetzt); spätere Entscheidungen können das noch
-// verschieben. Ökologie: nur in jeder dritten Runde, wenn ihr Bereich wieder an der Reihe ist.
-// Ergebnis: Rundennummer oder null (bis Spielende nicht mehr im Angebot)
+// In welcher späteren Runde steht eine Maßnahme wieder zur Wahl? Weil der Plan fest ist, hängt die
+// Antwort nicht von den eigenen Entscheidungen ab. Ergebnis: Rundennummer oder null (danach nicht mehr)
 function naechstesAngebot(z, m) {
-  const kopie = { umgesetzt: Object.assign({}, z.umgesetzt) };
-  SAEULEN.forEach(function (s) {
-    const id = z.auswahl[s.id];
-    if (id && id !== ZURUECKSTELLEN) kopie.umgesetzt[id] = (kopie.umgesetzt[id] || []).concat([z.runde]);
-  });
-  const schritt = m.saeule === "oeko" ? REGIONEN_FOLGE.length : 1;
-  for (let r = z.runde + schritt; r <= RUNDEN; r += schritt) {
-    if (angebot(kopie, m.saeule, r).indexOf(m) >= 0) return r;
+  for (let r = z.runde + 1; r <= RUNDEN; r++) {
+    if (planDerRunde(m.saeule, r).indexOf(m) >= 0) return r;
   }
   return null;
 }
@@ -2143,12 +2269,21 @@ function anliegenErstellen(z) {
   const regionen = z.runde === 1 ? REGIONEN_FOLGE.slice() : [regionDerRunde(z.runde)];
   const w = aktiveWirkung(z, z.runde);
   return regionen.map(function (region) {
-    const passend = AUSSAGEN[region].filter(function (a) { return a.wenn(z, w); });
+    const passend = AUSSAGEN[region].filter(function (a) {
+      return a.wenn(z, w) && (!a.wunsch || wunschImAngebot(z, a.wunsch));
+    });
     const neu = passend.filter(function (a) { return z.gesagt.indexOf(region + ":" + a.id) < 0; });
     const auswahl = (neu.length ? neu : passend).slice().sort(function (a, b) { return b.prio - a.prio; })[0];
     z.gesagt.push(region + ":" + auswahl.id);
-    return { region: region, text: auswahl.text, gelesen: false, zuSchnell: false };
+    const wunsch = auswahl.wunsch || (auswahl.passt && wunschImAngebot(z, auswahl.passt) ? auswahl.passt : null);
+    return { region: region, text: auswahl.text, wunsch: wunsch, gelesen: false, zuSchnell: false };
   });
+}
+
+// Steht die gewünschte Maßnahme in dieser Runde zur Wahl (und ist noch nicht umgesetzt)?
+function wunschImAngebot(z, id) {
+  const m = massnahmeFinden(id);
+  return Boolean(m) && angebot(z, m.saeule, z.runde).indexOf(m) >= 0;
 }
 
 function offeneAnliegen(z) {
@@ -2257,19 +2392,24 @@ function rundeAbschliessen(z, auswahl) {
   const vorher = momentaufnahme(z, r);
   const akzeptanzStart = z.akzeptanz;
   const bericht = {
-    runde: r, entscheidungen: [],
+    runde: r, entscheidungen: [], ausgaben: 0,
     neuWirksam: [], ausgelaufen: [], foerderungen: [],
     ereignis: null
   };
 
-  // 0. Anhörung: Wer Anliegen überflogen hat, verliert Akzeptanz
+  // 0. Anhörung: Wer Anliegen überflogen hat, verliert Akzeptanz (steht im Rundenbericht)
+  bericht.anhoerung = { gesamt: z.anliegen.length, ueberflogen: [], abzug: 0 };
   z.anliegen.forEach(function (a) {
     z.anhoerung.gesamt += 1;
     if (a.zuSchnell) {
       z.anhoerung.zuSchnell += 1;
+      const vorher = z.akzeptanz;
       z.akzeptanz = begrenzen(z.akzeptanz - ANHOERUNG_STRAFE, 0, 100);
+      bericht.anhoerung.ueberflogen.push(PERSONEN[a.region].name);
+      bericht.anhoerung.abzug += vorher - z.akzeptanz;
     }
   });
+  if (bericht.anhoerung.abzug) z.anhoerung.proRunde[r] = bericht.anhoerung.abzug;
 
   // 1. Maßnahmen der drei Säulen verbuchen
   let aktion = 0;   // Anteil des Strandmülls, den eine Aufräumaktion in dieser Runde entfernt
@@ -2280,30 +2420,41 @@ function rundeAbschliessen(z, auswahl) {
       bericht.entscheidungen.push({ saeule: s, massnahme: null, erklaerung: "" });
       return;
     }
-    z.budget -= kostenBerechnen(z, m);
+    const kosten = kostenBerechnen(z, m);
+    z.budget -= kosten;
+    bericht.ausgaben += kosten;
     z.akzeptanz = begrenzen(z.akzeptanz + (m.akzeptanz || 0), 0, 100);
     aktion = Math.max(aktion, m.reinigung || 0);
     m.wirkungen.forEach(function (e) {
       const start = r + e.ab;
       z.effekte.push({
-        quelle: m.name, massnahme: m.id,
+        quelle: m.name, massnahme: m.id, beschlossen: r,
         start: start, ende: e.dauer ? start + e.dauer : null,
         wirkung: e.wirkung, gemeldet: false
       });
     });
     if (!z.umgesetzt[m.id]) z.umgesetzt[m.id] = [];
     z.umgesetzt[m.id].push(r);
-    bericht.entscheidungen.push({ saeule: s, massnahme: m, erklaerung: m.erklaerung(r) });
+    bericht.entscheidungen.push({ saeule: s, massnahme: m, kosten: kosten, erklaerung: m.erklaerung(r) });
   });
 
-  // 2. Wirkungen dieser Runde (inklusive der eben verbuchten)
+  // 2. Wirkungen dieser Runde (inklusive der eben verbuchten). Mehrere Wirkungen derselben Maßnahme
+  //    erscheinen im Bericht als ein Eintrag.
   const w = aktiveWirkung(z, r);
+  const sammeln = function (liste, e) {
+    const vorhanden = liste.find(function (x) { return x.titel === e.quelle && x.beschlossen === e.beschlossen; });
+    if (vorhanden) {
+      vorhanden.text += ", " + wirkungBeschreiben(e.wirkung);
+    } else {
+      liste.push({ titel: e.quelle, massnahme: e.massnahme, beschlossen: e.beschlossen, text: wirkungBeschreiben(e.wirkung) });
+    }
+  };
   z.effekte.forEach(function (e) {
     if (e.start === r && !e.gemeldet) {
       e.gemeldet = true;
-      bericht.neuWirksam.push({ titel: e.quelle, text: wirkungBeschreiben(e.wirkung) });
+      sammeln(bericht.neuWirksam, e);
     }
-    if (e.ende === r) bericht.ausgelaufen.push({ titel: e.quelle, text: wirkungBeschreiben(e.wirkung) });
+    if (e.ende === r) sammeln(bericht.ausgelaufen, e);
   });
 
   // 3. Müllbilanz: Bestand − Reinigung − Abtrag + Eintrag
@@ -2372,18 +2523,25 @@ function quizFuerRunde(runde) {
   return FRAGEN.filter(function (f) { return f.runde === runde; });
 }
 
-// Abschlussquiz: eine Frage zu jedem freiwilligen Infopunkt (ab Runde 2)
+// Abschlussquiz: eine Frage zu jedem freiwilligen Infopunkt mit Bezug zum Spiel (ab Runde 2, ohne Bonuswissen)
 function abschlussFragen() {
-  return INFOPUNKTE.filter(function (p) { return p.frage; }).map(function (p) {
-    return Object.assign({ id: "ip_" + p.id, art: "infopunkt", infopunkt: p.id }, p.frage);
+  return INFOPUNKTE.filter(function (p) { return p.frage && !p.bonus; }).map(function (p) {
+    return Object.assign({ id: "ip_" + p.id, art: "infopunkt", infopunkt: p.id, quelle: p.quelle }, p.frage);
   });
 }
 
+// Bonusfragen (art "vorab") kann man nur raten; sie zählen getrennt und nicht in den Wissensscore
 function quizAntwortWerten(z, frage, index) {
   const ok = index === frage.richtig;
-  z.quiz.gestellt += 1;
-  if (ok) z.quiz.richtig += 1;
-  z.quiz.ergebnisse.push({ id: frage.id, richtig: ok });
+  const bonus = frage.art === "vorab";
+  if (bonus) {
+    z.quiz.bonusGestellt += 1;
+    if (ok) z.quiz.bonusRichtig += 1;
+  } else {
+    z.quiz.gestellt += 1;
+    if (ok) z.quiz.richtig += 1;
+  }
+  z.quiz.ergebnisse.push({ id: frage.id, richtig: ok, bonus: bonus });
   return ok;
 }
 // ==========================================================
@@ -2501,7 +2659,7 @@ function muellPopupHtml() {
       '<span class="muell-schwelle" style="left:' + muellProzent(MUELL_SCHWELLE) + '%"></span>' +
     "</div>" +
     '<p class="tafel-fuss"><span class="schwelle-zeichen" aria-hidden="true"></span>' +
-    "EU-Schwellenwert für einen guten Umweltzustand: unter " + MUELL_SCHWELLE + " Teile</p></div>";
+    "EU-Schwellenwert für einen guten Umweltzustand (Meeresstrategie-Rahmenrichtlinie): unter " + MUELL_SCHWELLE + " Teile</p></div>";
 
   html += '<section class="bericht-block"><h3>' + (z.beendet ? "Neuer Müll pro Runde zum Spielende" :
     "Neuer Müll in Runde " + runde) + "</h3>" +
@@ -2518,8 +2676,10 @@ function muellPopupHtml() {
   const b = z.muellBilanz;
   html += '<section class="bericht-block"><h3>' + (b ? "Bilanz von Runde " + b.runde : "Bilanz") + "</h3>";
   html += b ? bilanzHtml(b) : "<p>Nach der ersten Runde siehst du hier, wie sich der Bestand verändert hat.</p>";
-  html += '<p class="tafel-fuss">Bestand der nächsten Runde = Bestand − Reinigung − natürlicher Abtrag ' +
-    "(" + Math.round(MUELL_ABTRAG * 100) + " % des Rests) + neuer Müll</p></section>";
+  html += '<p class="tafel-fuss">Bestand der nächsten Runde = Bestand − Reinigung − zurück ins Meer gespült ' +
+    "(" + Math.round(MUELL_ABTRAG * 100) + " % des Rests) + neuer Müll</p>" +
+    '<p class="klein">Wellen und Gezeiten nehmen jede Runde einen Teil des Mülls vom Strand mit. Das ist kein Erfolg: ' +
+    "Der Müll treibt im Meer weiter, zerfällt zu Mikroplastik und kann an anderer Stelle wieder angespült werden.</p></section>";
   return html;
 }
 
@@ -2606,9 +2766,9 @@ function bereichSymbolSvg(region) {
 // ---------- Maßnahmen-Fenster ----------
 // Liegt rechts unten über der Karte und lässt sich auf- und zuklappen. Drei Reiter (Ökologie, Ökonomie,
 // Soziales) mit Symbol und Haken, sobald entschieden ist. Die Ökologie-Maßnahmen gelten jede Runde für einen
-// Bereich; das steht als Etikett im Reiter Ökologie. Mit „Runde beenden“ klappt das Fenster zu und bleibt zu
-// Beginn jeder Runde zugeklappt (die Karte bleibt frei). Nur in Runde 1 klappt es von selbst auf, sobald die
-// Pflicht-Infopunkte gelesen sind.
+// Bereich; das steht als Etikett im Reiter Ökologie. Mit „Runde beenden“ klappt das Fenster zu. Ab Runde 2 ist
+// es zu Beginn jeder Runde offen; in Runde 1 klappt es von selbst auf, sobald die Pflicht-Infopunkte gelesen
+// sind. Nach jeder Wahl springt es zum nächsten Reiter, in dem noch nichts entschieden ist.
 const massnahmenFenster = { spiel: null, runde: 0, offen: true, reiter: "oeko" };
 
 const SAEULEN_SYMBOLE = {
@@ -2661,12 +2821,13 @@ function massnahmenAnzeigen() {
   const runde = Math.min(z.runde, RUNDEN);
   const region = regionDerRunde(runde);
 
-  // neue Runde oder neues Spiel: Reiter Ökologie, zugeklappt
+  // neue Runde oder neues Spiel: Reiter Ökologie. In Runde 1 zugeklappt (es öffnet sich, sobald die
+  // Pflicht-Infopunkte gelesen sind), ab Runde 2 gleich offen.
   if (massnahmenFenster.spiel !== z || massnahmenFenster.runde !== z.runde) {
     massnahmenFenster.spiel = z;
     massnahmenFenster.runde = z.runde;
     massnahmenFenster.reiter = "oeko";
-    massnahmenFensterSetzen(false);
+    massnahmenFensterSetzen(!z.beendet && z.runde > 1);
   }
 
   // Hinweis auf offenen Förderaufruf (nur mit Sonderereignissen)
@@ -2720,17 +2881,16 @@ function massnahmenAnzeigen() {
     const stapel = elementBauen("div", "saeule-optionen");
     const optionen = angebot(z, s.id, runde);
     optionen.forEach(function (m) { stapel.appendChild(massnahmeKarte(m)); });
-    if (s.id === "oeko") {
-      const erledigt = MASSNAHMEN.filter(function (m) {
-        return m.saeule === "oeko" && m.bereich === region && !m.wiederholbar && istUmgesetzt(z, m.id);
-      });
-      if (erledigt.length) {
-        stapel.appendChild(elementBauen("p", "gruppe-notiz", "Bereits umgesetzt: " +
-          erledigt.map(function (m) { return m.name; }).join(", ") + "."));
-      }
+    // Maßnahmen dieser Runde, die schon umgesetzt sind (fallen aus dem festen Angebot heraus)
+    const erledigt = planDerRunde(s.id, runde).filter(function (m) {
+      return !m.wiederholbar && istUmgesetzt(z, m.id);
+    });
+    if (erledigt.length) {
+      stapel.appendChild(elementBauen("p", "gruppe-notiz", "Bereits umgesetzt: " +
+        erledigt.map(function (m) { return m.name; }).join(", ") + "."));
     }
     if (!optionen.length) {
-      stapel.appendChild(elementBauen("p", "gruppe-notiz", "In diesem Bereich sind alle Maßnahmen umgesetzt."));
+      stapel.appendChild(elementBauen("p", "gruppe-notiz", "Alle Maßnahmen dieser Runde sind bereits umgesetzt."));
     }
     stapel.appendChild(zurueckKarte(s));
     gruppe.appendChild(stapel);
@@ -2748,17 +2908,13 @@ function zeitMerkmal(z, m, status, gewaehlt) {
   const wieder = naechstesAngebot(z, m);
   if (wieder === null) {
     return { text: "letzte Gelegenheit", art: "zeit",
-      erklaerung: "Letzte Gelegenheit: Nach dieser Runde steht die Maßnahme voraussichtlich nicht mehr zur Wahl." };
-  }
-  if (m.saeule === "oeko") {
-    return { text: "wieder in Runde " + wieder, art: "zeit",
-      erklaerung: "Wieder in Runde " + wieder + ": Maßnahmen für den Bereich " + bereichName(m.bereich) +
-        " stehen nur in jeder dritten Runde zur Wahl." };
+      erklaerung: "Letzte Gelegenheit: Nach dieser Runde steht die Maßnahme bis zum Spielende nicht mehr zur Wahl." };
   }
   if (wieder > z.runde + 1) {
-    return { text: "nur diese Runde", art: "zeit",
-      erklaerung: "Nur diese Runde: Das Angebot wechselt. Voraussichtlich steht die Maßnahme erst in Runde " +
-        wieder + " wieder zur Wahl." };
+    return { text: "nächste Chance: Runde " + wieder, art: "zeit",
+      erklaerung: "Nächste Chance in Runde " + wieder + ": Wählst du die Maßnahme jetzt nicht, steht sie erst dann " +
+        "wieder zur Wahl." + (m.saeule === "oeko" ? " Maßnahmen für den Bereich " + bereichName(m.bereich) +
+        " gibt es nur in jeder dritten Runde." : "") + " Das Angebot jeder Runde steht fest, du kannst also darauf sparen." };
   }
   return null;
 }
@@ -2834,7 +2990,7 @@ function massnahmeKarte(m) {
   if (m.wiederholbar) {
     merkmale.push({ text: "wiederholbar",
       erklaerung: "Wiederholbar: Du kannst die Maßnahme mehrmals umsetzen." +
-        (m.kostenAnstieg ? " Jede weitere Umsetzung kostet " + euro(m.kostenAnstieg) + " mehr (vor Rabatten)." : "") });
+        (m.kostenAnstieg ? " Jede weitere Umsetzung kostet zurzeit " + euro(aufschlagBerechnen(z, m)) + " mehr." : "") });
   }
   if (m.einschraenkend) {
     merkmale.push({ text: "einschränkend",
@@ -2866,24 +3022,29 @@ function massnahmeKarte(m) {
   });
 }
 
-// Karte „Nichts tun“: in dieser Säule bewusst nichts umsetzen
+// Karte „Nichts tun“: in dieser Säule bewusst nichts umsetzen. Ein Klick wählt sie (oder hebt die Wahl auf),
+// ohne sie erst aufzuklappen.
 function zurueckKarte(s) {
   const z = zustand;
-  return karteBauen({
-    schluessel: ZURUECKSTELLEN + ":" + s.id,
-    klasse: "zurueck",
-    name: "Nichts tun",
-    kosten: euro(0),
-    merkmale: [],
-    gewaehlt: z.auswahl[s.id] === ZURUECKSTELLEN,
-    moeglich: true,
-    grund: "",
-    text: "Du setzt in diesem Bereich in dieser Runde nichts um und sparst das Budget. " +
-      "Laufende Wirkungen und Folgekosten gelten weiter.",
-    frage: "",
-    waehlenText: "Nichts tun wählen",
-    aktion: function () { zurueckstellen(s.id); }
-  });
+  const schluessel = ZURUECKSTELLEN + ":" + s.id;
+  const gewaehlt = z.auswahl[s.id] === ZURUECKSTELLEN;
+  const karte = elementBauen("div", "massnahme zurueck" + (gewaehlt ? " gewaehlt" : ""));
+  const knopf = document.createElement("button");
+  knopf.type = "button";
+  knopf.className = "massnahme-kopfknopf";
+  knopf.dataset.waehlen = schluessel;
+  knopf.setAttribute("aria-pressed", gewaehlt ? "true" : "false");
+  knopf.disabled = z.beendet;
+  knopf.innerHTML =
+    '<span class="massnahme-kopf">' +
+      '<span class="massnahme-name">Nichts tun' +
+        '<span class="massnahme-zusatz">Budget sparen. Laufende Wirkungen und Folgekosten gelten weiter.</span></span>' +
+      '<span class="massnahme-kosten">' + euro(0) + "</span>" +
+    "</span>" +
+    (gewaehlt ? '<span class="massnahme-gewaehlt">Ausgewählt (erneut klicken zum Aufheben)</span>' : "");
+  knopf.addEventListener("click", function () { zurueckstellen(s.id); });
+  karte.appendChild(knopf);
+  return karte;
 }
 
 // Aufklappen und Zuklappen: Ein Klick auf eine andere Karte schließt die offene
@@ -2924,7 +3085,23 @@ function rundenKnopfAnzeigen() {
   knopf.disabled = !rundeBereit(z);
   knopf.textContent = z.beendet ? "Spiel beendet"
     : z.runde === RUNDEN ? "Letzte Runde beenden" : "Runde " + z.runde + " beenden";
+  // Über dem Knopf steht, was noch fehlt (bei gesperrtem Knopf) oder eine Warnung (überflogenes Anliegen)
+  const zeile = el("rundenHinweisZeile");
+  const hinweis = z.beendet ? null : rundenHinweis(z);
+  const zeigen = hinweis && (knopf.disabled || hinweis.warnung);
+  zeile.textContent = zeigen ? hinweis.text : "";
+  zeile.classList.toggle("warnung", Boolean(zeigen && hinweis.warnung));
   robbeSprechblaseAktualisieren();
+  personenHervorheben();
+}
+
+// Sind alle drei Entscheidungen getroffen, fehlen aber noch Anliegen, pulsieren diese Personen auf der Karte
+function personenHervorheben() {
+  const z = zustand;
+  const blockiert = !z.beendet && entscheidungenOffen(z).length === 0 && offeneAnliegen(z).length > 0;
+  el("personen").querySelectorAll(".person.ungelesen:not(.robbe)").forEach(function (p) {
+    p.classList.toggle("pulsieren", blockiert);
+  });
 }
 
 // Was als Nächstes zu tun ist; in Runde 1 sagt es die Kegelrobbe in ihrer Sprechblase
@@ -2940,17 +3117,17 @@ function rundenHinweis(z) {
   }
   if (offen.length) {
     const namen = offen.map(function (a) { return PERSONEN[a.region].name; });
-    return { warnung: false, text: "Hör dir an, was " + namenListe(namen) +
+    return { warnung: false, text: "Noch offen: Hör dir an, was " + namenListe(namen) +
       (offen.length > 1 ? " zu sagen haben. Klicke dazu auf die Sprechblasen" : " zu sagen hat. Klicke dazu auf die Sprechblase") +
-      " in der Karte." };
+      " in der Karte. Erst dann kannst du die Runde beenden." };
   }
   if (saeulenOffen.length) {
     return { warnung: false, text: "Noch offen: " + namenListe(saeulenOffen.map(function (s) { return s.name; })) +
       ". Wähle jeweils eine Maßnahme oder „Nichts tun“." };
   }
   if (ueberflogen.length) {
-    return { warnung: true, text: namenListe(ueberflogen.map(function (a) { return PERSONEN[a.region].name; })) +
-      (ueberflogen.length > 1 ? " fühlen" : " fühlt") + " sich übergangen. Am Rundenende sinkt die Akzeptanz um " +
+    return { warnung: true, text: "Das Anliegen von " + namenListe(ueberflogen.map(function (a) { return PERSONEN[a.region].name; })) +
+      " hast du nur überflogen (unter " + MINDEST_LESEZEIT + " Sekunden gelesen). Am Rundenende sinkt die Akzeptanz deshalb um " +
       ANHOERUNG_STRAFE * ueberflogen.length + " Punkte." };
   }
   return { warnung: false, text: quizFuerRunde(z.runde).length
@@ -3107,6 +3284,7 @@ function markerAnzeigen() {
     knopf.disabled = a.gelesen;
     ebene.appendChild(knopf);
   });
+  personenHervorheben();
 }
 
 // ==========================================================
@@ -5095,10 +5273,11 @@ function einfuehrungSeiten() {
         "Flughafens den Tieren zu.</p>"
     },
     {
-      titel: "Dein Ziel: ein guter Umweltzustand!",
+      titel: "Dein Ziel: eine nachhaltige Küstenregion!",
       html:
-        "<p>Bringe die Region in einen guten Umweltzustand und halte diesen in den Runden " + zielFenster().von + " bis " +
-        zielFenster().bis + " stabil.</p>" + zielBalkenHtml() +
+        "<p>Erreiche das <strong>Nachhaltigkeitsziel</strong>: Meer, Tiere und Strand in gutem Zustand, ohne dass " +
+        "Wirtschaft, Tourismus oder der Rückhalt der Bevölkerung wegbrechen. Halte es in den Runden " + zielFenster().von +
+        " bis " + zielFenster().bis + " stabil.</p>" + zielBalkenHtml() +
         "<p>Um das zu erreichen, setzt du jede Runde gezielte Maßnahmen um. Aber Vorsicht: Jede Entscheidung verändert " +
         "das Gefüge vor Ort, und nicht jede Maßnahme wird bei allen gut ankommen.</p>",
       start: zielBalkenAnimieren
@@ -5139,7 +5318,7 @@ function einfuehrungWeiter() {
 }
 
 // Status-Balken wie im Fenster „Zustand der Region“, dazu Akzeptanz und Strandmüll.
-// ist = Startwert, soll = Mindestwert des guten Umweltzustands (Strandmüll: knapp unter dem Schwellenwert);
+// ist = Startwert, soll = Mindestwert des Nachhaltigkeitsziels (Strandmüll: knapp unter dem Schwellenwert);
 // liegt ein Wert schon darüber, bleibt er stehen.
 function zielBalkenZeilen() {
   const z = zustand;
@@ -5232,10 +5411,12 @@ function infopunktOeffnen(id) {
   const pflicht = p.runde === INFOPUNKT_PFLICHT_RUNDE;
   el("infoArt").textContent = "Infopunkt " + bereichName(p.region);
   el("infoTitel").textContent = p.titel;
-  el("infoInhalt").innerHTML = '<p class="info-fakt">' + p.text + "</p>";
+  el("infoInhalt").innerHTML = '<p class="info-fakt">' + p.text + "</p>" +
+    (p.quelle ? '<p class="fakt-quelle info-quelle"><span class="fakt-quelle-label">Quelle</span>' + quelleLink(p.quelle) + "</p>" : "");
   el("infoNotiz").textContent = pflicht
     ? "Dieser Fakt kommt im Quiz am Ende der Runde vor."
-    : "Merk dir das, es könnte später gefragt werden.";
+    : p.bonus ? "Bonuswissen: Dazu gibt es keine Quizfrage."
+    : "Merk dir das: Dazu kommt eine Frage im Abschlussquiz.";
   popupOeffnen("popupInfo", function () {
     const z = zustand;
     const warOffen = pflichtInfosOffen(z).length > 0;
@@ -5252,7 +5433,7 @@ const quiz = { fragen: [], index: 0, titel: "", beantwortet: false };
 
 const QUIZ_HINWEISE = {
   infopunkt: "Aus den Infopunkten der Karte",
-  vorab: "Neu für dich: Rate ruhig, die Erklärung folgt.",
+  vorab: "Bonusfrage: Rate ruhig, sie zählt nicht in deinen Wissensscore.",
   spiel: "Aus dem Spiel"
 };
 
@@ -5310,7 +5491,8 @@ function quizAntwortWaehlen(index) {
   const erkl = el("quizErklaerung");
   erkl.className = "quiz-erklaerung " + (ok ? "ist-richtig" : "ist-falsch");
   erkl.innerHTML = "<strong>" + (ok ? "Richtig." : "Nicht ganz. Richtig ist: " + escapeHtml(f.antworten[f.richtig]) + ".") +
-    "</strong> " + f.erklaerung;
+    "</strong> " + f.erklaerung +
+    (f.quelle ? '<span class="quiz-quelle">Quelle: ' + quelleLink(f.quelle) + "</span>" : "");
   const weiter = el("quizWeiter");
   weiter.disabled = false;
   weiter.focus();
@@ -5338,7 +5520,7 @@ function berichtZeigen(bericht) {
   bericht.entscheidungen.forEach(function (e) {
     const kopf = '<span class="bericht-saeule">' + e.saeule.name + "</span>" +
       '<span class="bericht-massnahme' + (e.massnahme ? "" : " gedaempft") + '">' +
-      (e.massnahme ? e.massnahme.name : "Nichts tun") + "</span>";
+      (e.massnahme ? e.massnahme.name + ' <span class="bericht-kosten">' + euro(e.kosten) + "</span>" : "Nichts tun") + "</span>";
     html += e.massnahme
       ? '<details class="bericht-entscheidung"><summary>' + kopf +
         '<span class="bericht-pfeil" aria-hidden="true">▼</span></summary>' +
@@ -5347,22 +5529,45 @@ function berichtZeigen(bericht) {
   });
   html += "</section>";
 
+  // Anhörung: überflogene Anliegen kosten Akzeptanz (offengelegt, damit der Abzug nachvollziehbar ist)
+  const an = bericht.anhoerung;
+  if (an && an.gesamt) {
+    html += '<section class="bericht-block"><h3>Anhörung</h3>' + (an.ueberflogen.length
+      ? '<p class="bericht-anhoerung schlecht"><strong>Akzeptanz −' + an.abzug + ":</strong> Das Anliegen von " +
+        namenListe(an.ueberflogen) + " hast du in weniger als " + MINDEST_LESEZEIT + " Sekunden weggeklickt. " +
+        (an.ueberflogen.length > 1
+          ? "Sie fühlen sich übergangen (je " + ANHOERUNG_STRAFE + " Punkte)."
+          : an.ueberflogen[0] + " fühlt sich übergangen.") + "</p>"
+      : '<p class="bericht-anhoerung gut">Du hast alle Anliegen dieser Runde in Ruhe gelesen. Die Akzeptanz bleibt davon unberührt.</p>') +
+      "</section>";
+  }
+
   // Veränderungen: Balken wie im Spiel, die von „vorher“ nach „jetzt“ wandern
   html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' + veraenderungHtml(bericht) +
     '<p class="vb-legende"><span><span class="ziel-strich" aria-hidden="true"></span>Mindestwert</span>' +
     '<span><span class="vb-richtwert-zeichen" aria-hidden="true"></span>Richtwert, auf den die Kennzahl zustrebt</span>' +
     '<span><span class="vb-vorher-zeichen" aria-hidden="true"></span>Stand vorher</span></p>' +
-    '<p class="klein">Jede Kennzahl bewegt sich pro Runde höchstens ' + MAX_AENDERUNG +
-    " Punkte auf ihren Richtwert zu. Der Richtwert ergibt sich aus dem Zustand der Region.</p></section>";
+    '<p class="klein">Meeresgesundheit, Artenvielfalt, Wirtschaft und Tourismus bewegen sich pro Runde höchstens ' +
+    MAX_AENDERUNG + " Punkte auf ihren Richtwert zu, die Akzeptanz höchstens " + AKZEPTANZ_MAX_AENDERUNG +
+    " Punkte. Der Richtwert ergibt sich aus dem Zustand der Region. Dazu kommen Sofortwirkungen: Manche Maßnahmen " +
+    "(zum Beispiel der Bürgerdialog) und überflogene Anliegen ändern die Akzeptanz direkt. Deshalb kann sie in " +
+    "einer Runde auch stärker springen.</p></section>";
 
-  // Neu wirksam / ausgelaufen / Förderungen
+  // Geld dieser Runde: Ausgaben, Einnahmen, Förderungen, laufende Kosten
+  html += geldHtml(bericht);
+
+  // Neu wirksam / befristete Wirkungen vorbei / Förderaufrufe
   if (bericht.neuWirksam.length || bericht.ausgelaufen.length || bericht.foerderungen.length) {
-    html += '<section class="bericht-block"><h3>Wirkungen und Förderungen</h3><ul class="liste-kompakt">';
+    html += '<section class="bericht-block"><h3>Wirkungen</h3><ul class="liste-kompakt">';
     bericht.neuWirksam.forEach(function (e) {
-      html += "<li><strong>Wirkt jetzt: " + e.titel + ".</strong> " + e.text + "</li>";
+      html += "<li><strong>Wirkt ab jetzt: " + e.titel + "</strong> (beschlossen in Runde " + e.beschlossen + "). " +
+        e.text + ".</li>";
     });
     bericht.ausgelaufen.forEach(function (e) {
-      html += "<li><strong>Nicht mehr wirksam: " + e.titel + ".</strong> " + e.text + "</li>";
+      const m = massnahmeFinden(e.massnahme);
+      const bleibt = m && m.wirkungen.some(function (x) { return !x.dauer; });
+      html += "<li><strong>Befristete Wirkung vorbei: " + e.titel + ".</strong> Diese Wirkung gilt ab jetzt nicht mehr: " +
+        e.text + "." + (bleibt ? " Die dauerhaften Wirkungen der Maßnahme bleiben." : "") + "</li>";
     });
     bericht.foerderungen.forEach(function (t) {
       html += "<li>" + t + "</li>";
@@ -5384,6 +5589,27 @@ function berichtZeigen(bericht) {
   // Solange „Weiter“ gesperrt ist, liegt der Fokus auf dem Bericht: Pfeiltasten und Bild-ab scrollen ihn
   if (el("berichtWeiter").disabled) el("berichtInhalt").focus();
   berichtAnimieren(el("berichtInhalt"));
+}
+
+// Geld einer Runde: Was ging raus, was kam rein? Erklärt die Budgetzeile im Bericht.
+function geldHtml(bericht) {
+  const ein = bericht.einnahmen;
+  const zeile = function (text, betrag, klasse) {
+    return '<tr' + (klasse ? ' class="' + klasse + '"' : "") + "><td>" + text + "</td><td>" + betrag + "</td></tr>";
+  };
+  let rows = zeile("Maßnahmen dieser Runde", bericht.ausgaben ? "−" + euro(bericht.ausgaben) : euro(0));
+  rows += zeile("Grundeinkommen der Region", "+" + euro(ein.grund));
+  rows += zeile("Steuern und Abgaben aus Tourismus und Wirtschaft", "+" + euro(ein.anteil));
+  if (ein.zusatz) rows += zeile("Zusätzliche Abgaben (z. B. Kurtaxe)", "+" + euro(ein.zusatz));
+  ein.programme.forEach(function (f) { rows += zeile("Förderung: " + f.name, "+" + euro(f.betrag)); });
+  if (ein.laufend.summe) rows += zeile("Laufende Kosten (" + ein.laufend.liste.map(function (l) { return l.name; }).join(", ") + ")",
+    "−" + euro(ein.laufend.summe));
+  const saldo = ein.summe - bericht.ausgaben;
+  rows += zeile("Veränderung des Budgets", (saldo >= 0 ? "+" : "−") + euro(Math.abs(saldo)), "summe-zeile");
+  return '<section class="bericht-block"><h3>Geld dieser Runde</h3>' +
+    '<table class="info-tabelle"><tbody>' + rows + "</tbody></table>" +
+    '<p class="klein">Einnahmen werden am Rundenende mit den neuen Werten berechnet: Steigen Tourismus und Wirtschaft, ' +
+    "steigen auch die Steuern.</p></section>";
 }
 
 // „Weiter“ im Rundenbericht wird erst frei, wenn bis zum Ende gescrollt wurde (passt der Bericht ganz ins
@@ -5458,7 +5684,7 @@ function veraenderungHtml(bericht) {
   };
   const posten = [
     { titel: "Reinigung", wert: -mb.entfernt, art: "gut" },
-    { titel: "natürlicher Abtrag", wert: -mb.abtrag, art: "gut" },
+    { titel: "zurück ins Meer gespült", wert: -mb.abtrag, art: "neutral" },
     { titel: "neuer Eintrag", wert: mb.neu - (mb.bestand - mb.entfernt - mb.abtrag), art: "schlecht" }
   ];
   const schritte = [muellSchritt(mb.bestand)];
@@ -5484,7 +5710,9 @@ function veraenderungHtml(bericht) {
       p.titel + "</span>";
   }).join("") + "</div>" +
     '<p class="klein vb-eintrag">Eintrag: Strandbesucher ' + zahl(mb.eintrag.strand, 1) + ", Fischerei und Schifffahrt " +
-    zahl(mb.eintrag.meer, 1) + ", Flüsse und Hinterland " + zahl(mb.eintrag.land, 1) + " Teile pro 100 m.</p>";
+    zahl(mb.eintrag.meer, 1) + ", Flüsse und Hinterland " + zahl(mb.eintrag.land, 1) + " Teile pro 100 m. " +
+    "Was Wellen und Gezeiten vom Strand holen, ist nicht verschwunden: Es treibt zurück ins Meer und kann wieder " +
+    "angespült werden. Nur Reinigung und weniger Eintrag holen Müll wirklich aus dem System.</p>";
 
   // Budget: ohne Balken
   const bDiff = n.budget - v.budget;
@@ -5565,7 +5793,7 @@ function bilanzHtml(b) {
   return '<div class="bilanz">' +
     bilanzFeld("Bestand vorher", zahl(b.bestand), "") +
     bilanzFeld("Reinigung", b.entfernt ? "−" + zahl(b.entfernt) : "0", "gut") +
-    bilanzFeld("natürlicher Abtrag", "−" + zahl(b.abtrag), "gut") +
+    bilanzFeld("zurück ins Meer gespült", "−" + zahl(b.abtrag), "neutral") +
     bilanzFeld("neuer Eintrag", "+" + zahl(b.eintrag.gesamt, 1), "schlecht") +
     bilanzFeld("Bestand danach", zahl(b.neu), "summe") + "</div>";
 }
@@ -5577,20 +5805,73 @@ function berichtWeiter() {
     abschlussQuizStarten();
     return;
   }
-  if (b && b.ereignis) ereignisZeigen(b.ereignis);
+  // Beginnt mit der neuen Runde ein neues Level, erklärt ein kurzes Fenster, was sich ändert
+  const level = aktuellesLevel(zustand.runde);
+  const levelNeu = level.von === zustand.runde && zustand.runde > 1;
+  const danach = levelNeu ? function () { levelZeigen(level); } : null;
+  if (b && b.ereignis) {
+    ereignisZeigen(b.ereignis, danach);
+  } else if (danach) {
+    danach();
+  }
 }
 
 // ---------- Ereignis ----------
-function ereignisZeigen(ereignis) {
+function ereignisZeigen(ereignis, nachher) {
+  el("ereignisMarke").textContent = "Ereignis";
   el("ereignisTitel").textContent = ereignis.titel;
+  el("ereignisInhalt").innerHTML = '<p id="ereignisText"></p>';
   el("ereignisText").textContent = ereignis.text;
+  popupOeffnen("popupEreignis", nachher);
+}
+
+// ---------- Levelwechsel ----------
+// Was sich mit dem neuen Level ändert: Preise (Level-Faktor) und Gewicht der Runden im Score
+function levelZeigen(level) {
+  const vorher = LEVEL[level.nr - 2];
+  const preis = Math.round((level.kostenFaktor / vorher.kostenFaktor - 1) * 100);
+  const punkte = [];
+  if (preis > 0) {
+    punkte.push("<strong>Preise +" + preis + " %:</strong> Der Einarbeitungs-Rabatt von " +
+      Math.round((1 - vorher.kostenFaktor) * 100) + " % entfällt. Alle Maßnahmen kosten ab jetzt den vollen Preis.");
+  }
+  punkte.push("<strong>Gewicht im Score:</strong> Jede Runde zählt jetzt " +
+    (level.gewicht === 1 ? "voll" : level.gewicht === 1.5 ? "eineinhalbfach" : level.gewicht + "-fach") +
+    " (vorher " + (vorher.gewicht === 0.5 ? "halb" : vorher.gewicht === 1 ? "voll" : vorher.gewicht + "-fach") + ").");
+  if (level.von === zielFenster().von) {
+    punkte.push("<strong>Ziel:</strong> In den Runden " + zielFenster().von + " bis " + zielFenster().bis +
+      " müssen alle Mindestwerte des Nachhaltigkeitsziels gleichzeitig erfüllt sein.");
+  }
+  el("ereignisMarke").textContent = "Neues Level";
+  el("ereignisTitel").textContent = "Level " + level.nr + ": " + level.name + " (Runde " + level.von + " bis " + level.bis + ")";
+  el("ereignisInhalt").innerHTML = '<ul class="liste-kompakt level-liste">' +
+    punkte.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>";
   popupOeffnen("popupEreignis");
 }
 
 // ---------- Anliegen (Sprechblase) ----------
+// Die Lesezeit ist offengelegt: Ein Balken zeigt, wann MINDEST_LESEZEIT Sekunden vorbei sind. Wer vorher auf
+// „Verstanden“ klickt, hat nur überflogen; das kostet am Rundenende ANHOERUNG_STRAFE Punkte Akzeptanz
+// und steht im Rundenbericht.
 let anliegenIndex = -1;
 let anliegenStart = 0;
+let anliegenTimer = null;
 
+function anliegenHinweisSetzen(name, fertig) {
+  el("anliegenHinweis").textContent = fertig
+    ? "✓ In Ruhe gelesen. Jedes Anliegen lässt sich nur einmal öffnen."
+    : "Lies in Ruhe: Klickst du in den ersten " + MINDEST_LESEZEIT + " Sekunden auf „Verstanden“, fühlt sich " + name +
+      " übergangen, und die Akzeptanz sinkt am Rundenende um " + ANHOERUNG_STRAFE + " Punkte.";
+  el("anliegenHinweis").parentNode.classList.toggle("fertig", fertig);
+}
+
+// Passende Maßnahme zum Wunsch der Person (nur wenn sie in dieser Runde im Angebot steht)
+function anliegenPassendHtml(a) {
+  if (!a.wunsch) return "";
+  const m = massnahmeFinden(a.wunsch);
+  const saeule = SAEULEN.find(function (s) { return s.id === m.saeule; });
+  return "Passt zu einer Maßnahme dieser Runde: <strong>" + m.name + "</strong> (" + saeule.name + ")";
+}
 
 // Öffnet das Anliegen. Es lässt sich nur einmal öffnen.
 function anliegenOeffnen(index) {
@@ -5603,12 +5884,25 @@ function anliegenOeffnen(index) {
   el("anliegenName").textContent = p.name;
   el("anliegenRolle").textContent = p.rolle + ", Region " + bereichName(a.region);
   el("anliegenText").textContent = "„" + a.text + "“";
+  el("anliegenPassend").innerHTML = anliegenPassendHtml(a);
+  anliegenHinweisSetzen(p.name, false);
+  const fuellung = el("anliegenLeseFuellung");
+  fuellung.style.transition = "none";
+  fuellung.style.width = "0";
   popupOeffnen("popupAnliegen");
+  // Lesebalken erst starten, wenn das Pop-up sichtbar ist (in einem verborgenen Element läuft kein Übergang):
+  // ohne Übergang auf 0, dann in MINDEST_LESEZEIT Sekunden auf voll
+  void fuellung.offsetWidth;
+  fuellung.style.transition = "width " + MINDEST_LESEZEIT + "s linear";
+  fuellung.style.width = "100%";
+  clearTimeout(anliegenTimer);
+  anliegenTimer = setTimeout(function () { anliegenHinweisSetzen(p.name, true); }, MINDEST_LESEZEIT * 1000);
 }
 
 // Schließen: zu kurz gelesen = übergangen
 function anliegenSchliessen() {
   const a = zustand.anliegen[anliegenIndex];
+  clearTimeout(anliegenTimer);
   popupSchliessen("popupAnliegen");
   if (!a) return;
   const sekunden = (Date.now() - anliegenStart) / 1000;
@@ -5681,17 +5975,27 @@ function robbeStand(s) {
     .sort(function (a, b) { return b.luecke - a.luecke; });
   const imPlan = kennzahlen.filter(function (k) { return !k.hinten; });
 
+  // Urteil nach der Schwere, nicht nach der Anzahl: Maßgeblich ist die schwächste Säule (wie in der Wertung).
+  // Eine einzige weit abgeschlagene Kennzahl wiegt schwerer als drei knapp verfehlte.
+  const saeulen = SAEULEN.map(function (sa) { return { name: sa.name, wert: Math.round(s.saeulen[sa.id]) }; })
+    .sort(function (a, b) { return a.wert - b.wert; });
+  const schwaechste = saeulen[0];
   let titel;
   let satz;
   if (!hinten.length) {
     titel = "Alles auf Kurs";
     satz = "Alle sechs Kennzahlen liegen da, wo sie jetzt sein sollten. Halte die Richtung.";
-  } else if (hinten.length <= 2) {
+  } else if (schwaechste.wert >= 75) {
     titel = "Fast auf Kurs";
-    satz = "Das meiste läuft nach Plan. Hier hängst du hinterher:";
-  } else {
+    satz = "Das meiste läuft nach Plan. Knapp hinterher hängst du hier:";
+  } else if (schwaechste.wert >= 40) {
     titel = "Kurskorrektur nötig";
-    satz = "Mehrere Kennzahlen hängen hinterher. In diesem Tempo wird es knapp:";
+    satz = "Die Säule " + schwaechste.name + " liegt nur noch bei " + schwaechste.wert + " von 100 und zieht deinen " +
+      "Score nach unten. Hier hängst du hinterher:";
+  } else {
+    titel = "Achtung, weit vom Kurs";
+    satz = "Die Säule " + schwaechste.name + " ist fast eingebrochen (" + schwaechste.wert + " von 100). Ohne " +
+      "Gegensteuern wird das Ziel unerreichbar. Hier hängst du am weitesten hinterher:";
   }
   let html = '<p class="robbe-satz">' + satz + "</p>";
   if (hinten.length) {
@@ -5702,6 +6006,9 @@ function robbeStand(s) {
       html += '<p class="klein">Im Plan: ' + namenListe(imPlan.map(function (k) { return k.name; })) + ".</p>";
     }
   }
+  html += '<p class="klein">Säulen auf Kurs: ' + saeulen.slice().reverse().map(function (sa) {
+    return sa.name + " " + sa.wert + " von 100";
+  }).join(", ") + ".</p>";
   return { titel: titel, html: html };
 }
 
@@ -5759,6 +6066,9 @@ function budgetZeigen() {
     "Pro Runde kannst du bis zu drei Maßnahmen umsetzen, eine je Säule.</li>" +
     "<li><strong>Laufende Kosten</strong> einiger Maßnahmen werden jede Runde von den Einnahmen abgezogen.</li>" +
     "<li><strong>Wiederholbare Maßnahmen</strong> werden mit jeder Umsetzung teurer.</li>" +
+    "<li><strong>Preisniveau:</strong> In Level 1 (Runde " + LEVEL[0].von + " bis " + LEVEL[0].bis + ") kosten alle " +
+    "Maßnahmen " + Math.round((1 - LEVEL[0].kostenFaktor) * 100) + " % weniger. Ab Runde " + LEVEL[1].von +
+    " gilt der volle Preis.</li>" +
     "</ul>";
 
   el("budgetInhalt").innerHTML = html;
@@ -5769,10 +6079,13 @@ function budgetZeigen() {
 // Inhalt der Bewertung im Pop-up „Spielinfo“ auf dem Startbildschirm
 function bewertungHtml() {
   const fenster = zielFenster();
-  let html = "<h3>Guter Umweltzustand</h3>" +
+  let html = "<h3>Nachhaltigkeitsziel</h3>" +
     "<p>Das Spiel gilt als gewonnen, wenn in den Runden " + fenster.von + " bis " + fenster.bis +
     " alle Mindestbedingungen gleichzeitig erfüllt sind:</p>" +
-    '<ul class="liste-kompakt">' + ZIELE.map(function (ziel) { return "<li>" + ziel.text + "</li>"; }).join("") + "</ul>";
+    '<ul class="liste-kompakt">' + ZIELE.map(function (ziel) { return "<li>" + ziel.text + "</li>"; }).join("") + "</ul>" +
+    '<p class="klein">Warum nicht „guter Umweltzustand“? So heißt in der EU-Meeresstrategie-Rahmenrichtlinie nur der ' +
+    "ökologische Zustand der Meere. Vom Strandmüll-Schwellenwert abgesehen umfasst das Ziel des Spiels mehr: auch " +
+    "Wirtschaft, Tourismus und Akzeptanz.</p>";
 
   html += "<h3>Endergebnis</h3>" +
     '<table class="info-tabelle"><tbody>' +
@@ -5783,8 +6096,10 @@ function bewertungHtml() {
   html += "<h3>Nachhaltigkeitsscore: den Kurs halten</h3>" +
     "<p>Jede Kennzahl hat in jeder Runde einen <strong>Sollwert</strong>. Wie weit du davon entfernt bist, zeigen " +
     "der Rundenbericht und die Kegelrobbe in den Runden " + namenListe(ROBBE_RUNDEN.map(String)) + ". " +
-    "Der Sollkurs steigt anfangs flach, weil Maßnahmen verzögert wirken, und endet bei den Mindestwerten des guten " +
-    "Umweltzustands. Wer auf oder über dem Sollwert liegt, bekommt die volle Punktzahl. Liegt eine Kennzahl darunter, " +
+    "Bei Meer, Arten und Strandmüll steigt der Sollkurs anfangs flach, weil Maßnahmen verzögert wirken, und endet bei " +
+    "den Mindestwerten des Nachhaltigkeitsziels. Bei Tourismus und Akzeptanz liegt er von Anfang an etwas darüber: " +
+    "Eine Region, die nur knapp an der Grenze wirtschaftet oder ihre Bevölkerung verliert, ist nicht auf Kurs. " +
+    "Wer auf oder über dem Sollwert liegt, bekommt die volle Punktzahl. Liegt eine Kennzahl darunter, " +
     "sinkt ihre Punktzahl bis auf null, sobald sie " + KURS_TOLERANZ + " Punkte (beim Strandmüll: Müllpunkte) hinter dem " +
     "Soll liegt. Mehr als nötig bringt keine Extrapunkte: Ein Meer, das schon gesund ist, gleicht keine Armut aus.</p>" +
     '<table class="info-tabelle"><tbody>';
@@ -5797,8 +6112,10 @@ function bewertungHtml() {
   html += "</tbody></table>" +
     "<p>Aus den drei Säulen wird der <strong>Rundenscore</strong>: " + Math.round((1 - SAEULEN_SCHWAECHSTE) * 100) +
     " % Mittelwert der drei Säulen plus " + Math.round(SAEULEN_SCHWAECHSTE * 100) + " % die schwächste Säule. " +
-    "Ein Defizit in einer Säule lässt sich so durch die anderen nur teilweise ausgleichen. Das entspricht der " +
-    "Idee der starken Nachhaltigkeit: Natur, Wirtschaft und Gesellschaft sind nicht beliebig austauschbar.</p>" +
+    "Ein Defizit in einer Säule lässt sich so durch die anderen nur teilweise ausgleichen: Für alle drei Säulen gelten " +
+    "Mindeststandards. Das ist noch keine <strong>starke Nachhaltigkeit</strong> im fachlichen Sinn. Dort gilt " +
+    "Naturkapital als nicht ersetzbar, und die Ökologie ist eine feste Grenze, innerhalb derer sich Wirtschaft und " +
+    "Gesellschaft bewegen. Das Spiel behandelt die drei Säulen dagegen gleich.</p>" +
     "<p>Der Nachhaltigkeitsscore ist der gewichtete Durchschnitt aller Rundenscores: Die Runden der " +
     "Einarbeitung zählen halb, die der Bewährung voll und die der Stabilisierung eineinhalbfach. " +
     "100 Punkte sind möglich, wenn du in jeder Runde auf oder über dem Sollkurs liegst. " +
@@ -5807,11 +6124,12 @@ function bewertungHtml() {
     '<p class="klein">Geld zählt nicht in den Score, entscheidet aber, was du dir leisten kannst.</p>';
 
   html += "<h3>Wissensscore</h3>" +
-    "<p>Anteil deiner richtigen Antworten in allen Quizfragen: im Quiz am Ende jeder Runde und im " +
-    "Abschlussquiz zu den Infopunkten. Der Wissensscore beeinflusst den Zustand der Region nicht.</p>";
+    "<p>Anteil deiner richtigen Antworten im Quiz am Ende der Runden und im Abschlussquiz zu den Infopunkten. " +
+    "Bonusfragen, die man nur raten kann („Rate ruhig“), zählen nicht. Der Wissensscore beeinflusst den Zustand " +
+    "der Region nicht.</p>";
 
   html += "<h3>Rangfolge im Leaderboard</h3>" +
-    "<p>Spiele, die den guten Umweltzustand erreicht haben, stehen immer vor allen anderen. " +
+    "<p>Spiele, die das Nachhaltigkeitsziel erreicht haben, stehen immer vor allen anderen. " +
     "Innerhalb dieser Gruppen entscheidet das Endergebnis.</p>";
 
   return html;
@@ -5909,13 +6227,21 @@ function auswertungZeigen() {
     }).join("") + "</ul></section>";
 
   const konfl = konflikte(z, 3);
-  html += '<section class="bericht-block"><h3>Wo es geknirscht hat</h3>' + (konfl.length
+  html += '<section class="bericht-block"><h3>Wo es geknirscht hat</h3>' +
+    '<p class="klein">Die größten Einbrüche einer Säule. Genannt wird, was in der Runde wirkte, auch wenn es Runden ' +
+    "vorher beschlossen wurde.</p>" + (konfl.length
     ? '<ul class="konflikt-liste">' + konfl.map(function (k) {
         return "<li><strong>Runde " + k.runde + ": " + k.saeule.name + " fiel von " + zahl(k.von) + " auf " + zahl(k.auf) +
-          ".</strong> " + (k.massnahmen.length ? "Umgesetzt wurde: " + k.massnahmen.map(function (m) { return m.name; }).join(", ") + ". " : "") +
+          " (von 100).</strong> " +
           (k.grund.length ? "Hinter dem Kurs lagen: " + k.grund.map(function (g) {
             return g.name + " " + zahl(g.wert) + g.einheit + " statt " + (g.hoeher ? "" : "höchstens ") + zahl(g.soll) + g.einheit;
-          }).join(", ") + "." : "") + "</li>";
+          }).join(", ") + ". " : "") +
+          (k.ursachen.length
+            ? "In dieser Runde wirkten dagegen: " + k.ursachen.slice(0, 3).map(function (u) {
+                return u.name + " (" + (u.massnahme ? "beschlossen in Runde " + u.beschlossen + ": " : "") + u.text + ")";
+              }).join("; ") + "."
+            : "Keine Maßnahme hat hier direkt dagegen gewirkt. Der Sollkurs steigt, und es fehlten Maßnahmen, die " +
+              "rechtzeitig greifen. Viele wirken erst ein bis drei Runden nach dem Beschluss.") + "</li>";
       }).join("") + "</ul>"
     : "<p>Keine Säule ist in einer Runde deutlich eingebrochen. Du hast die Zielkonflikte früh abgefedert.</p>") +
     "</section>";
@@ -5925,8 +6251,9 @@ function auswertungZeigen() {
   const freiwilligGelesen = freiwillige.filter(function (p) { return infopunktGelesen(z, p.id); }).length;
   html += '<section class="bericht-block"><h3>Dein Wissen</h3>' +
     "<p>Du hast <strong>" + z.quiz.richtig + " von " + z.quiz.gestellt + "</strong> Quizfragen richtig " +
-    "beantwortet und <strong>" + freiwilligGelesen + " von " + freiwillige.length +
-    "</strong> freiwilligen Infopunkten gelesen.</p></section>";
+    "beantwortet. Sie ergeben den Wissensscore. Dazu kommen <strong>" + z.quiz.bonusRichtig + " von " +
+    z.quiz.bonusGestellt + "</strong> richtig geratene Bonusfragen, die nicht zählen. Gelesen hast du <strong>" +
+    freiwilligGelesen + " von " + freiwillige.length + "</strong> freiwilligen Infopunkten.</p></section>";
 
   // Deine Entscheidungen: jede Runde eine Zeile, je Säule eine Spalte. So steht jede umgesetzte
   // Maßnahme an ihrem Platz, auch wiederholte (z. B. Aufräumaktion in mehreren Runden).
@@ -5993,6 +6320,34 @@ function massnahmeWaehlen(id) {
   }
   z.zuletzt = id;
   auswahlAktualisieren();
+  if (z.auswahl[m.saeule]) zumNaechstenReiter(m.saeule);
+}
+
+// Nach einer Entscheidung kurz stehen lassen („Ausgewählt“ ist zu sehen), dann zum nächsten offenen Reiter
+const REITER_WECHSEL_MS = 450;
+let reiterTimer = null;
+
+function zumNaechstenReiter(saeule) {
+  clearTimeout(reiterTimer);
+  const z = zustand;
+  const runde = z.runde;
+  reiterTimer = setTimeout(function () {
+    if (zustand !== z || z.runde !== runde || z.beendet || !z.auswahl[saeule]) return;
+    if (massnahmenFenster.reiter !== saeule) return;    // inzwischen selbst gewechselt
+    const ids = SAEULEN.map(function (s) { return s.id; });
+    const start = ids.indexOf(saeule);
+    for (let i = 1; i < ids.length; i++) {
+      const id = ids[(start + i) % ids.length];
+      if (!z.auswahl[id]) {
+        z.zuletzt = null;
+        reiterWaehlen(id);
+        return;
+      }
+    }
+    // Alles entschieden: Fokus auf „Runde beenden“, falls frei
+    const knopf = el("naechsteRunde");
+    if (!knopf.disabled) knopf.focus();
+  }, REITER_WECHSEL_MS);
 }
 
 function auswahlAktualisieren() {
@@ -6009,8 +6364,10 @@ function zurueckstellen(saeule) {
   const z = zustand;
   if (z.beendet) return;
   z.auswahl[saeule] = z.auswahl[saeule] === ZURUECKSTELLEN ? null : ZURUECKSTELLEN;
-  z.zuletzt = ZURUECKSTELLEN + ":" + saeule;
+  z.zuletzt = null;
   auswahlAktualisieren();
+  fokusAuf('[data-waehlen="' + ZURUECKSTELLEN + ":" + saeule + '"]');
+  if (z.auswahl[saeule]) zumNaechstenReiter(saeule);
 }
 
 // Rundenende: Maßnahmen-Fenster zuklappen, dann das Quiz der Runde, dann der Bericht
@@ -6512,7 +6869,39 @@ function vollbildKnopfAktualisieren() {
 
 // ---------- Pop-up: Quellen ----------
 function quellenZeigen() {
-  let html = "<h3>Fakten im Ladebildschirm</h3><ol class=\"quellen-liste\">";
+  let html = "<h3>Einordnung der Müllzahlen</h3>" +
+    '<ul class="liste-kompakt">' +
+    "<li><strong>Rund 250 Teile pro 100 m</strong> (Startwert im Spiel): Median 2018 bis 2020 aller OSPAR-Strände im " +
+    "Nordostatlantik (genau 252).</li>" +
+    "<li><strong>205 Teile</strong>: Median 2018 bis 2020 für die Region Größere Nordsee.</li>" +
+    "<li><strong>Rund 400 Teile</strong> (Ladebildschirm): älterer Mittelwert für deutsche Nordseestrände. Ein Mittelwert " +
+    "liegt meist über dem Median, weil einzelne sehr vermüllte Zählungen ihn nach oben ziehen.</li>" +
+    "<li><strong>Unter 20 Teile</strong>: EU-Schwellenwert für den guten Umweltzustand. Er entspricht dem 15. Perzentil " +
+    "der EU-weiten Zählungen, also einem Wert, den heute nur die saubersten Strände erreichen.</li>" +
+    "</ul>";
+
+  html += "<h3>Modell und Spielregeln</h3><ul class=\"liste-kompakt\">" + QUELLEN_MODELL.map(function (q) {
+    return "<li>" + escapeHtml(q.thema) + ": " + quelleLink(q) + "</li>";
+  }).join("") + "</ul>" +
+    '<p class="klein">Wie stark eine Maßnahme wirkt (zum Beispiel, dass ein Pfandsystem den Müll aus Hinterland und ' +
+    "von Strandbesuchern halbiert) und wie die Kennzahlen zusammenhängen, sind vereinfachte Annahmen für das Spiel, " +
+    "keine Messwerte. Sie sollen die Richtung der Zusammenhänge zeigen, nicht ihre genaue Größe.</p>";
+
+  html += "<h3>Infopunkte auf der Karte</h3><ol class=\"quellen-liste\">";
+  INFOPUNKTE.forEach(function (ip) {
+    html += "<li><strong>" + escapeHtml(ip.titel) + "</strong> (Runde " + ip.runde + ")<br>" + quelleLink(ip.quelle) + "</li>";
+  });
+  html += "</ol>";
+
+  html += "<h3>Quizfragen</h3><ol class=\"quellen-liste\">";
+  FRAGEN.filter(function (f) { return f.quelle; }).forEach(function (f) {
+    html += "<li><strong>" + escapeHtml(f.frage) + "</strong><br>" + quelleLink(f.quelle) + "</li>";
+  });
+  html += "</ol>" +
+    '<p class="klein">Fragen zum Abschlussquiz stützen sich auf die Quellen der Infopunkte. Fragen zur Spielmechanik ' +
+    "und zum Wasserdruck (Physik: Druck = Dichte × Erdbeschleunigung × Tiefe) haben keine eigene Quelle.</p>";
+
+  html += "<h3>Fakten im Ladebildschirm</h3><ol class=\"quellen-liste\">";
   MEERESFAKTEN.forEach(function (f) {
     html += "<li><strong>" + escapeHtml(f.titel) + "</strong><br>" +
       '<a href="' + escapeHtml(f.quelle.url) + '" target="_blank" rel="noopener noreferrer">' +
@@ -7195,7 +7584,7 @@ const LEADERBOARD_SPALTEN = [
   { titel: "Endergebnis",      klasse: "spalte-score", wert: function (e) { return optionalZahl(e.score); } },
   { titel: "Nachhaltigkeit",   wert: function (e) { return optionalZahl(e.nachhaltigkeit); } },
   { titel: "Wissen",           wert: function (e) { return optionalZahl(e.wissen); } },
-  { titel: "Guter Zustand",    wert: function (e) { return e.ziel_erreicht ? "erreicht" : "nein"; } },
+  { titel: "Ziel erreicht",    wert: function (e) { return e.ziel_erreicht ? "ja" : "nein"; } },
   { titel: "Meeresgesundheit", wert: function (e) { return e.meeresgesundheit + " %"; } },
   { titel: "Artenvielfalt",    wert: function (e) { return e.artenvielfalt + " %"; } },
   { titel: "Wirtschaft",       wert: function (e) { return e.wirtschaft + " %"; } },
@@ -7207,7 +7596,7 @@ const LEADERBOARD_SPALTEN = [
   { titel: "Eintrag Land",     wert: function (e) { return zahl(e.eintrag_land, 1); } }
 ];
 
-// Sortierung: erst „guter Zustand erreicht“, dann Endergebnis
+// Sortierung: erst „Nachhaltigkeitsziel erreicht“, dann Endergebnis
 function leaderboardTabelleBauen(eintraege) {
   const sortiert = eintraege.slice().sort(function (a, b) {
     if (Boolean(a.ziel_erreicht) !== Boolean(b.ziel_erreicht)) return a.ziel_erreicht ? -1 : 1;
@@ -7289,6 +7678,7 @@ function oberflaecheVerbinden() {
     infoKnopf: budgetZeigen,
     muellInfoKnopf: muellPopupZeigen,
     anliegenOk: anliegenSchliessen,
+    ereignisOk: function () { popupFertig("popupEreignis"); },   // Ereignis und Levelwechsel können aufeinander folgen
     robbeOk: robbeSchliessen,
     beendenKnopf: function () { popupOeffnen("popupBeenden"); },   // unvollständige Spiele kommen nicht ins Leaderboard
     beendenOk: zumStartbildschirm,
@@ -7301,7 +7691,7 @@ function oberflaecheVerbinden() {
   };
   // Knopf → Pop-up, das er nur schließt
   const schliessen = {
-    nameAbbrechen: "popupName", ereignisOk: "popupEreignis", muellSchliessen: "popupMuell",
+    nameAbbrechen: "popupName", muellSchliessen: "popupMuell",
     budgetSchliessen: "popupBudget",
     beendenAbbrechen: "popupBeenden", leaderboardSchliessen: "popupLeaderboard",
     ueberSchliessen: "popupUeber", quellenSchliessen: "popupQuellen"
@@ -7332,11 +7722,12 @@ const BENOETIGTE_ELEMENTE = ["zustandKlappe", "zustandInhalt", "kennzahlenKurz",
   "ladeKarte", "ladeFuellung", "ladeBalken", "ladeMarken", "ladeWeiter", "startVollbild", "popupQuellen", "popupUeber", "bildNachweis", "ueberBewertung", "startSonne", "startWolken", "startMeer", "startWindsack", "startHalme",
   "popupRobbe", "robbeOk", "robbeInhalt", "berichtScrollHinweis",
   "sprachWahl", "sprachKnopf", "sprachLabel", "sprachFlagge", "sprachListe", "sprachOption",
-  "sprachOptionName", "sprachOptionFlagge", "startUntertitel", "startMenue"];
+  "sprachOptionName", "sprachOptionFlagge", "startUntertitel", "startMenue",
+  "rundenHinweisZeile", "anliegenHinweis", "anliegenLeseFuellung", "anliegenPassend", "ereignisMarke", "ereignisInhalt"];
 
 function versionPruefen() {
   const fehlend = BENOETIGTE_ELEMENTE.filter(function (id) { return !document.getElementById(id); });
-  const cssNeu = getComputedStyle(document.documentElement).getPropertyValue("--layout-version").trim() === "16";
+  const cssNeu = getComputedStyle(document.documentElement).getPropertyValue("--layout-version").trim() === "17";
   if (!fehlend.length && cssNeu) return true;
   const hinweis = document.createElement("div");
   hinweis.setAttribute("role", "alert");

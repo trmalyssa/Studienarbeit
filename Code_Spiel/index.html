@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=27">
+  <link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
 
@@ -83,7 +83,7 @@
       </button>
       <div id="zustandInhalt" class="zustand-inhalt">
         <div id="kennzahlenListe" class="kennzahlen-liste"></div>
-        <p class="kennzahl-legende"><span class="ziel-strich" aria-hidden="true"></span>Mindestwert für den guten Umweltzustand</p>
+        <p class="kennzahl-legende"><span class="ziel-strich" aria-hidden="true"></span>Mindestwert für das Nachhaltigkeitsziel</p>
       </div>
       <!-- eingeklappt: nur Kurzwerte -->
       <div id="kennzahlenKurz" class="kennzahlen-kurz" hidden></div>
@@ -102,7 +102,9 @@
       </div>
       <div class="fenster-fuss">
         <div id="auswahlUebersicht" class="auswahl-uebersicht" aria-live="polite"></div>
-        <button id="naechsteRunde" class="haupt-knopf" type="button">Runde beenden</button>
+        <!-- Was noch fehlt, bevor die Runde enden kann (oder eine Warnung); Text setzt script.js -->
+        <p id="rundenHinweisZeile" class="runden-hinweis" aria-live="polite"></p>
+        <button id="naechsteRunde" class="haupt-knopf" type="button" aria-describedby="rundenHinweisZeile">Runde beenden</button>
       </div>
     </section>
   </main>
@@ -235,8 +237,8 @@
       <div class="popup-kopf"><h2 id="ueberTitel">Über das Spiel</h2></div>
       <div class="popup-inhalt">
         <p>Ocean Balance ist ein Planspiel zum Meeresschutz. Du übernimmst eine vermüllte Küstenregion an der
-          Nordsee und bringst sie in zwölf Runden in einen guten Umweltzustand, ohne Wirtschaft und Rückhalt
-          der Bevölkerung zu verlieren. Nebenbei lernst du, was im Meer passiert.</p>
+          Nordsee und bringst sie in zwölf Runden zum Nachhaltigkeitsziel: Meer, Tiere und Strand in gutem
+          Zustand, ohne Wirtschaft und Rückhalt der Bevölkerung zu verlieren. Nebenbei lernst du, was im Meer passiert.</p>
         <ul class="liste-kompakt">
           <li><strong>Drei Entscheidungen pro Runde:</strong> je eine für Ökologie, Ökonomie und Soziales.</li>
           <li><strong>Knappes Budget:</strong> Nicht jede Maßnahme passt in jede Runde.</li>
@@ -309,21 +311,21 @@
     </div>
   </div>
 
-  <!-- ===== Pop-up: Ereignis ===== -->
+  <!-- ===== Pop-up: Ereignis (auch für den Levelwechsel: dann steht „Neues Level“ in der Marke) ===== -->
   <div class="overlay versteckt" id="popupEreignis" role="dialog" aria-modal="true" aria-labelledby="ereignisTitel">
     <div class="popup popup-ereignis">
       <div class="popup-kopf">
-        <p class="ereignis-marke">Ereignis</p>
+        <p id="ereignisMarke" class="ereignis-marke">Ereignis</p>
         <h2 id="ereignisTitel"></h2>
       </div>
-      <div class="popup-inhalt"><p id="ereignisText"></p></div>
+      <div class="popup-inhalt" id="ereignisInhalt"><p id="ereignisText"></p></div>
       <div class="popup-fuss">
         <button id="ereignisOk" class="knopf-primaer" type="button" data-fokus>Verstanden</button>
       </div>
     </div>
   </div>
 
-  <!-- ===== Pop-up: Anliegen einer Person (öffnet sich nur einmal) ===== -->
+  <!-- ===== Pop-up: Anliegen einer Person (öffnet sich nur einmal, Lesezeit wird angezeigt) ===== -->
   <div class="overlay versteckt" id="popupAnliegen" role="dialog" aria-modal="true" aria-labelledby="anliegenName">
     <div class="popup popup-anliegen">
       <div class="popup-kopf anliegen-kopf">
@@ -335,9 +337,15 @@
       </div>
       <div class="popup-inhalt">
         <p id="anliegenText" class="anliegen-text"></p>
+        <p id="anliegenPassend" class="anliegen-passend"></p>
       </div>
+      <!-- Lesezeit offen: Der Balken füllt sich in MINDEST_LESEZEIT Sekunden. Wer vorher auf „Verstanden“
+           klickt, hat nur überflogen; das kostet am Rundenende Akzeptanz (Text setzt script.js). -->
       <div class="popup-fuss popup-fuss-verteilt">
-        <p class="klein fuss-notiz">Dieses Anliegen kannst du nur einmal lesen.</p>
+        <div class="lese-hinweis">
+          <p id="anliegenHinweis" class="klein fuss-notiz"></p>
+          <span class="lese-balken" aria-hidden="true"><span id="anliegenLeseFuellung" class="lese-fuellung"></span></span>
+        </div>
         <button id="anliegenOk" class="knopf-primaer" type="button" data-fokus>Verstanden</button>
       </div>
     </div>
@@ -448,7 +456,7 @@
     <div class="popup popup-sehr-breit">
       <div class="popup-kopf">
         <h2 id="leaderboardTitel">Leaderboard</h2>
-        <p class="tafel-zusatz">Zuerst zählt der gute Umweltzustand, dann das Endergebnis.</p>
+        <p class="tafel-zusatz">Zuerst zählt, ob das Nachhaltigkeitsziel erreicht wurde, dann das Endergebnis.</p>
       </div>
       <div class="popup-inhalt">
         <p id="leaderboardStatus" class="info-status"></p>
@@ -460,6 +468,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=28"></script>
+  <script src="script.js?v=29"></script>
 </body>
 </html>
