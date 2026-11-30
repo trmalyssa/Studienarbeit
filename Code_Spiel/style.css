@@ -4,7 +4,7 @@
 
 /* ===== Grundwerte (zentral änderbar) ===== */
 :root {
-  --layout-version: 15;       /* script.js prüft diesen Wert, damit HTML, CSS und JS zusammenpassen */
+  --layout-version: 16;       /* script.js prüft diesen Wert, damit HTML, CSS und JS zusammenpassen */
   --tinte: #12304A;          /* Linien und Text wie auf einer Seekarte */
   --tinte-2: #3E5A70;        /* zweitrangiger Text */
   --tinte-3: #687F91;        /* Hinweise */
@@ -1811,6 +1811,117 @@ button {
 #startVollbild.ist-vollbild .icon-auf { display: none; }
 #startVollbild.ist-vollbild .icon-zu { display: block; }
 
+/* --- Sprachwahl rechts oben ---
+   Ein Glas-Kästchen wie die Menüknöpfe. Ein Klick klappt es nach unten auf (kein Pop-up):
+   unter „Sprache“ + Flagge erscheint die andere Sprache mit ihrer Flagge.
+   Das Aufklappen läuft über grid-template-rows 0fr → 1fr, damit die Höhe weich mitwächst. */
+.sprach-wahl {
+  position: absolute;
+  top: clamp(12px, 2vw, 22px);
+  right: clamp(16px, 2vw, 24px);
+  z-index: 2;                /* über dem Raster mit Titel und Menü */
+  min-width: 156px;
+  color: #fff;
+  background: var(--start-glas);
+  border: 1px solid var(--start-rand);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(4, 18, 30, 0.18);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.sprach-wahl:hover,
+.sprach-wahl.offen {
+  background: var(--start-glas-hover);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.sprach-kopf,
+.sprach-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px 0 14px;
+  font-family: var(--schrift);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.sprach-label,
+.sprach-option-name { flex: 1 1 auto; }
+
+/* Flagge als kleines Rechteck mit feinem Rand, damit Weiß/Rot auf jedem Hintergrund sichtbar bleibt */
+.sprach-flagge {
+  flex: none;
+  display: block;
+  width: 26px;
+  height: 17px;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.sprach-flagge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Pfeil zeigt nach unten (zu) bzw. oben (offen) */
+.sprach-pfeil {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 2px 3px 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  opacity: 0.8;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease, margin 0.2s ease;
+}
+
+.sprach-wahl.offen .sprach-pfeil {
+  margin: 3px 2px 0 2px;
+  transform: rotate(-135deg);
+}
+
+.sprach-liste {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.22s ease;
+}
+
+.sprach-wahl.offen .sprach-liste { grid-template-rows: 1fr; }
+
+.sprach-liste-innen {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sprach-option {
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0 0 9px 9px;
+  font-weight: 500;
+  visibility: hidden;        /* zugeklappt weder sichtbar noch per Tab erreichbar */
+  transition: visibility 0s linear 0.22s, background-color 0.18s ease;
+}
+
+.sprach-wahl.offen .sprach-option {
+  visibility: visible;
+  transition: visibility 0s, background-color 0.18s ease;
+}
+
+.sprach-option:hover { background: rgba(255, 255, 255, 0.1); }
+
 /* ===== Ladebildschirm ===== */
 /* Liegt nach dem Spielstart über dem weiterlaufenden Hintergrund des Startbildschirms
    (Menü und Fußzeile sind dann ausgeblendet). Oben der Fakt, darunter der Ladebalken
@@ -1840,7 +1951,8 @@ button {
 
 /* Menü und Fußzeile weg, solange geladen wird; Hintergrund und Titel-Animationen laufen weiter */
 #startbildschirm.laedt .start-raster,
-#startbildschirm.laedt .start-fuss { visibility: hidden; }
+#startbildschirm.laedt .start-fuss,
+#startbildschirm.laedt .sprach-wahl { visibility: hidden; }
 
 .lade-inhalt {
   display: flex;

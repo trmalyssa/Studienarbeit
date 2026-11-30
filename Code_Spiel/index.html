@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=26">
+  <link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 
@@ -126,6 +126,24 @@
       <div id="startSonne" class="start-sonne"></div>
     </div>
 
+    <!-- Sprachwahl rechts oben: Klick klappt das Kästchen nach unten auf (kein Pop-up) und zeigt
+         darunter die andere Sprache mit Flagge. Texte und Flaggen setzt script.js (spracheAnwenden). -->
+    <div id="sprachWahl" class="sprach-wahl">
+      <button id="sprachKnopf" class="sprach-kopf" type="button" aria-expanded="false" aria-controls="sprachListe">
+        <span id="sprachLabel" class="sprach-label">Sprache</span>
+        <span id="sprachFlagge" class="sprach-flagge" aria-hidden="true"></span>
+        <span class="sprach-pfeil" aria-hidden="true"></span>
+      </button>
+      <div id="sprachListe" class="sprach-liste">
+        <div class="sprach-liste-innen">
+          <button id="sprachOption" class="sprach-option" type="button">
+            <span id="sprachOptionName" class="sprach-option-name">English</span>
+            <span id="sprachOptionFlagge" class="sprach-flagge" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div class="start-raster">
       <header class="start-kopf">
         <div class="start-logo">
@@ -138,10 +156,10 @@
           </h1>
           <p id="startSplash" class="start-splash" aria-hidden="true"></p>
         </div>
-        <p class="start-untertitel">Planspiel zum Meeresschutz an der Nordsee</p>
+        <p id="startUntertitel" class="start-untertitel">Planspiel zum Meeresschutz an der Nordsee</p>
       </header>
 
-      <nav class="start-menue" aria-label="Hauptmenü">
+      <nav id="startMenue" class="start-menue" aria-label="Hauptmenü">
         <button id="startNeuesSpiel" class="menue-knopf menue-primaer" type="button">Neues Spiel</button>
         <button id="startLeaderboard" class="menue-knopf" type="button">Leaderboard</button>
         <div class="menue-zeile">
@@ -442,6 +460,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=27"></script>
+  <script src="script.js?v=28"></script>
 </body>
 </html>
