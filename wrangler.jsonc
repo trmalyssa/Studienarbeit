@@ -2,7 +2,7 @@
   // Name muss exakt dem Worker-Namen im Cloudflare-Dashboard entsprechen
   "name": "studienarbeit",
   "compatibility_date": "2026-11-01",
-  // Statische Dateien des Spiels (index.html, script.js, style.css)
+  // Statische Dateien des Spiels (index.html, style.css, js/)
   "assets": {
     "directory": "./Code_Spiel"
   },

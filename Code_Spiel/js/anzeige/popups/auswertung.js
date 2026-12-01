@@ -1,0 +1,168 @@
+// ==========================================================
+// POP-UP: Endauswertung
+// ==========================================================
+
+import { massnahmeFinden } from "../../daten/massnahmen.js";
+import { GUTER_ZUSTAND, MUELL_SCHWELLE, RUNDEN, SAEULEN, WISSEN_ANTEIL } from "../../daten/regeln.js";
+import { INFOPUNKT_PFLICHT_RUNDE, INFOPUNKTE } from "../../daten/wissen.js";
+import { endScore, gesamtScore, kompetenzProfil, konflikte, wissensScore } from "../../modell/bewertung.js";
+import { infopunktGelesen } from "../../modell/runde.js";
+import { zustand } from "../../modell/zustand.js";
+import { begrenzen, el, runden1, zahl } from "../../werkzeuge.js";
+import { popupOeffnen } from "./popup.js";
+
+// ---------- Endauswertung ----------
+// Bewertungstext zum Endergebnis (0 bis 100), abgestuft statt „erreicht / nicht erreicht“
+function bewertungsText(ergebnis) {
+  const wert = runden1(ergebnis);
+  if (wert >= 100) return "Perfekt!! Alles richtig umgesetzt.";
+  if (wert >= 90) return "Wow, fast perfekt!";
+  if (wert >= 80) return "Gut, weiter so!";
+  if (wert >= 75) return "Naja, schon gut, aber geht noch besser.";
+  return "Da geht noch mehr. Probier es gleich noch einmal!";
+}
+const REIHEN = [
+  { id: "meeresgesundheit", name: "Meeresgesundheit", farbe: "#1F6FB2" },
+  { id: "artenvielfalt",    name: "Artenvielfalt",    farbe: "#2E8B57" },
+  { id: "wirtschaft",       name: "Wirtschaft",       farbe: "#8A6D1F" },
+  { id: "tourismus",        name: "Tourismus",        farbe: "#E8662A" },
+  { id: "akzeptanz",        name: "Akzeptanz",        farbe: "#7A4FA0" }
+];
+
+// Liniendiagramm als SVG; Beschriftungen stehen außerhalb der Zeichenfläche
+function diagrammSvg(verlauf, reihen, yMax, schwelle, schwelleFarbe) {
+  const B = 520, H = 190, li = 36, re = 8, ob = 8, un = 24;
+  const breite = B - li - re;
+  const hoehe = H - ob - un;
+  const xPos = function (r) { return li + r / RUNDEN * breite; };
+  const yPos = function (w) { return ob + hoehe - begrenzen(w, 0, yMax) / yMax * hoehe; };
+  let s = '<svg viewBox="0 0 ' + B + " " + H + '" xmlns="http://www.w3.org/2000/svg" role="img">';
+  for (let i = 0; i <= 4; i++) {
+    const w = yMax / 4 * i;
+    const y = yPos(w);
+    s += '<line x1="' + li + '" y1="' + y + '" x2="' + (B - re) + '" y2="' + y + '" stroke="#C9D6DE" stroke-width="1"/>';
+    s += '<text x="' + (li - 8) + '" y="' + (y + 4) + '" text-anchor="end" class="achse">' + zahl(w) + "</text>";
+  }
+  for (let r = 0; r <= RUNDEN; r += 2) {
+    s += '<text x="' + xPos(r) + '" y="' + (H - 6) + '" text-anchor="middle" class="achse">' + r + "</text>";
+  }
+  if (schwelle !== null) {
+    s += '<line x1="' + li + '" y1="' + yPos(schwelle) + '" x2="' + (B - re) + '" y2="' + yPos(schwelle) +
+      '" stroke="' + schwelleFarbe + '" stroke-width="1.5" stroke-dasharray="6 4"/>';
+  }
+  reihen.forEach(function (reihe) {
+    const punkte = verlauf.map(function (v) { return xPos(v.runde).toFixed(1) + "," + yPos(v[reihe.id]).toFixed(1); });
+    s += '<polyline points="' + punkte.join(" ") + '" fill="none" stroke="' + reihe.farbe +
+      '" stroke-width="2.2" stroke-linejoin="round"/>';
+  });
+  s += "</svg>";
+  return s;
+}
+
+export function auswertungZeigen() {
+  const z = zustand;
+  const ende = endScore(z);
+  const nachhaltigkeit = gesamtScore(z);
+  const wissen = wissensScore(z);
+  let html = "";
+
+  html += '<div class="ergebnis ' + (runden1(ende) >= 75 ? "ergebnis-ok" : "ergebnis-offen") + '">' +
+    '<div class="ergebnis-score"><span class="ergebnis-zahl">' + zahl(ende, 1) + "</span>" +
+    '<span class="ergebnis-einheit">Endergebnis von 100</span></div>' +
+    '<div class="ergebnis-text"><p class="ergebnis-titel">' + bewertungsText(ende) + "</p>" +
+    '<p class="ergebnis-teile">Nachhaltigkeit <strong>' + zahl(nachhaltigkeit, 1) + "</strong> × " +
+    Math.round((1 - WISSEN_ANTEIL) * 100) + " % + Wissen <strong>" + (wissen === null ? "–" : zahl(wissen, 1)) +
+    "</strong> × " + Math.round(WISSEN_ANTEIL * 100) + " %</p>" +
+    "</div></div>";
+
+  // Verlauf: Kennzahlen und Strandmüll nebeneinander (auf schmalen Bildschirmen untereinander)
+  html += '<section class="bericht-block diagramm-paar"><div><h3>Verlauf der Kennzahlen</h3>' +
+    '<div class="diagramm">' + diagrammSvg(z.verlauf, REIHEN, 100, GUTER_ZUSTAND.meeresgesundheit, "#12304A") + "</div>" +
+    '<ul class="diagramm-legende">' + REIHEN.map(function (r) {
+      return '<li><span class="linie" style="background:' + r.farbe + '"></span>' + r.name + "</li>";
+    }).join("") + '<li><span class="linie gestrichelt"></span>Mindestwert ' + GUTER_ZUSTAND.meeresgesundheit + " %</li></ul></div>" +
+    '<div><h3>Strandmüll in Teilen pro 100 m</h3>' +
+    '<div class="diagramm">' + diagrammSvg(z.verlauf, [{ id: "strandmuell", farbe: "#C8382E" }], 300, MUELL_SCHWELLE, "#2E8B57") + "</div>" +
+    '<ul class="diagramm-legende"><li><span class="linie" style="background:#C8382E"></span>Strandmüll</li>' +
+    '<li><span class="linie gestrichelt gruen"></span>EU-Schwellenwert ' + MUELL_SCHWELLE + "</li></ul></div></section>";
+
+  // Kompetenzprofil und Zielkonflikte
+  html += '<section class="bericht-block"><h3>Dein Kompetenzprofil</h3>' +
+    '<p class="klein">Aus deinem Spielverhalten abgeleitet, ohne zusätzliche Fragen.</p>' +
+    '<ul class="profil-liste">' + kompetenzProfil(z).map(function (k) {
+      return '<li><div class="profil-kopf"><span>' + k.name + "</span><strong>" + k.wert + " von 100</strong></div>" +
+        '<div class="profil-balken" role="img" aria-label="' + k.name + ": " + k.wert + ' von 100"><span style="width:' + k.wert +
+        '%"></span></div><p class="profil-beleg">' + k.beleg + "</p></li>";
+    }).join("") + "</ul></section>";
+
+  const konfl = konflikte(z, 3);
+  html += '<section class="bericht-block"><h3>Wo es geknirscht hat</h3>' +
+    '<p class="klein">Die größten Einbrüche einer Säule. Genannt wird, was in der Runde wirkte, auch wenn es Runden ' +
+    "vorher beschlossen wurde.</p>" + (konfl.length
+    ? '<ul class="konflikt-liste">' + konfl.map(function (k) {
+        return "<li><strong>Runde " + k.runde + ": " + k.saeule.name + " fiel von " + zahl(k.von) + " auf " + zahl(k.auf) +
+          " (von 100).</strong> " +
+          (k.grund.length ? "Hinter dem Kurs lagen: " + k.grund.map(function (g) {
+            return g.name + " " + zahl(g.wert) + g.einheit + " statt " + (g.hoeher ? "" : "höchstens ") + zahl(g.soll) + g.einheit;
+          }).join(", ") + ". " : "") +
+          (k.ursachen.length
+            ? "In dieser Runde wirkten dagegen: " + k.ursachen.slice(0, 3).map(function (u) {
+                return u.name + " (" + (u.massnahme ? "beschlossen in Runde " + u.beschlossen + ": " : "") + u.text + ")";
+              }).join("; ") + "."
+            : "Keine Maßnahme hat hier direkt dagegen gewirkt. Der Sollkurs steigt, und es fehlten Maßnahmen, die " +
+              "rechtzeitig greifen. Viele wirken erst ein bis drei Runden nach dem Beschluss.") + "</li>";
+      }).join("") + "</ul>"
+    : "<p>Keine Säule ist in einer Runde deutlich eingebrochen. Du hast die Zielkonflikte früh abgefedert.</p>") +
+    "</section>";
+
+  // Wissen
+  const freiwillige = INFOPUNKTE.filter(function (p) { return p.runde !== INFOPUNKT_PFLICHT_RUNDE; });
+  const freiwilligGelesen = freiwillige.filter(function (p) { return infopunktGelesen(z, p.id); }).length;
+  html += '<section class="bericht-block"><h3>Dein Wissen</h3>' +
+    "<p>Du hast <strong>" + z.quiz.richtig + " von " + z.quiz.gestellt + "</strong> Quizfragen richtig " +
+    "beantwortet. Sie ergeben den Wissensscore. Dazu kommen <strong>" + z.quiz.bonusRichtig + " von " +
+    z.quiz.bonusGestellt + "</strong> richtig geratene Bonusfragen, die nicht zählen. Gelesen hast du <strong>" +
+    freiwilligGelesen + " von " + freiwillige.length + "</strong> freiwilligen Infopunkten.</p></section>";
+
+  // Deine Entscheidungen: jede Runde eine Zeile, je Säule eine Spalte. So steht jede umgesetzte
+  // Maßnahme an ihrem Platz, auch wiederholte (z. B. Aufräumaktion in mehreren Runden).
+  const proRunde = [];
+  for (let r = 1; r <= RUNDEN; r++) proRunde.push({ oeko: [], oekonomie: [], sozial: [] });
+  let anzahlMassnahmen = 0;
+  Object.keys(z.umgesetzt).forEach(function (id) {
+    const m = massnahmeFinden(id);
+    if (!m) return;
+    z.umgesetzt[id].forEach(function (r) {
+      if (r < 1 || r > RUNDEN) return;
+      proRunde[r - 1][m.saeule].push(m.name);
+      anzahlMassnahmen += 1;
+    });
+  });
+  html += '<details class="bericht-block aufklapp-block"><summary><h3>Deine Entscheidungen</h3>' +
+    '<span class="klein">' + anzahlMassnahmen + " Maßnahmen</span>" +
+    '<span class="bericht-pfeil" aria-hidden="true">▼</span></summary>' +
+    (anzahlMassnahmen
+      ? '<p class="klein">„–“ heißt: In dieser Säule wurde nichts umgesetzt.</p>' +
+        '<div class="entscheidungen-rahmen"><table class="entscheidungen-tabelle"><thead><tr><th scope="col">Runde</th>' +
+        SAEULEN.map(function (sl) { return '<th scope="col">' + sl.name + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        proRunde.map(function (zeile, i) {
+          return '<tr><th scope="row">' + (i + 1) + "</th>" + SAEULEN.map(function (sl) {
+            const namen = zeile[sl.id];
+            return '<td data-saeule="' + sl.name + '">' + (namen.length ? namen.join("<br>") : '<span class="gedaempft">–</span>') + "</td>";
+          }).join("") + "</tr>";
+        }).join("") + "</tbody></table></div>"
+      : "<p>Du hast keine Maßnahme umgesetzt.</p>") + "</details>";
+
+  html += '<section class="bericht-block reflexion"><h3>Zum Nachdenken</h3><ul class="liste-kompakt">' +
+    "<li>Welche Maßnahme hat den Müll-Eintrag am stärksten gesenkt? Warum hätte Aufräumen allein nicht gereicht?</li>" +
+    "<li>Welche Maßnahme für die Wirtschaft hat dem Meer geschadet, und hat sich das gelohnt?</li>" +
+    "<li>Wo musstest du zwischen Meeresschutz, Wirtschaft und Akzeptanz abwägen, und wie hast du entschieden? Wer hat die Last getragen, und wie hast du sie abgefedert?</li>" +
+    "<li>Wann hat eine Säule deinen Score nach unten gezogen, obwohl die anderen gut standen? Was sagt das über Nachhaltigkeit als Gleichgewicht?</li>" +
+    "<li>Welche Wirkung kam verzögert? Was würdest du in einer neuen Runde früher anpacken?</li>" +
+    "<li>Welche Anliegen von Merle, Jannik und Ole haben deine Entscheidungen beeinflusst?</li>" +
+    "</ul></section>";
+
+  el("auswertungInhalt").innerHTML = html;
+  el("auswertungInhalt").scrollTop = 0;
+  popupOeffnen("popupAuswertung");
+}
