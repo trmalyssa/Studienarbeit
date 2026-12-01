@@ -81,7 +81,7 @@ function oberflaecheVerbinden() {
     infoKnopf: budgetZeigen,
     muellInfoKnopf: muellPopupZeigen,
     anliegenOk: anliegenSchliessen,
-    ereignisOk: function () { popupFertig("popupEreignis"); },   // Ereignis und Levelwechsel können aufeinander folgen
+    levelOk: function () { popupFertig("popupLevel"); },
     robbeOk: robbeSchliessen,
     beendenKnopf: function () { popupOeffnen("popupBeenden"); },   // unvollständige Spiele kommen nicht ins Leaderboard
     beendenOk: zumStartbildschirm,
@@ -126,11 +126,11 @@ const BENOETIGTE_ELEMENTE = ["zustandKlappe", "zustandInhalt", "kennzahlenKurz",
   "popupRobbe", "robbeOk", "robbeInhalt", "berichtScrollHinweis",
   "sprachWahl", "sprachKnopf", "sprachLabel", "sprachFlagge", "sprachListe", "sprachOption",
   "sprachOptionName", "sprachOptionFlagge", "startUntertitel", "startMenue",
-  "rundenHinweisZeile", "anliegenHinweis", "anliegenLeseFuellung", "anliegenPassend", "ereignisMarke", "ereignisInhalt"];
+  "rundenHinweisZeile", "anliegenHinweis", "anliegenLeseFuellung", "anliegenPassend", "popupLevel", "levelInhalt"];
 
 function versionPruefen() {
   const fehlend = BENOETIGTE_ELEMENTE.filter(function (id) { return !document.getElementById(id); });
-  const cssNeu = getComputedStyle(document.documentElement).getPropertyValue("--layout-version").trim() === "17";
+  const cssNeu = getComputedStyle(document.documentElement).getPropertyValue("--layout-version").trim() === "18";
   if (!fehlend.length && cssNeu) return true;
   const hinweis = document.createElement("div");
   hinweis.setAttribute("role", "alert");

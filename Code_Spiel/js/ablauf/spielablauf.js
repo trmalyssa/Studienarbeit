@@ -5,9 +5,9 @@
 import { alleAnzeigen } from "../anzeige/anzeige.js";
 import { massnahmenFensterSetzen } from "../anzeige/massnahmen.js";
 import { auswertungZeigen } from "../anzeige/popups/auswertung.js";
-import { aktuellerBericht, berichtZeigen } from "../anzeige/popups/bericht.js";
+import { berichtZeigen } from "../anzeige/popups/bericht.js";
 import { einfuehrungZeigen } from "../anzeige/popups/einfuehrung.js";
-import { ereignisZeigen, levelZeigen } from "../anzeige/popups/level.js";
+import { levelZeigen } from "../anzeige/popups/level.js";
 import { nachSchliessen, popupOeffnen, popupSchliessen } from "../anzeige/popups/popup.js";
 import { quizStarten } from "../anzeige/popups/quiz.js";
 import { ladebildschirmStarten } from "../anzeige/startbildschirm/ladebildschirm.js";
@@ -39,20 +39,13 @@ export function rundeBeenden() {
 
 export function berichtWeiter() {
   popupSchliessen("popupBericht");
-  const b = aktuellerBericht;
   if (zustand.beendet) {
     abschlussQuizStarten();
     return;
   }
   // Beginnt mit der neuen Runde ein neues Level, erklärt ein kurzes Fenster, was sich ändert
   const level = aktuellesLevel(zustand.runde);
-  const levelNeu = level.von === zustand.runde && zustand.runde > 1;
-  const danach = levelNeu ? function () { levelZeigen(level); } : null;
-  if (b && b.ereignis) {
-    ereignisZeigen(b.ereignis, danach);
-  } else if (danach) {
-    danach();
-  }
+  if (level.von === zustand.runde && zustand.runde > 1) levelZeigen(level);
 }
 
 function abschlussQuizStarten() {

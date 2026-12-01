@@ -111,17 +111,6 @@ export function massnahmenAnzeigen() {
     massnahmenFensterSetzen(!z.beendet && z.runde > 1);
   }
 
-  // Hinweis auf offenen Förderaufruf (nur mit Sonderereignissen)
-  const hinweis = el("foerderHinweis");
-  if (z.foerderaufruf && !z.beendet) {
-    const m = massnahmeFinden(z.foerderaufruf.massnahme);
-    hinweis.textContent = "EU-Förderaufruf: „" + m.name + "“ bis Ende von Runde " +
-      z.foerderaufruf.bisRunde + " umsetzen und " + euro(z.foerderaufruf.betrag) + " erhalten.";
-    hinweis.classList.remove("versteckt");
-  } else {
-    hinweis.classList.add("versteckt");
-  }
-
   const reiterLeiste = el("saeulenReiter");
   const liste = el("massnahmenListe");
   reiterLeiste.innerHTML = "";
@@ -277,11 +266,6 @@ function massnahmeKarte(m) {
     merkmale.push({ text: "einschränkend",
       erklaerung: "Einschränkend: Die Maßnahme setzt Regeln durch und kostet Zustimmung. Sie ist nur ab " +
         AKZEPTANZ_SPERRE + " % Akzeptanz möglich." });
-  }
-  if (z.foerderaufruf && z.foerderaufruf.massnahme === m.id) {
-    merkmale.push({ text: "gefördert",
-      erklaerung: "Gefördert: Setzt du die Maßnahme bis Ende von Runde " + z.foerderaufruf.bisRunde +
-        " um, erhältst du " + euro(z.foerderaufruf.betrag) + " aus dem EU-Förderaufruf." });
   }
   if (m.wiederholbar && istUmgesetzt(z, m.id)) merkmale.push({ text: z.umgesetzt[m.id].length + "× umgesetzt" });
   const zeit = zeitMerkmal(z, m, status, gewaehlt);

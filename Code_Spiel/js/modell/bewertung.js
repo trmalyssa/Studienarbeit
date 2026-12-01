@@ -119,7 +119,7 @@ function ursachen(z, runde, saeuleId) {
   const liste = [];
   const schadet = SAEULE_SCHADEN[saeuleId];
   z.effekte.forEach(function (e) {
-    if (!e.massnahme || e.start > runde || (e.ende !== null && runde >= e.ende)) return;
+    if (e.start > runde || (e.ende !== null && runde >= e.ende)) return;
     const teile = {};
     Object.keys(e.wirkung).forEach(function (k) { if (schadet(k, e.wirkung[k])) teile[k] = e.wirkung[k]; });
     if (!Object.keys(teile).length) return;

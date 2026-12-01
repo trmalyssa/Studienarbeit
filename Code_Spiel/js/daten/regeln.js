@@ -58,16 +58,6 @@ export const STARTWERTE = {
   akzeptanz: 70
 };
 
-// Sonderereignisse (Sturmflut, Algenblüte …) sind vorerst ausgeschaltet, damit
-// sich das Grundkonzept ungestört prüfen lässt. Zum Einschalten auf true setzen.
-// Bewusst behalten, solange sie aus sind: EREIGNISSE (Abschnitt 3), ereignisPlanErstellen,
-// ereignisAusloesen, ereignisZeigen, Pop-up „Ereignis“ (index.html) und der EU-Förderaufruf
-// (foerderaufruf, foerderHinweis, Etikett „gefördert“), den nur ein Ereignis auslöst.
-export const EREIGNISSE_AKTIV = false;
-// Zufallsereignisse: so viele, in diesen Runden. Level 1 bleibt ereignisfrei,
-// in Level 3 bleibt Zeit, das Nachhaltigkeitsziel zu stabilisieren.
-export const EREIGNIS_RUNDEN = { von: 4, bis: 8, anzahl: 4 };
-
 // kostenFaktor: Preisnachlass oder -aufschlag auf alle Maßnahmen in diesem Level.
 // Level 1 ist eine Aufbauhilfe: Wer früh handelt, kommt günstiger weg.
 // gewicht: So stark zählt der Rundenscore dieses Levels im Nachhaltigkeitsscore. In der Einarbeitung

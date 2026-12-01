@@ -4,7 +4,7 @@
 
 /* ===== Grundwerte (zentral änderbar) ===== */
 :root {
-  --layout-version: 17;       /* script.js prüft diesen Wert, damit HTML, CSS und JS zusammenpassen */
+  --layout-version: 18;       /* script.js prüft diesen Wert, damit HTML, CSS und JS zusammenpassen */
   --tinte: #12304A;          /* Linien und Text wie auf einer Seekarte */
   --tinte-2: #3E5A70;        /* zweitrangiger Text */
   --tinte-3: #687F91;        /* Hinweise */
@@ -1293,20 +1293,12 @@ button {
   50% { box-shadow: 0 0 0 7px rgba(232, 102, 42, 0.45); }
 }
 
-/* Levelwechsel im Ereignis-Fenster: kurze Liste, was sich ändert */
+/* Levelwechsel-Fenster: kurze Liste, was sich ändert */
 .level-liste { margin: 10px 0 0; }
 
 .gruppe-notiz {
   font-size: 0.8rem;
   color: var(--tinte-3);
-}
-
-.foerder-hinweis {
-  margin-bottom: 10px;
-  padding: 8px 10px;
-  font-size: 0.85rem;
-  background: #FBF3DF;
-  border-left: 3px solid var(--gelb);
 }
 
 /* Maßnahme als Karte: Kopf zum Aufklappen, darunter Beschreibung und Knopf zum Wählen */
@@ -2466,12 +2458,12 @@ button {
   vertical-align: top;
 }
 
-.popup-ereignis .popup-kopf {
+.popup-level .popup-kopf {
   border-top: 6px solid var(--gelb);
   border-radius: 10px 10px 0 0;
 }
 
-.ereignis-marke {
+.level-marke {
   margin-bottom: 2px;
   font-size: 0.85rem;
   font-weight: 600;

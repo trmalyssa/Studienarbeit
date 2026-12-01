@@ -7,16 +7,6 @@ import { zielFenster } from "../../modell/bewertung.js";
 import { el } from "../../werkzeuge.js";
 import { popupOeffnen } from "./popup.js";
 
-// ---------- Ereignis ----------
-export function ereignisZeigen(ereignis, nachher) {
-  el("ereignisMarke").textContent = "Ereignis";
-  el("ereignisTitel").textContent = ereignis.titel;
-  el("ereignisInhalt").innerHTML = '<p id="ereignisText"></p>';
-  el("ereignisText").textContent = ereignis.text;
-  popupOeffnen("popupEreignis", nachher);
-}
-
-// ---------- Levelwechsel ----------
 // Was sich mit dem neuen Level ändert: Preise (Level-Faktor) und Gewicht der Runden im Score
 export function levelZeigen(level) {
   const vorher = LEVEL[level.nr - 2];
@@ -33,9 +23,8 @@ export function levelZeigen(level) {
     punkte.push("<strong>Ziel:</strong> In den Runden " + zielFenster().von + " bis " + zielFenster().bis +
       " müssen alle Mindestwerte des Nachhaltigkeitsziels gleichzeitig erfüllt sein.");
   }
-  el("ereignisMarke").textContent = "Neues Level";
-  el("ereignisTitel").textContent = "Level " + level.nr + ": " + level.name + " (Runde " + level.von + " bis " + level.bis + ")";
-  el("ereignisInhalt").innerHTML = '<ul class="liste-kompakt level-liste">' +
+  el("levelTitel").textContent = "Level " + level.nr + ": " + level.name + " (Runde " + level.von + " bis " + level.bis + ")";
+  el("levelInhalt").innerHTML = '<ul class="liste-kompakt level-liste">' +
     punkte.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>";
-  popupOeffnen("popupEreignis");
+  popupOeffnen("popupLevel");
 }

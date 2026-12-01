@@ -5,7 +5,7 @@
 import { el } from "../../werkzeuge.js";
 
 // nachher (optional) läuft genau einmal, wenn das Pop-up mit popupFertig geschlossen wird.
-// So folgen Quiz → Bericht → Ereignis aufeinander.
+// So folgen Quiz → Bericht → Levelwechsel aufeinander.
 export const nachSchliessen = {};
 
 export function popupOeffnen(id, nachher) {

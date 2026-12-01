@@ -2,7 +2,6 @@
 // RUNDE: Angebot, Anliegen, Infopunkte, Status der Maßnahmen, Rundenabschluss
 // ==========================================================
 
-import { EREIGNISSE } from "../daten/ereignisse.js";
 import { istUmgesetzt, massnahmeFinden } from "../daten/massnahmen.js";
 import { AUSSAGEN, PERSONEN } from "../daten/personen.js";
 import {
@@ -11,7 +10,7 @@ import {
   ZURUECKSTELLEN
 } from "../daten/regeln.js";
 import { INFOPUNKT_PFLICHT_RUNDE, INFOPUNKTE } from "../daten/wissen.js";
-import { begrenzen, euro } from "../werkzeuge.js";
+import { begrenzen } from "../werkzeuge.js";
 import { momentaufnahme } from "./bewertung.js";
 import {
   aktiveWirkung, einnahmenBerechnen, eintragBerechnen, kostenBerechnen, richtwerteBerechnen, schritt,
@@ -148,38 +147,6 @@ function buchbar(z, m, akzeptanzStart) {
     z.budget >= kostenBerechnen(z, m);
 }
 
-// Löst das geplante Ereignis der aktuellen Runde aus (falls vorhanden)
-function ereignisAusloesen(z) {
-  const id = z.ereignisPlan[z.runde];
-  if (!id) {
-    z.ereignis = null;
-    return null;
-  }
-  const ereignis = EREIGNISSE.find(function (e) { return e.id === id; });
-  const folge = ereignis.ausloesen(z);
-  // Sofortfolgen fließen auch in den angezeigten Trend ein
-  if (folge.strandmuell) {
-    z.strandmuell += folge.strandmuell;
-    z.trend.strandmuell = (z.trend.strandmuell || 0) + folge.strandmuell;
-  }
-  if (folge.akzeptanz) {
-    const vorher = z.akzeptanz;
-    z.akzeptanz = begrenzen(z.akzeptanz + folge.akzeptanz, 0, 100);
-    z.trend.akzeptanz = (z.trend.akzeptanz || 0) + (z.akzeptanz - vorher);
-  }
-  if (folge.budget) z.budget += folge.budget;
-  (folge.wirkungen || []).forEach(function (e) {
-    z.effekte.push({
-      quelle: ereignis.titel, massnahme: null,
-      start: z.runde, ende: z.runde + e.dauer,
-      wirkung: e.wirkung, gemeldet: true
-    });
-  });
-  if (folge.foerderaufruf) z.foerderaufruf = folge.foerderaufruf;
-  z.ereignis = { id: id, titel: ereignis.titel, text: folge.text };
-  return z.ereignis;
-}
-
 // Rechnet eine komplette Runde durch und liefert einen Bericht.
 // Ablauf: Anhörung → Maßnahmen der drei Säulen verbuchen → aktive Wirkungen →
 //         Müllbilanz → Kennzahlen → Einnahmen → Verlauf →
@@ -191,8 +158,7 @@ export function rundeAbschliessen(z, auswahl) {
   const akzeptanzStart = z.akzeptanz;
   const bericht = {
     runde: r, entscheidungen: [], ausgaben: 0,
-    neuWirksam: [], ausgelaufen: [], foerderungen: [],
-    ereignis: null
+    neuWirksam: [], ausgelaufen: []
   };
 
   // 0. Anhörung: Wer Anliegen überflogen hat, verliert Akzeptanz (steht im Rundenbericht)
@@ -280,18 +246,6 @@ export function rundeAbschliessen(z, auswahl) {
   z.budget += einnahmen.summe;
   bericht.einnahmen = einnahmen;
 
-  if (z.foerderaufruf) {
-    const fa = z.foerderaufruf;
-    if (istUmgesetzt(z, fa.massnahme)) {
-      z.budget += fa.betrag;
-      bericht.foerderungen.push("EU-Förderaufruf erfüllt: einmalig " + euro(fa.betrag) + ".");
-      z.foerderaufruf = null;
-    } else if (r >= fa.bisRunde) {
-      bericht.foerderungen.push("EU-Förderaufruf verpasst: Die Frist ist abgelaufen.");
-      z.foerderaufruf = null;
-    }
-  }
-
   // 6. Verlauf und Trend
   z.eintrag = eintrag;
   const nachher = momentaufnahme(z, r);
@@ -307,9 +261,7 @@ export function rundeAbschliessen(z, auswahl) {
   z.zuletzt = null;
   if (z.runde > RUNDEN) {
     z.beendet = true;
-    z.ereignis = null;
   } else {
-    bericht.ereignis = ereignisAusloesen(z);
     z.eintrag = eintragBerechnen(z, aktiveWirkung(z, z.runde));
   }
   z.anliegen = z.beendet ? [] : anliegenErstellen(z);

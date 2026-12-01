@@ -14,10 +14,7 @@ import { namenListe } from "../massnahmen.js";
 import { popupOeffnen } from "./popup.js";
 
 // ---------- Rundenbericht: erklärt NACH der Entscheidung ----------
-export let aktuellerBericht = null;
-
 export function berichtZeigen(bericht) {
-  aktuellerBericht = bericht;
   let html = "";
 
   // Entscheidungen der drei Säulen: zuerst nur die Überschriften, die Erklärung klappt per ▼ auf
@@ -61,8 +58,8 @@ export function berichtZeigen(bericht) {
   // Geld dieser Runde: Ausgaben, Einnahmen, Förderungen, laufende Kosten
   html += geldHtml(bericht);
 
-  // Neu wirksam / befristete Wirkungen vorbei / Förderaufrufe
-  if (bericht.neuWirksam.length || bericht.ausgelaufen.length || bericht.foerderungen.length) {
+  // Neu wirksam / befristete Wirkungen vorbei
+  if (bericht.neuWirksam.length || bericht.ausgelaufen.length) {
     html += '<section class="bericht-block"><h3>Wirkungen</h3><ul class="liste-kompakt">';
     bericht.neuWirksam.forEach(function (e) {
       html += "<li><strong>Wirkt ab jetzt: " + e.titel + "</strong> (beschlossen in Runde " + e.beschlossen + "). " +
@@ -73,9 +70,6 @@ export function berichtZeigen(bericht) {
       const bleibt = m && m.wirkungen.some(function (x) { return !x.dauer; });
       html += "<li><strong>Befristete Wirkung vorbei: " + e.titel + ".</strong> Diese Wirkung gilt ab jetzt nicht mehr: " +
         e.text + "." + (bleibt ? " Die dauerhaften Wirkungen der Maßnahme bleiben." : "") + "</li>";
-    });
-    bericht.foerderungen.forEach(function (t) {
-      html += "<li>" + t + "</li>";
     });
     html += "</ul></section>";
   }
