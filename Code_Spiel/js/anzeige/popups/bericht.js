@@ -35,7 +35,8 @@ export function berichtZeigen(bericht) {
   const an = bericht.anhoerung;
   if (an && an.gesamt) {
     html += '<section class="bericht-block"><h3>Anhörung</h3>' + (an.ueberflogen.length
-      ? '<p class="bericht-anhoerung schlecht"><strong>Akzeptanz −' + an.abzug + ":</strong> Das Anliegen von " +
+      ? '<p class="bericht-anhoerung schlecht"><strong>Akzeptanz −' + an.abzug + ":</strong> " +
+        (an.ueberflogen.length > 1 ? "Die Anliegen von " : "Das Anliegen von ") +
         namenListe(an.ueberflogen) + " hast du in weniger als " + MINDEST_LESEZEIT + " Sekunden weggeklickt. " +
         (an.ueberflogen.length > 1
           ? "Sie fühlen sich übergangen (je " + ANHOERUNG_STRAFE + " Punkte)."
@@ -199,7 +200,7 @@ function veraenderungHtml(bericht) {
     name: "Strandmüll", einheit: "", besser: false, zusatzKlasse: "vb-muell",
     schritte: schritte,
     marken: '<div class="vb-schwelle" style="left:' + muellProzent(MUELL_SCHWELLE) +
-      '%" title="EU-Schwellenwert: unter ' + MUELL_SCHWELLE + ' Teile"></div>',
+      '%" title="EU-Schwellenwert: unter ' + MUELL_SCHWELLE + ' Teilen"></div>',
     fuss: "Teile pro 100 m Strand, Ziel unter " + MUELL_SCHWELLE
   });
   // Müllbilanz: einmal, direkt am Strandmüll-Balken; der aktive Posten leuchtet während der Animation auf

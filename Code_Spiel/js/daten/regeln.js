@@ -29,11 +29,12 @@ export const UEBERLAUFEN = 0.5;
 
 // Müll in Teilen pro 100 m Strand
 export const MUELL_START = 250;        // Ausgangslage, nahe am OSPAR-Median 2018–2020 (252)
-export const MUELL_SCHWELLE = 20;      // EU-Schwellenwert: unter 20 Teile = guter Umweltzustand
+export const MUELL_SCHWELLE = 20;      // EU-Schwellenwert: unter 20 Teilen = guter Umweltzustand
 export const MUELL_ABTRAG = 0.5;       // Anteil des Bestands, den Wellen, Wind und Gezeiten pro Runde vom Strand holen.
                                 // Im Spiel neutral dargestellt: Der Müll ist nicht weg, sondern wieder im Meer.
 // Neuer Müll pro Runde aus drei Quellen (ohne Maßnahmen). Der Strand-Anteil
-// gilt bei Tourismus 60 %; zur Hälfte wächst er mit der Zahl der Gäste.
+// gilt bei Tourismus 60 %; zu 70 % wächst er mit der Zahl der Gäste, 30 % fallen unabhängig davon an
+// (siehe eintragBerechnen: 0,3 + 0,7 × Tourismus / TOURISMUS_BEZUG).
 export const EINTRAG_GRUND = { strand: 15, meer: 12.5, land: 15.5 };
 export const TOURISMUS_BEZUG = 60;
 
@@ -142,7 +143,7 @@ export const QUELLEN = [
 // rein ökologisch definiert; das Ziel des Spiels umfasst auch Wirtschaft, Tourismus und Akzeptanz. Für den
 // Strandmüll gilt weiter der EU-Schwellenwert des guten Umweltzustands.)
 // Die Werte sind so gesetzt, dass mehrere unterschiedliche Wege das Ziel erreichen (geprüft mit
-// tools/ziel-suche.js); höhere Werte machten es auf allen Wegen unerreichbar.
+// tools/ziel-suche.js, nicht im Repository); höhere Werte machten es auf allen Wegen unerreichbar.
 export const GUTER_ZUSTAND = { meeresgesundheit: 75, artenvielfalt: 75, wirtschaft: 55, tourismus: 50, akzeptanz: 55 };
 export const AKZEPTANZ_MINDEST = GUTER_ZUSTAND.akzeptanz;
 
@@ -174,12 +175,13 @@ export const SAEULEN_KENNZAHLEN = {
 export const SAEULEN_SCHWAECHSTE = 0.6;
 
 // Sollkurs als Stützpunkte [Runde, Sollwert]; dazwischen wird linear gerechnet, danach gilt der letzte Wert.
-// Die Werte stammen aus dem Balancing-Test (tools/kurs-ableiten.js) und werden dort geprüft:
+// Die Werte stammen aus dem Balancing-Test (tools/kurs-ableiten.js, nicht im Repository) und wurden dort geprüft:
 // Es muss mindestens ein Weg geben, der in allen 12 Runden auf Kurs liegt (≈ 100 Punkte).
-// Tourismus und Akzeptanz liegen nicht mehr unter ihren Startwerten (früher 52 und 56): Sonst waren Ökonomie
-// und Soziales fast immer „auf Kurs“, und nur die Ökologie entschied über den Score. Geprüft mit
-// 3.000 Zufallsspielen: Ökonomie ist jetzt in rund 11 %, Soziales in rund 18 % der Runden die schwächste Säule
-// (vorher 4 % und 8 %); der beste gefundene Weg erreicht 99,8 Punkte und das Nachhaltigkeitsziel.
+// Die Sollwerte für Tourismus (ab 58) und Akzeptanz (ab 62) liegen näher an den Startwerten (60 und 70) als
+// früher (52 und 56): Sonst waren Ökonomie und Soziales fast immer „auf Kurs“, und nur die Ökologie
+// entschied über den Score. Geprüft mit 3.000 Zufallsspielen: Ökonomie ist jetzt in rund 11 %, Soziales in
+// rund 18 % der Runden die schwächste Säule (vorher 4 % und 8 %); der beste gefundene Weg erreicht 99,8 Punkte
+// und das Nachhaltigkeitsziel.
 export const KURS = {
   meeresgesundheit: [[0, 52],[1, 53],[2, 55],[3, 57],[4, 60],[5, 64],[6, 68],[7, 70],[8, 72],[9, 74],[10, 75]],
   artenvielfalt:    [[0, 52],[2, 52],[3, 53],[4, 57],[5, 61],[6, 65],[7, 69],[8, 72],[9, 74],[10, 75]],
@@ -208,7 +210,7 @@ function mindestZiel(id, name, mindest) {
 export const ZIELE = [
   mindestZiel("meeresgesundheit", "Meeresgesundheit", GUTER_ZUSTAND.meeresgesundheit),
   mindestZiel("artenvielfalt", "Artenvielfalt", GUTER_ZUSTAND.artenvielfalt),
-  { id: "strandmuell", text: "Strandmüll unter " + MUELL_SCHWELLE + " Teile pro 100 m",
+  { id: "strandmuell", text: "Strandmüll unter " + MUELL_SCHWELLE + " Teilen pro 100 m",
     pruefen: function (s) { return s.strandmuell < MUELL_SCHWELLE; },
     wert: function (s) { return s.strandmuell + " Teile"; } },
   mindestZiel("wirtschaft", "Wirtschaft", GUTER_ZUSTAND.wirtschaft),

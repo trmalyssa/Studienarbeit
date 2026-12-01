@@ -3,6 +3,8 @@
 // ==========================================================
 // Dazu zwei Abfragen auf diese Daten: massnahmeFinden und istUmgesetzt.
 
+import { euro } from "../werkzeuge.js";
+
 // saeule          oeko | oekonomie | sozial
 // bereich         nur Ökologie: Region im Fokus (strand | meer | land)
 // kosten          einmalige Kosten (Basispreis, vor KOSTEN_FAKTOR und Level-Faktor)
@@ -22,7 +24,8 @@
 //                            reinigung = Anteil des Strandmülls, der JEDE Runde entfernt wird
 //                            einnahmen = zusätzliches Geld pro Runde (€)
 // teaser          VOR der Entscheidung: nur anteasern, keine Zahlen
-// erklaerung(r)   NACH der Entscheidung: Wirkungskette erklären (r = Runde)
+// erklaerung(r, aufschlag)  NACH der Entscheidung: Wirkungskette erklären (r = Runde, aufschlag = Preisaufschlag
+//                 der nächsten Umsetzung bei wiederholbaren Maßnahmen)
 export const MASSNAHMEN = [
   // ================= ÖKOLOGIE: Strand =================
   {
@@ -414,11 +417,11 @@ export const MASSNAHMEN = [
     akzeptanz: 2, reinigung: 0.9,
     wirkungen: [],
     teaser: "Nach einem Tag ist der Strand sauber. Aber wie lange bleibt er es?",
-    erklaerung: function () {
+    erklaerung: function (r, aufschlag) {
       return "Die Aktion hat rund 90 % des Mülls vom Strand entfernt. Am Eintrag ändert sie nichts: " +
         "Strandbesucher, Fischerei und Flüsse bringen jede Runde neuen Müll. Ohne Maßnahmen an den " +
         "Quellen steigt der Bestand deshalb wieder an. Freiwillige lassen sich nicht beliebig oft " +
-        "mobilisieren: Jede weitere Aktion kostet 300 € mehr.";
+        "mobilisieren: Jede weitere Aktion kostet zurzeit " + euro(aufschlag) + " mehr.";
     }
   },
   {
@@ -429,10 +432,10 @@ export const MASSNAHMEN = [
     akzeptanz: 10,
     wirkungen: [],
     teaser: "Menschen tragen Entscheidungen eher mit, wenn sie sie verstehen. Hält dieser Effekt an?",
-    erklaerung: function () {
+    erklaerung: function (r, aufschlag) {
       return "Die Akzeptanz ist sofort um 10 Punkte gestiegen. Ohne sichtbare Erfolge wie saubere Strände " +
         "und eine stabile Wirtschaft sinkt sie in den nächsten Runden wieder. Jede weitere Kampagne " +
-        "kostet 500 € mehr, weil neue Formate nötig sind.";
+        "kostet zurzeit " + euro(aufschlag) + " mehr, weil neue Formate nötig sind.";
     }
   },
   {
@@ -537,7 +540,7 @@ export const QUELLEN_MODELL = [
   { thema: "Strandmüll in der Region Größere Nordsee (Median 205 Teile pro 100 m)",
     name: "OSPAR, Beach Litter Technical Supplement, Region Greater North Sea",
     url: "https://oap.ospar.org/media/filer_public/f8/08/f8085ceb-0252-432f-9053-11d94ab10277/beach_litter_technical_supplement_5_ospar_region_gns.pdf" },
-  { thema: "EU-Schwellenwert unter 20 Teile pro 100 m", name: "Gemeinsame Forschungsstelle der EU (JRC), 2020",
+  { thema: "EU-Schwellenwert unter 20 Teilen pro 100 m", name: "Gemeinsame Forschungsstelle der EU (JRC), 2020",
     url: "https://publications.jrc.ec.europa.eu/repository/handle/JRC121707" },
   { thema: "Begriff „guter Umweltzustand“", name: "Meeresstrategie-Rahmenrichtlinie 2008/56/EG, EUR-Lex",
     url: "https://eur-lex.europa.eu/eli/dir/2008/56/oj" },

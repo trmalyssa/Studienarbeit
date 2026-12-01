@@ -73,17 +73,6 @@ function naechsterFakt(ausser, zufall) {
   return lade.stapel.pop();
 }
 
-// Zieht mehrere verschiedene Fakten (z. B. für Tests oder eine Vorschau)
-function faktenZiehen(anzahl, zufall) {
-  const n = Math.min(anzahl, MEERESFAKTEN.length);
-  const gezogen = [];
-  while (gezogen.length < n) {
-    const fakt = naechsterFakt(gezogen[gezogen.length - 1], zufall);
-    if (gezogen.indexOf(fakt) === -1) gezogen.push(fakt);
-  }
-  return gezogen;
-}
-
 // Öffnet den Ladebildschirm. fertig() läuft genau einmal, nach exakt gesamtDauer ms.
 export function ladebildschirmStarten(fertig) {
   ladeAufraeumen();                                // falls noch ein alter Durchlauf hängt

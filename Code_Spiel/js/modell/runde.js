@@ -13,8 +13,8 @@ import { INFOPUNKT_PFLICHT_RUNDE, INFOPUNKTE } from "../daten/wissen.js";
 import { begrenzen } from "../werkzeuge.js";
 import { momentaufnahme } from "./bewertung.js";
 import {
-  aktiveWirkung, einnahmenBerechnen, eintragBerechnen, kostenBerechnen, richtwerteBerechnen, schritt,
-  wirkungBeschreiben
+  aktiveWirkung, aufschlagBerechnen, einnahmenBerechnen, eintragBerechnen, kostenBerechnen, richtwerteBerechnen,
+  schritt, wirkungBeschreiben
 } from "./simulation.js";
 
 export function leereAuswahl() {
@@ -199,7 +199,7 @@ export function rundeAbschliessen(z, auswahl) {
     });
     if (!z.umgesetzt[m.id]) z.umgesetzt[m.id] = [];
     z.umgesetzt[m.id].push(r);
-    bericht.entscheidungen.push({ saeule: s, massnahme: m, kosten: kosten, erklaerung: m.erklaerung(r) });
+    bericht.entscheidungen.push({ saeule: s, massnahme: m, kosten: kosten, erklaerung: m.erklaerung(r, aufschlagBerechnen(z, m)) });
   });
 
   // 2. Wirkungen dieser Runde (inklusive der eben verbuchten). Mehrere Wirkungen derselben Maßnahme

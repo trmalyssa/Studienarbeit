@@ -39,7 +39,7 @@ import { anliegenSchliessen } from "./anzeige/popups/anliegen.js";
 import { berichtGelesenPruefen } from "./anzeige/popups/bericht.js";
 import { budgetZeigen } from "./anzeige/popups/budget.js";
 import { einfuehrungSchritt, einfuehrungWeiter, einfuehrungZeigen } from "./anzeige/popups/einfuehrung.js";
-import { popupFertig, popupOeffnen, popupSchliessen } from "./anzeige/popups/popup.js";
+import { ebenenUeberwachen, popupFertig, popupOeffnen, popupSchliessen } from "./anzeige/popups/popup.js";
 import { quellenZeigen } from "./anzeige/popups/quellen.js";
 import { quizWeiter } from "./anzeige/popups/quiz.js";
 import { robbeSchliessen } from "./anzeige/popups/robbe.js";
@@ -116,7 +116,7 @@ function oberflaecheVerbinden() {
   // und ladeAufraeumen() nach Ablauf der 8 s wieder ab (siehe ladeListenerAnmelden).
 }
 
-// Prüft, ob index.html und style.css zur Version dieses Skripts passen.
+// Prüft, ob index.html und style.css zur Version der Skripte in js/ passen.
 // Passt etwas nicht (z. B. alte Datei oder Browser-Cache), erscheint ein Hinweis statt einer kaputten Seite.
 const BENOETIGTE_ELEMENTE = ["zustandKlappe", "zustandInhalt", "kennzahlenKurz",
   "auswahlUebersicht", "massnahmenKlappe", "massnahmenInhalt", "massnahmenStand", "saeulenReiter", "popupInfo", "infoOk", "popupQuiz",
@@ -138,19 +138,20 @@ function versionPruefen() {
     "padding:24px;background:#F3F7F9;font:16px/1.5 system-ui,sans-serif;color:#12304A";
   hinweis.innerHTML = '<div style="max-width:560px;padding:24px;background:#fff;border-left:6px solid #C8382E;border-radius:8px">' +
     '<h2 style="margin:0 0 8px">Dateien passen nicht zusammen</h2>' +
-    "<p>script.js ist die neue Version, aber " +
+    "<p>Die Skripte (Ordner js) sind die neue Version, aber " +
     (fehlend.length ? "<strong>index.html</strong>" : "") + (fehlend.length && !cssNeu ? " und " : "") +
-    (!cssNeu ? "<strong>style.css</strong>" : "") + " noch nicht. Ersetze alle drei Dateien " +
-    "(index.html, style.css, script.js) und lade die Seite neu, notfalls mit Strg + F5.</p></div>";
+    (!cssNeu ? "<strong>style.css</strong>" : "") + " noch nicht. Ersetze index.html, style.css und den " +
+    "ganzen Ordner js und lade die Seite neu, notfalls mit Strg + F5.</p></div>";
   document.body.appendChild(hinweis);
   return false;
 }
 
-if (typeof document !== "undefined" && versionPruefen()) {
+if (versionPruefen()) {
   zustandSetzen(neuerZustand());
   kennzahlenErstellen();
   oberflaecheVerbinden();
   alleAnzeigen();
   startbildschirmVorbereiten();
   startbildschirmZeigen();
+  ebenenUeberwachen();
 }

@@ -5,7 +5,7 @@
 import { HINTERGRUNDBILDER, START_BILD_DAUER, START_VERSION } from "../../daten/startbildschirm.js";
 import { el, elementBauen } from "../../werkzeuge.js";
 import { kuestenSzene, sonneSvg } from "./kuestenszene.js";
-import { splashSetzen, sprachwahlVorbereiten } from "./sprachwahl.js";
+import { splashSetzen, sprachwahlVorbereiten, vollbildBeschriften } from "./sprachwahl.js";
 import { startGroesseAnpassen, szeneAnhalten, szeneStarten, szeneVorbereiten } from "./szene-animation.js";
 
 // ---------- Startbildschirm: Hintergrund, Splash ----------
@@ -104,9 +104,6 @@ export function vollbildUmschalten() {
 }
 
 function vollbildKnopfAktualisieren() {
-  const an = Boolean(document.fullscreenElement);
-  const knopf = el("startVollbild");
-  knopf.setAttribute("aria-label", an ? "Vollbild beenden" : "Vollbild");
-  knopf.title = an ? "Vollbild beenden" : "Vollbild";
-  knopf.classList.toggle("ist-vollbild", an);
+  vollbildBeschriften();
+  el("startVollbild").classList.toggle("ist-vollbild", Boolean(document.fullscreenElement));
 }

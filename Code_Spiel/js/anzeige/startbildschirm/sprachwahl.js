@@ -78,7 +78,7 @@ function spracheWechseln(code) {
 function spracheAnwenden() {
   const t = SPRACHEN[sprache];
   const andere = SPRACHEN[andereSprache()];
-  document.documentElement.lang = sprache;
+  el("startbildschirm").lang = sprache;     // nur der Startbildschirm ist übersetzt, das Spiel bleibt deutsch
 
   el("sprachLabel").textContent = t.label;
   el("sprachFlagge").innerHTML = flaggeSvg(sprache);
@@ -92,8 +92,16 @@ function spracheAnwenden() {
   el("startNeuesSpiel").textContent = t.neuesSpiel;
   el("startLeaderboard").textContent = t.leaderboard;
   el("startUeber").textContent = t.spielinfo;
-  el("startVollbild").setAttribute("aria-label", t.vollbild);
+  vollbildBeschriften();
   el("startQuellen").textContent = t.quellen;
+}
+
+// Beschriftung des Vollbild-Knopfs in der gewählten Sprache, passend zum aktuellen Zustand
+export function vollbildBeschriften() {
+  const t = SPRACHEN[sprache];
+  const text = document.fullscreenElement ? t.vollbildBeenden : t.vollbild;
+  el("startVollbild").setAttribute("aria-label", text);
+  el("startVollbild").title = text;
 }
 
 export function splashSetzen() {

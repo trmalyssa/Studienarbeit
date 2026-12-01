@@ -22,7 +22,8 @@ import { el } from "../werkzeuge.js";
 // Rundenende: Maßnahmen-Fenster zuklappen, dann das Quiz der Runde, dann der Bericht
 export function rundeBeenden() {
   const z = zustand;
-  if (!rundeBereit(z)) return;
+  // Nicht, während ein Pop-up offen ist (z. B. das Quiz dieser Runde): sonst begänne es von vorn
+  if (!rundeBereit(z) || document.querySelector(".overlay:not(.versteckt)")) return;
   massnahmenFensterSetzen(false);
   const abschliessen = function () {
     const bericht = rundeAbschliessen(zustand, zustand.auswahl);

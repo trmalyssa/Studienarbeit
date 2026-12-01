@@ -53,7 +53,7 @@ function saeulenIndizes(s) {
   return index;
 }
 
-// Rundenscore: Mittelwert der drei Säulen, zur Hälfte aber durch die schwächste Säule gedeckelt
+// Rundenscore: Mittelwert der drei Säulen, zu 60 % (SAEULEN_SCHWAECHSTE) aber durch die schwächste Säule bestimmt
 function scoreBerechnen(s) {
   const index = saeulenIndizes(s);
   const werte = Object.keys(index).map(function (id) { return index[id]; });

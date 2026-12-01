@@ -391,7 +391,7 @@ function rundenHinweis(z) {
       ". Wähle jeweils eine Maßnahme oder „Nichts tun“." };
   }
   if (ueberflogen.length) {
-    return { warnung: true, text: "Das Anliegen von " + namenListe(ueberflogen.map(function (a) { return PERSONEN[a.region].name; })) +
+    return { warnung: true, text: (ueberflogen.length > 1 ? "Die Anliegen von " : "Das Anliegen von ") + namenListe(ueberflogen.map(function (a) { return PERSONEN[a.region].name; })) +
       " hast du nur überflogen (unter " + MINDEST_LESEZEIT + " Sekunden gelesen). Am Rundenende sinkt die Akzeptanz deshalb um " +
       ANHOERUNG_STRAFE * ueberflogen.length + " Punkte." };
   }

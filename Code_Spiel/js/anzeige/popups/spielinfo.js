@@ -74,6 +74,6 @@ function bewertungHtml() {
 // Startbildschirm: Spielinfo mit der Bewertung darunter
 export function spielinfoZeigen() {
   el("ueberBewertung").innerHTML = bewertungHtml();
-  el("popupUeber").querySelector(".popup-inhalt").scrollTop = 0;
   popupOeffnen("popupUeber");
+  el("popupUeber").querySelector(".popup-inhalt").scrollTop = 0;     // erst wenn sichtbar: in verborgenen Elementen ignoriert der Browser scrollTop
 }

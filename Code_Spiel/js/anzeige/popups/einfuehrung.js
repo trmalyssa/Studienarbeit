@@ -39,7 +39,8 @@ function einfuehrungSeiten() {
       titel: "Befreie die Küste von Müll",
       html: '<div class="seekarte minikarte" role="img" aria-label="Die Karte deiner Region: Erst liegt überall Müll, ' +
         'dann wird sie sauber, bis nur noch drei Teile übrig sind.">' +
-        seekarteSvg(zustand, { x: MINIKARTE[0], y: MINIKARTE[1], b: MINIKARTE[2], h: MINIKARTE[3] }) + "</div>",
+        eigeneIds(seekarteSvg(zustand, { x: MINIKARTE[0], y: MINIKARTE[1], b: MINIKARTE[2], h: MINIKARTE[3] }), "mini-") +
+        "</div>",
       breit: true,
       start: minikarteAufraeumen
     }
@@ -127,6 +128,13 @@ function zielBalkenAnimieren(inhalt) {
 // um die Flussmündung mit Strand, Fluss und Treibgut, wo zu Spielbeginn viel Müll liegt.
 // Der Müll im Ausschnitt verschwindet ab 0,8 s nach und nach von links nach rechts, drei verteilte Teile bleiben liegen.
 const MINIKARTE = [160, 70, 250, 100];
+
+// Die Minikarte steht gleichzeitig mit der großen Karte im Dokument. Ohne eigene ids zeigten ihre Verläufe und
+// Filter (url(#kaMeer) usw.) auf die gleichnamigen Definitionen der großen Karte, die andere Maße hat.
+function eigeneIds(svg, praefix) {
+  return svg.replace(/id="([^"]+)"/g, 'id="' + praefix + '$1"')
+    .replace(/url\(#([^)]+)\)/g, "url(#" + praefix + "$1)");
+}
 
 function minikarteAufraeumen(inhalt) {
   // auch angeschnittene Teile am Rand zählen als sichtbar

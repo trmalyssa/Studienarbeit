@@ -32,6 +32,8 @@ function onlineAktiv() {
   return SUPABASE_URL !== "" && SUPABASE_KEY !== "";
 }
 
+const ANFRAGE_ZEITLIMIT_MS = 8000;   // danach gilt die Online-Tabelle als nicht erreichbar
+
 function supabaseAnfrage(pfad, optionen) {
   optionen = optionen || {};
   optionen.headers = Object.assign({
@@ -39,10 +41,13 @@ function supabaseAnfrage(pfad, optionen) {
     Authorization: "Bearer " + SUPABASE_KEY,
     "Content-Type": "application/json"
   }, optionen.headers || {});
+  const abbruch = new AbortController();
+  const timer = setTimeout(function () { abbruch.abort(); }, ANFRAGE_ZEITLIMIT_MS);
+  optionen.signal = abbruch.signal;
   return fetch(SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/" + pfad, optionen).then(function (antwort) {
     if (!antwort.ok) throw new Error("HTTP " + antwort.status);
     return antwort;
-  });
+  }).finally(function () { clearTimeout(timer); });
 }
 
 // Endwerte des Spiels (Namen der Felder = Spaltennamen der Tabelle)
@@ -69,9 +74,11 @@ function spielstandEintrag() {
   };
 }
 
+// Nur gültige Einträge: Beschädigte oder fremde Daten im Speicher dürfen die Tabelle nicht blockieren
 function lokaleEintraege() {
   try {
-    return JSON.parse(localStorage.getItem(LOKAL_SCHLUESSEL)) || [];
+    const daten = JSON.parse(localStorage.getItem(LOKAL_SCHLUESSEL));
+    return Array.isArray(daten) ? daten.filter(function (e) { return e && typeof e === "object"; }) : [];
   } catch (fehler) {
     return [];
   }
@@ -87,19 +94,23 @@ function lokalSpeichern(eintrag) {
   }
 }
 
+// Das Leaderboard wartet auf die letzte Speicherung, damit das gerade beendete Spiel sicher darin steht
+let letzteSpeicherung = Promise.resolve();
+
 export function spielstandSpeichern() {
   const eintrag = spielstandEintrag();
   if (!onlineAktiv()) {
     lokalSpeichern(eintrag);
     return Promise.resolve();
   }
-  return supabaseAnfrage(SUPABASE_TABELLE, {
+  letzteSpeicherung = supabaseAnfrage(SUPABASE_TABELLE, {
     method: "POST",
     headers: { Prefer: "return=minimal" },
     body: JSON.stringify(eintrag)
   }).catch(function () {
-    lokalSpeichern(eintrag);
+    lokalSpeichern(eintrag);      // Ersatz: steht dann in der Tabelle als Eintrag aus diesem Browser
   });
+  return letzteSpeicherung;
 }
 
 function eintraegeLaden() {
@@ -109,9 +120,17 @@ function eintraegeLaden() {
       hinweis: "Es werden nur Spielstände aus diesem Browser angezeigt."
     });
   }
-  return supabaseAnfrage(SUPABASE_TABELLE + "?select=*&order=ziel_erreicht.desc,score.desc&limit=100")
+  return letzteSpeicherung
+    .then(function () { return supabaseAnfrage(SUPABASE_TABELLE + "?select=*&order=ziel_erreicht.desc,score.desc&limit=100"); })
     .then(function (antwort) { return antwort.json(); })
-    .then(function (liste) { return { eintraege: liste, hinweis: "" }; })
+    .then(function (liste) {
+      // Spielstände, deren Upload scheiterte, liegen nur in diesem Browser: mit anzeigen
+      const lokal = lokaleEintraege();
+      return {
+        eintraege: (Array.isArray(liste) ? liste : []).concat(lokal),
+        hinweis: lokal.length ? "Spielstände, die nicht hochgeladen werden konnten, stehen nur in diesem Browser." : ""
+      };
+    })
     .catch(function () {
       return {
         eintraege: lokaleEintraege(),
@@ -170,6 +189,10 @@ function leaderboardTabelleBauen(eintraege) {
   return tabelle;
 }
 
+// Zählt die Ladevorgänge: Nur die Antwort auf den letzten wird angezeigt (sonst doppelte Tabellen,
+// wenn das Leaderboard geschlossen und wieder geöffnet wird, bevor eine langsame Antwort da ist)
+let leaderboardAnfrage = 0;
+
 export function leaderboardOeffnen() {
   const status = el("leaderboardStatus");
   const rahmen = el("leaderboardTabelle");
@@ -177,7 +200,10 @@ export function leaderboardOeffnen() {
   rahmen.textContent = "";
   popupOeffnen("popupLeaderboard");
 
+  const anfrage = ++leaderboardAnfrage;
   eintraegeLaden().then(function (ergebnis) {
+    if (anfrage !== leaderboardAnfrage) return;
+    rahmen.textContent = "";
     let text = ergebnis.hinweis;
     if (ergebnis.eintraege.length === 0) {
       text = (text ? text + " " : "") + "Noch keine Spielstände. Spiele eine Partie bis Runde " + RUNDEN + ", um hier zu erscheinen.";

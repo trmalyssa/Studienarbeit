@@ -18,7 +18,7 @@ function bewertungsText(ergebnis) {
   if (wert >= 100) return "Perfekt!! Alles richtig umgesetzt.";
   if (wert >= 90) return "Wow, fast perfekt!";
   if (wert >= 80) return "Gut, weiter so!";
-  if (wert >= 75) return "Naja, schon gut, aber geht noch besser.";
+  if (wert >= 75) return "Na ja, schon gut, aber geht noch besser.";
   return "Da geht noch mehr. Probier es gleich noch einmal!";
 }
 const REIHEN = [
@@ -80,7 +80,8 @@ export function auswertungZeigen() {
     '<div class="diagramm">' + diagrammSvg(z.verlauf, REIHEN, 100, GUTER_ZUSTAND.meeresgesundheit, "#12304A") + "</div>" +
     '<ul class="diagramm-legende">' + REIHEN.map(function (r) {
       return '<li><span class="linie" style="background:' + r.farbe + '"></span>' + r.name + "</li>";
-    }).join("") + '<li><span class="linie gestrichelt"></span>Mindestwert ' + GUTER_ZUSTAND.meeresgesundheit + " %</li></ul></div>" +
+    }).join("") + '<li><span class="linie gestrichelt"></span>Mindestwert Meeresgesundheit und Artenvielfalt ' +
+      GUTER_ZUSTAND.meeresgesundheit + " %</li></ul></div>" +
     '<div><h3>Strandmüll in Teilen pro 100 m</h3>' +
     '<div class="diagramm">' + diagrammSvg(z.verlauf, [{ id: "strandmuell", farbe: "#C8382E" }], 300, MUELL_SCHWELLE, "#2E8B57") + "</div>" +
     '<ul class="diagramm-legende"><li><span class="linie" style="background:#C8382E"></span>Strandmüll</li>' +
@@ -163,6 +164,6 @@ export function auswertungZeigen() {
     "</ul></section>";
 
   el("auswertungInhalt").innerHTML = html;
-  el("auswertungInhalt").scrollTop = 0;
   popupOeffnen("popupAuswertung");
+  el("auswertungInhalt").scrollTop = 0;     // erst wenn sichtbar: in verborgenen Elementen ignoriert der Browser scrollTop
 }

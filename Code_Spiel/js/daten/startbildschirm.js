@@ -59,6 +59,7 @@ export const SPRACHEN = {
     leaderboard: "Leaderboard",
     spielinfo: "Spielinfo",
     vollbild: "Vollbild",
+    vollbildBeenden: "Vollbild beenden",
     quellen: "Quellen",
     splash: START_SPLASH
   },
@@ -71,6 +72,7 @@ export const SPRACHEN = {
     leaderboard: "Leaderboard",
     spielinfo: "Game info",
     vollbild: "Fullscreen",
+    vollbildBeenden: "Exit fullscreen",
     quellen: "Sources",
     splash: [
       "Protect the mudflats, save the future!",

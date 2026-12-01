@@ -98,16 +98,17 @@ function muellPopupHtml() {
   const runde = Math.min(z.runde, RUNDEN);
   let html = '<div class="muell-stand">' +
     '<p class="muell-zahl"><strong>' + zahl(z.strandmuell) + "</strong><span>Teile pro 100 m Strand</span></p>" +
-    '<p class="muell-trend">' + (z.trend.strandmuell
-      ? trendHtml(z.trend.strandmuell, false) + " seit letzter Runde"
-      : "Ausgangslage zu Spielbeginn") + "</p>" +
+    // muellBilanz gibt es erst nach Runde 1; ein Trend von 0 heißt „unverändert“, nicht „Spielbeginn“
+    '<p class="muell-trend">' + (!z.muellBilanz ? "Ausgangslage zu Spielbeginn"
+      : z.trend.strandmuell ? trendHtml(z.trend.strandmuell, false) + " seit letzter Runde"
+      : "unverändert seit letzter Runde") + "</p>" +
     '<div class="muell-skala" aria-hidden="true">' +
       '<span class="muell-fuellung' + (z.strandmuell < MUELL_SCHWELLE ? " unter-schwelle" : "") +
         '" style="width:' + muellProzent(z.strandmuell) + '%"></span>' +
       '<span class="muell-schwelle" style="left:' + muellProzent(MUELL_SCHWELLE) + '%"></span>' +
     "</div>" +
     '<p class="tafel-fuss"><span class="schwelle-zeichen" aria-hidden="true"></span>' +
-    "EU-Schwellenwert für einen guten Umweltzustand (Meeresstrategie-Rahmenrichtlinie): unter " + MUELL_SCHWELLE + " Teile</p></div>";
+    "EU-Schwellenwert für einen guten Umweltzustand (Meeresstrategie-Rahmenrichtlinie): unter " + MUELL_SCHWELLE + " Teilen</p></div>";
 
   html += '<section class="bericht-block"><h3>' + (z.beendet ? "Neuer Müll pro Runde zum Spielende" :
     "Neuer Müll in Runde " + runde) + "</h3>" +
@@ -133,8 +134,8 @@ function muellPopupHtml() {
 
 export function muellPopupZeigen() {
   el("muellInhalt").innerHTML = muellPopupHtml();
-  el("muellInhalt").scrollTop = 0;
   popupOeffnen("popupMuell");
+  el("muellInhalt").scrollTop = 0;     // erst wenn sichtbar: in verborgenen Elementen ignoriert der Browser scrollTop
 }
 
 export function kennzahlenErstellen() {

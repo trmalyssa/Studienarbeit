@@ -74,6 +74,6 @@ export function quellenZeigen() {
   html += '<p class="klein">Die Fakten zeigen den Stand der jeweiligen Quelle. Zahlen zu Beständen ändern ' +
     "sich mit jeder neuen Zählung.</p>";
   el("quellenInhalt").innerHTML = html;
-  el("quellenInhalt").scrollTop = 0;
   popupOeffnen("popupQuellen");
+  el("quellenInhalt").scrollTop = 0;     // erst wenn sichtbar: in verborgenen Elementen ignoriert der Browser scrollTop
 }
