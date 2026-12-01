@@ -139,20 +139,21 @@ const REGIONEN_FOLGE = ["strand", "meer", "land"];
 // Regeln beim Zusammenstellen:
 // - Ökologie folgt dem Bereich der Runde (Strand → Meer → Land), jede Maßnahme kommt zwei- bis dreimal.
 // - Ökonomie mischt in jeder Runde Wachstum (mit Nebenwirkungen) und grünere Wege.
-// - Soziales wechselt im Takt von sechs Runden, jede Maßnahme kommt sechsmal.
+// - Soziales: fünf Maßnahmen, die Aufräumaktion (wiederholbar) steht in jeder Strand- und Landrunde, damit
+//   Merle und Ole immer einen erfüllbaren Wunsch haben (siehe WUENSCHE).
 const ANGEBOT_PLAN = [
   /* 1 Strand */ { oeko: ["schilder", "kontrollen", "brutschutz"],        oekonomie: ["kreuzfahrt", "quoten", "fischmarkt"],      sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
-  /* 2 Meer   */ { oeko: ["netzrueckgabe", "schutzgebiet", "flugrouten"], oekonomie: ["flugverkehr", "gewerbe", "oekotourismus"], sozial: ["buergerdialog", "umweltbildung", "schallschutz"] },
-  /* 3 Land   */ { oeko: ["pfand", "muellfaenger", "abwasser"],           oekonomie: ["quoten", "windpark", "fischmarkt"],        sozial: ["umweltbildung", "schallschutz", "umstiegshilfe"] },
-  /* 4 Strand */ { oeko: ["schilder", "kontrollen", "strandreinigung"],   oekonomie: ["kreuzfahrt", "gewerbe", "hotels"],         sozial: ["schallschutz", "umstiegshilfe", "fischerkooperation"] },
-  /* 5 Meer   */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"], oekonomie: ["flugverkehr", "oekotourismus", "kurtaxe"], sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
+  /* 2 Meer   */ { oeko: ["netzrueckgabe", "schutzgebiet", "flugrouten"], oekonomie: ["flugverkehr", "gewerbe", "oekotourismus"], sozial: ["buergerdialog", "umweltbildung", "fischerkooperation"] },
+  /* 3 Land   */ { oeko: ["pfand", "muellfaenger", "abwasser"],           oekonomie: ["flugverkehr", "windpark", "fischmarkt"],        sozial: ["aufraeumen", "umweltbildung", "umstiegshilfe"] },
+  /* 4 Strand */ { oeko: ["schilder", "kontrollen", "strandreinigung"],   oekonomie: ["kreuzfahrt", "gewerbe", "hotels"],         sozial: ["aufraeumen", "umstiegshilfe", "fischerkooperation"] },
+  /* 5 Meer   */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"], oekonomie: ["quoten", "oekotourismus", "kurtaxe"], sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
   /* 6 Land   */ { oeko: ["muellfaenger", "abwasser", "aue"],             oekonomie: ["co2ausgleich", "windpark", "fischmarkt"],  sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] },
   /* 7 Strand */ { oeko: ["kontrollen", "brutschutz", "strandreinigung"], oekonomie: ["quoten", "hotels", "kurtaxe"],             sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
-  /* 8 Meer   */ { oeko: ["netzrueckgabe", "flugrouten", "hafenabfall"],  oekonomie: ["kreuzfahrt", "co2ausgleich", "oekotourismus"], sozial: ["buergerdialog", "umweltbildung", "schallschutz"] },
-  /* 9 Land   */ { oeko: ["pfand", "abwasser", "biokraftstoff"],          oekonomie: ["flugverkehr", "gewerbe", "windpark"],      sozial: ["umweltbildung", "schallschutz", "umstiegshilfe"] },
-  /* 10 Strand*/ { oeko: ["schilder", "brutschutz", "strandreinigung"],   oekonomie: ["quoten", "fischmarkt", "kurtaxe"],         sozial: ["schallschutz", "umstiegshilfe", "fischerkooperation"] },
+  /* 8 Meer   */ { oeko: ["netzrueckgabe", "flugrouten", "hafenabfall"],  oekonomie: ["kreuzfahrt", "co2ausgleich", "oekotourismus"], sozial: ["buergerdialog", "umweltbildung", "fischerkooperation"] },
+  /* 9 Land   */ { oeko: ["pfand", "abwasser", "aue"],                    oekonomie: ["flugverkehr", "gewerbe", "windpark"],      sozial: ["aufraeumen", "umweltbildung", "umstiegshilfe"] },
+  /* 10 Strand*/ { oeko: ["schilder", "brutschutz", "strandreinigung"],   oekonomie: ["quoten", "fischmarkt", "kurtaxe"],         sozial: ["aufraeumen", "umstiegshilfe", "fischerkooperation"] },
   /* 11 Meer  */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"], oekonomie: ["co2ausgleich", "hotels", "oekotourismus"], sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
-  /* 12 Land  */ { oeko: ["muellfaenger", "biokraftstoff", "aue"],        oekonomie: ["kreuzfahrt", "flugverkehr", "gewerbe"],    sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] }
+  /* 12 Land  */ { oeko: ["pfand", "muellfaenger", "aue"],                oekonomie: ["kreuzfahrt", "flugverkehr", "gewerbe"],    sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] }
 ];
 
 // Darstellung der Bereiche: eigene Farbe und eigenes Symbol, damit sofort klar ist,
@@ -163,7 +164,9 @@ const BEREICH_STIL = {
   land:   { farbe: "#4E7A2A" }
 };
 
-// Kegelrobbe: taucht in diesen Runden im Meer auf und meldet kurz den Zwischenstand. Freiwillig, ohne Strafe.
+// Kegelrobbe: Nach diesen Runden (Ende von Level 1, Mitte von Level 2, Ende von Level 2) meldet sie den
+// Zwischenstand automatisch, direkt nach dem Rundenbericht. Beginnt danach ein neues Level, steht das gleich
+// mit im Fenster. In der folgenden Runde liegt sie auf der Karte und zeigt den Stand auf Klick noch einmal.
 // In Runde 1 erklärt sie in einer Sprechblase, was als Nächstes zu tun ist.
 // Sie liegt links unten in der Ecke des sichtbaren Meeres (siehe robbeOrt).
 const ROBBE_RUNDEN = [3, 6, 9];
@@ -494,22 +497,6 @@ const MASSNAHMEN = [
     }
   },
   {
-    id: "biokraftstoff", saeule: "oeko", bereich: "land",
-    name: "Biokraftstoff für den Flughafen",
-    beschreibung: "Der Flughafen mischt dem Kerosin nachhaltigen Flugkraftstoff aus Altspeiseöl und Reststoffen bei. Die Region zahlt den Aufpreis.",
-    kosten: 2500, laufendeKosten: 250,
-    akzeptanz: 1,
-    wirkungen: [{ ab: 1, wirkung: { druckFlug: -2 } }],
-    teaser: "Kraftstoff aus Reststoffen statt aus Erdöl. Schadet Fliegen dem Klima dann nicht mehr?",
-    erklaerung: function (r) {
-      return "Ab Runde " + (r + 1) + " tanken die Flugzeuge zum Teil nachhaltigen Kraftstoff. Über seinen ganzen " +
-        "Lebensweg verursacht er etwa 70 bis über 90 % weniger Treibhausgase als Kerosin, er ist aber knapp und " +
-        "teuer: 2024 machte er weltweit nur rund 0,3 % des Flugkraftstoffs aus. Kondensstreifen und Stickoxide, die " +
-        "zusammen stärker wärmen als das CO2 selbst, entstehen weiter. Eine Region allein rettet das Klima nicht; die " +
-        "Maßnahme steht für ihren Beitrag. Der Aufpreis kostet 250 € pro Runde.";
-    }
-  },
-  {
     id: "aue", saeule: "oeko", bereich: "land",
     name: "Flussaue renaturieren",
     beschreibung: "Der begradigte Fluss bekommt Seitenarme und Auwiesen zurück. Die Landwirte erhalten Ausgleichsflächen.",
@@ -728,20 +715,6 @@ const MASSNAHMEN = [
     }
   },
   {
-    id: "schallschutz", saeule: "sozial",
-    name: "Schallschutzfenster für Anwohner",
-    beschreibung: "Häuser in der Einflugschneise des Flughafens bekommen Schallschutzfenster, bezahlt aus der Gemeindekasse.",
-    kosten: 2000,
-    akzeptanz: 2,
-    wirkungen: [{ ab: 1, wirkung: { akzeptanz: 4 } }],
-    teaser: "Ruhige Nächte für die Menschen in der Einflugschneise. Wird es dadurch auch über dem Watt leiser?",
-    erklaerung: function (r) {
-      return "Ab Runde " + (r + 1) + " schlafen die Anwohner ruhiger, der Richtwert der Akzeptanz liegt dauerhaft " +
-        "um 4 Punkte höher. Draußen bleibt es so laut wie vorher: Seehunden und Rastvögeln im Watt helfen die " +
-        "Fenster nicht.";
-    }
-  },
-  {
     id: "umstiegshilfe", saeule: "sozial",
     name: "Umstiegshilfe für betroffene Betriebe",
     beschreibung: "Betriebe, die von Auflagen getroffen werden, bekommen Beratung und Übergangshilfen für neue Geschäftsmodelle.",
@@ -789,14 +762,65 @@ const WIRKUNG_TEXTE = {
   einnahmen:      "Zusatzeinnahmen pro Runde"
 };
 
+// Kurze Namen für Etiketten im Rundenbericht (die vollen Namen sind für Etiketten zu lang)
+const MASSNAHME_KURZ = {
+  schilder: "Mülleimer", kontrollen: "Strandkontrollen", brutschutz: "Brutzonen", strandreinigung: "Strandreinigung",
+  netzrueckgabe: "Netz-Rückgabe", schutzgebiet: "Schutzgebiet", flugrouten: "Flugrouten", selektivfang: "Schonende Netze",
+  hafenabfall: "Hafen-Abfallabgabe", pfand: "Pfand", muellfaenger: "Müllfänger", abwasser: "Abwasser-Verbot",
+  aue: "Flussaue", kreuzfahrt: "Kreuzfahrtanleger", flugverkehr: "Flugverkehr", quoten: "Fangquoten",
+  gewerbe: "Gewerbegebiet", oekotourismus: "Tourismus-Siegel", windpark: "Windpark", fischmarkt: "Fischvermarktung",
+  hotels: "Hotelauflagen", kurtaxe: "Kurtaxe", co2ausgleich: "CO2-Ausgleich", aufraeumen: "Aufräumaktion",
+  buergerdialog: "Bürgerdialog", umweltbildung: "Umweltbildung", umstiegshilfe: "Umstiegshilfe",
+  fischerkooperation: "Fischerkooperation"
+};
+
+function kurzname(m) {
+  return MASSNAHME_KURZ[m.id] || m.name;
+}
+
+// Kurze Bezeichnungen für die Ein-Zeilen-Wirkung im Rundenbericht
+const WIRKUNG_KURZ = {
+  eintragStrand: "Müll Strand", eintragMeer: "Müll Fischerei/Schiffe", eintragLand: "Müll Flüsse",
+  druckWasser: "Abwasser-Belastung", druckFischerei: "Fischerei-Belastung", druckKlima: "Klima-Belastung",
+  druckFlug: "Flug-Belastung", tourismus: "Tourismus", wirtschaft: "Wirtschaft", artenvielfalt: "Artenvielfalt",
+  akzeptanz: "Akzeptanz", reinigung: "Strandreinigung", einnahmen: "Einnahmen"
+};
+
+function wirkungKurz(wirkung) {
+  return Object.keys(wirkung).map(function (k) {
+    const v = wirkung[k];
+    if (k.indexOf("eintrag") === 0) return WIRKUNG_KURZ[k] + " " + vorzeichen(Math.round((v - 1) * 100)) + " %";
+    if (k === "reinigung") return WIRKUNG_KURZ[k] + " " + Math.round(v * 100) + " % pro Runde";
+    if (k === "einnahmen") return WIRKUNG_KURZ[k] + " " + vorzeichen(v) + " € pro Runde";
+    return WIRKUNG_KURZ[k] + " " + vorzeichen(v);
+  }).join(", ");
+}
+
+// Ein-Zeilen-Wirkung einer Maßnahme, beschlossen in Runde r: „sofort: …; ab Runde 3: …“
+function massnahmeWirkungZeile(m, r) {
+  const teile = [];
+  const sofort = [];
+  if (m.akzeptanz) sofort.push("Akzeptanz " + vorzeichen(m.akzeptanz));
+  if (m.reinigung) sofort.push(Math.round(m.reinigung * 100) + " % des Strandmülls weg");
+  if (sofort.length) teile.push("sofort: " + sofort.join(", "));
+  const nachStart = {};
+  m.wirkungen.forEach(function (e) {
+    const start = r + e.ab;
+    const text = wirkungKurz(e.wirkung) + (e.dauer ? " (" + e.dauer + " Runden)" : "");
+    nachStart[start] = nachStart[start] ? nachStart[start] + ", " + text : text;
+  });
+  Object.keys(nachStart).map(Number).sort(function (a, b) { return a - b; }).forEach(function (start) {
+    teile.push((start === r ? "ab sofort: " : "ab Runde " + start + ": ") + nachStart[start] +
+      (start > RUNDEN ? " (nach Spielende)" : ""));
+  });
+  if (m.laufendeKosten) teile.push("−" + euro(m.laufendeKosten) + " pro Runde");
+  return teile.join(" · ");
+}
+
 // Belege für die Zahlen in den Flughafen-Maßnahmen und der Quizfrage (Pop-up „Quellen“)
 const QUELLEN_FLUGVERKEHR = [
   { thema: "Kondensstreifen und Stickoxide wärmen stärker als das CO2", name: "Lee et al., Atmospheric Environment 2021",
     url: "https://centaur.reading.ac.uk/92633" },
-  { thema: "Biokraftstoff spart 70 bis über 90 % Treibhausgase", name: "EASA, Sustainable Aviation Fuel",
-    url: "https://www.easa.europa.eu/en/node/130804" },
-  { thema: "Anteil am Flugkraftstoff 2024 rund 0,3 %", name: "IATA nach International Airport Review, 2024",
-    url: "https://www.internationalairportreview.com/news/232770/iata-reveals-saf-production-growth-in-2024-urges-acceleration-to-meet-decarbonisation-targets" },
   { thema: "Werbung mit „klimaneutral“ durch Ausgleich", name: "Richtlinie (EU) 2024/825 (EmpCo), EUR-Lex",
     url: "https://eur-lex.europa.eu/eli/dir/2024/825/oj" },
   { thema: "Fluglärm unter Wasser", name: "Erbe et al., Marine Pollution Bulletin 2018",
@@ -965,9 +989,10 @@ const FOERDERPROGRAMME = [
 // (Füße der Figur). Aus den Aussagen wird jede Runde die wichtigste gewählt,
 // deren Bedingung zutrifft und die noch nicht gesagt wurde.
 // wenn(z, w): z = Spielzustand, w = aktive Wirkungen der Runde
-// wunsch: Maßnahme, die sich die Person wünscht. Solche Aussagen kommen nur in Runden, in denen diese
-//         Maßnahme im Angebot steht; das Anliegen-Fenster nennt sie dann als passende Maßnahme.
-// passt:  wie wunsch, aber die Aussage (eine Warnung) kommt auch ohne Angebot; der Hinweis nur mit.
+// wunsch: Diese Aussage begründet den Wunsch nach einer Maßnahme. Sie kommt nur, wenn genau diese Maßnahme
+//         der Wunsch der Person in dieser Runde ist (siehe WUENSCHE); eine Bedingung „wenn“ braucht sie nicht.
+// Aussagen ohne wunsch sind Reaktionen und Warnungen. Ist eine davon wichtiger (höhere prio), spricht die Person
+// darüber; ihr Wunsch steht dann trotzdem im Anliegen-Fenster.
 const PERSONEN = {
   strand: { name: "Merle", rolle: "betreibt den Strandkiosk", x: 70.3, y: 37, farbe: "#E2A92B", kleidung: "kiosk" },
   meer:   { name: "Jannik", rolle: "Kutterfischer im Hafen", x: 92.6, y: 56.5, farbe: "#1D4F8C", kleidung: "fischer" },
@@ -985,9 +1010,54 @@ function belastungAbwasser(w) {
   return DRUCK_START.wasser + w.druckWasser;
 }
 
+// Wünsche der Personen, in der Reihenfolge ihrer Vorliebe. Jede Person, die in einer Runde spricht, wünscht sich
+// die erste Maßnahme dieser Liste, die in der Runde im Angebot steht (und deren Bedingung zutrifft). Setzt man sie
+// in derselben Runde um, gibt es WUNSCH_BONUS: Wer zuhört und gleich handelt, gewinnt Rückhalt und Mitstreiter.
+// Jede Person vertritt auch ihr Eigeninteresse: Merle will einmal den Kreuzfahrtanleger, Jannik höhere
+// Fangquoten, Ole das Gewerbegebiet. Ohne diese Wünsche ergab „immer den Wunsch erfüllen“ in der Simulation
+// 99,6 Punkte; die Personen wären eine Lösungsanleitung gewesen. Jetzt bleibt jeder Wunsch eine Abwägung.
+// Die Aufräumaktion und der Bürgerdialog (wiederholbar) stehen am Ende: Es gibt in jeder Runde einen Wunsch.
+const WUNSCH_BONUS = { geld: 500, akzeptanz: 3 };
+const WUENSCHE = {
+  // Merle (Kiosk): sauberer Strand, aber auch mehr Gäste um fast jeden Preis
+  strand: [
+    { id: "schilder" },
+    { id: "kreuzfahrt" },
+    { id: "umweltbildung" },
+    { id: "strandreinigung" },
+    { id: "aufraeumen" },
+    { id: "buergerdialog" }
+  ],
+  // Jannik (Kutterfischer): weniger Müll im Netz, bessere Preise, aber auch mehr Fang
+  meer: [
+    { id: "netzrueckgabe" },
+    { id: "fischmarkt" },
+    { id: "quoten" },
+    { id: "fischerkooperation" },
+    { id: "flugrouten" },
+    { id: "hafenabfall" },
+    { id: "buergerdialog" },
+    { id: "aufraeumen" }
+  ],
+  // Ole (Schichtleiter): weniger Müll aus dem Hinterland, aber vor allem sichere Arbeitsplätze
+  land: [
+    { id: "muellfaenger" },
+    { id: "gewerbe" },
+    { id: "pfand" },
+    { id: "windpark" },
+    { id: "umstiegshilfe" },
+    { id: "aue" },
+    { id: "aufraeumen" },
+    { id: "buergerdialog" }
+  ]
+};
+
+// In Runde 1 sprechen nur diese Personen (und nur hier stehen Pflicht-Infopunkte), danach je eine pro Runde
+const ERSTE_RUNDE_REGIONEN = ["strand", "meer"];
+
 const AUSSAGEN = {
   strand: [
-    { id: "akzeptanz", passt: "buergerdialog", prio: 9, wenn: function (z) { return z.akzeptanz < 45; },
+    { id: "akzeptanz", prio: 9, wenn: function (z) { return z.akzeptanz < 45; },
       text: "Viele hier haben das Gefühl, dass über ihre Köpfe hinweg entschieden wird. Wenn du erklärst, " +
         "warum die Maßnahmen nötig sind, ziehen die Leute eher mit." },
     { id: "ueberlaufen", prio: 8.5, wenn: function (z) { return z.kennzahlen.tourismus > TOURISMUS_GRENZE; },
@@ -1021,15 +1091,27 @@ const AUSSAGEN = {
     { id: "nachschub", prio: 6, wenn: function (z) { return kuerzlich(z, "aufraeumen", 2) && z.eintrag.gesamt > 25; },
       text: "Nach der Aufräumaktion war der Strand wunderschön. Aber jede Woche wird neuer Müll angespült. " +
         "Woher kommt das eigentlich alles?" },
-    { id: "liegenlassen", wunsch: "schilder", prio: 5, wenn: function (z, w) { return w.eintragStrand > 0.9 && z.strandmuell > 80; },
+    { id: "liegenlassen", wunsch: "schilder", prio: 6.9,
       text: "Jeden Morgen sammle ich Flaschen und Verpackungen vor meinem Kiosk auf. Viele Gäste lassen " +
         "ihren Müll einfach liegen, und Mülleimer gibt es kaum." },
-    { id: "aufklaerung", wunsch: "umweltbildung", prio: 4, wenn: function (z) { return !istUmgesetzt(z, "umweltbildung"); },
+    { id: "aufklaerung", wunsch: "umweltbildung", prio: 6.9,
       text: "Viele Gäste wissen gar nicht, wie lange eine Plastikflasche im Meer bleibt. Vielleicht hilft " +
         "Aufklärung auf Dauer mehr als jeder Strafzettel." },
     { id: "sauber", prio: 3, wenn: function (z) { return z.strandmuell < 60; },
       text: "So sauber war der Strand seit Jahren nicht. Jetzt dürfen wir nicht nachlassen, sonst sieht es " +
         "in zwei Saisons wieder aus wie früher." },
+    { id: "kreuzfahrtWunsch", wunsch: "kreuzfahrt", prio: 6.9,
+      text: "Die Saison ist mau. Ein Anleger für Kreuzfahrtschiffe würde an einem Tag Tausende Gäste bringen. " +
+        "Ein paar Becher mehr am Strand nehme ich dafür in Kauf." },
+    { id: "maschineWunsch", wunsch: "strandreinigung", prio: 6.9,
+      text: "Die Gäste beschweren sich über Tang und Müll am Spülsaum. Eine Maschine, die jeden Morgen fährt, " +
+        "und der Strand glänzt." },
+    { id: "aufraeumWunsch", wunsch: "aufraeumen", prio: 6.9,
+      text: "Viele Stammgäste würden mit anpacken. Eine gemeinsame Aufräumaktion am Wochenende, und der Strand " +
+        "sieht wieder aus wie im Prospekt." },
+    { id: "dialogWunsch", wunsch: "buergerdialog", prio: 6.9,
+      text: "Im Ort kursieren viele Gerüchte über die Pläne an der Küste. Ein Infoabend, bei dem man Fragen " +
+        "stellen kann, würde vieles klären." },
     { id: "standard", prio: 0, wenn: function () { return true; },
       text: "Der Strand ist unser Aushängeschild. Was hier liegen bleibt, sehen die Gäste zuerst, und was " +
         "ins Meer gelangt, kommt irgendwann zurück." }
@@ -1050,7 +1132,7 @@ const AUSSAGEN = {
     { id: "selektiv", prio: 6.8, wenn: function (z) { return kuerzlich(z, "selektivfang", 2); },
       text: "Die neuen Netze mit Fluchtfenstern kosten mich anfangs ein paar Kilo Fang. Dafür sehe ich " +
         "weniger Jungfische und Beifang an Bord. Ob das reicht, wenn die Bestände so klein sind?" },
-    { id: "netze", wunsch: "netzrueckgabe", prio: 7, wenn: function (z) { return !istUmgesetzt(z, "netzrueckgabe"); },
+    { id: "netze", wunsch: "netzrueckgabe", prio: 6.9,
       text: "Bei jedem Sturm gehen Netze verloren, und ein kaputtes Netz zu entsorgen kostet uns Geld. " +
         "Gäbe es eine kostenlose Abgabe im Hafen, würden das viele nutzen." },
     { id: "schutzSorge", prio: 7.5, wenn: function (z) { return !istUmgesetzt(z, "schutzgebiet"); },
@@ -1059,30 +1141,47 @@ const AUSSAGEN = {
     { id: "schutzErfolg", prio: 5, wenn: function (z) { return istUmgesetzt(z, "schutzgebiet") && z.kennzahlen.artenvielfalt >= 65; },
       text: "Am Rand des Schutzgebiets fange ich wieder größere Fische. Die Jungfische wachsen dort in " +
         "Ruhe auf. Damit hätte ich nicht gerechnet." },
-    { id: "rundfluege", wunsch: "flugrouten", prio: 6.6, wenn: function (z) { return !istUmgesetzt(z, "flugrouten"); },
+    { id: "rundfluege", wunsch: "flugrouten", prio: 6.9,
       text: "Wenn ein Rundflug tief über die Sandbank zieht, robben alle Seehunde ins Wasser, auch die " +
         "Mütter mit ihren Jungen. Von oben sieht das bestimmt schön aus. Für die Tiere ist es Stress." },
     { id: "klar", prio: 3, wenn: function (z) { return z.kennzahlen.meeresgesundheit >= 80; },
       text: "Das Wasser ist so klar wie lange nicht. Wenn das so bleibt, hat auch mein Sohn eine Zukunft " +
         "als Fischer." },
+    { id: "quotenWunsch", wunsch: "quoten", prio: 6.9,
+      text: "Die Raten für den Kutter fressen mich auf. Lasst uns ein paar Jahre mehr fangen. Dass die Bestände " +
+        "klein sind, weiß ich ja." },
+    { id: "vermarktung", wunsch: "fischmarkt", prio: 6.9,
+      text: "Im Großhandel bekomme ich für meinen Fang fast nichts. Könnte ich direkt im Hafen verkaufen, müsste " +
+        "ich für dasselbe Geld weniger fangen." },
+    { id: "mitreden", wunsch: "fischerkooperation", prio: 6.9,
+      text: "Wenn ihr Regeln für den Fang macht, redet vorher mit uns Fischern. Wir wissen, wo die Jungfische stehen." },
+    { id: "bordmuell", wunsch: "hafenabfall", prio: 6.9,
+      text: "Bordmüll im Hafen abzugeben, kostet extra. Manche kippen ihn deshalb lieber über Bord. Eine Gebühr, " +
+        "die alle zahlen, würde das ändern." },
+    { id: "dialogMeer", wunsch: "buergerdialog", prio: 6.9,
+      text: "Im Hafen glauben viele, Schutz heißt nur Verbote. Erklärt uns, was die Maßnahmen bringen, dann reden " +
+        "wir auch mit." },
+    { id: "aufraeumMeer", wunsch: "aufraeumen", prio: 6.9,
+      text: "Was am Strand liegt, landet bei der nächsten Flut in meinem Netz. Eine Aufräumaktion vor der " +
+        "Sturmsaison würde uns allen helfen." },
     { id: "standard", prio: 0, wenn: function () { return true; },
       text: "Ob es dem Meer gut geht, merke ich zuerst im Netz. Wenn die Fische fehlen, fehlt uns allen " +
         "hier die Lebensgrundlage." }
   ],
   land: [
-    { id: "akzeptanz", passt: "buergerdialog", prio: 9, wenn: function (z) { return z.akzeptanz < 45; },
+    { id: "akzeptanz", prio: 9, wenn: function (z) { return z.akzeptanz < 45; },
       text: "Im Werk heißt es, an der Küste wird über unsere Köpfe hinweg entschieden. Redet mit den Leuten, " +
         "bevor die nächste Auflage kommt." },
-    { id: "arbeit", passt: "umstiegshilfe", prio: 8, wenn: function (z) { return z.kennzahlen.wirtschaft < 45; },
+    { id: "arbeit", prio: 8, wenn: function (z) { return z.kennzahlen.wirtschaft < 45; },
       text: "Die Auftragslage ist schlecht, und jede neue Auflage macht es schwerer. Umweltschutz ist " +
         "wichtig, aber die Leute brauchen auch ihre Arbeit." },
     { id: "gewerbe", prio: 7.5, wenn: function (z) { return kuerzlich(z, "gewerbe", 2); },
       text: "Im neuen Gewerbegebiet wird eingestellt, das freut uns. Nur der Graben dahinter sieht nach " +
         "jedem Regen aus wie eine Müllkippe." },
-    { id: "fluglaerm", wunsch: "schallschutz", prio: 7.2, wenn: function (z) { return istUmgesetzt(z, "flugverkehr") && !istUmgesetzt(z, "schallschutz"); },
+    { id: "fluglaerm", prio: 7.2, wenn: function (z) { return kuerzlich(z, "flugverkehr", 3); },
       text: "Unsere Siedlung liegt genau in der Einflugschneise. Seit dem Ausbau weckt uns die erste Maschine " +
-        "um sechs Uhr. Wenigstens bessere Fenster könnte die Gemeinde doch bezahlen." },
-    { id: "co2ausgleich", prio: 6.8, wenn: function (z) { return kuerzlich(z, "co2ausgleich", 3); },
+        "um sechs Uhr. Gefragt hat uns vorher niemand." },
+    { id: "co2ausgleich", prio: 7.6, wenn: function (z) { return kuerzlich(z, "co2ausgleich", 3); },
       text: "Auf den Plakaten steht jetzt, Fliegen sei klimafreundlich, weil anderswo Bäume gepflanzt werden. " +
         "Die Maschinen über unserem Dach stoßen trotzdem genauso viel aus wie vorher." },
     { id: "klaerFolge", prio: 7, wenn: function (z) { return kuerzlich(z, "abwasser", 3); },
@@ -1091,15 +1190,33 @@ const AUSSAGEN = {
     { id: "aue", prio: 6.5, wenn: function (z) { return kuerzlich(z, "aue", 3); },
       text: "Wo früher der Bach im Betonbett lief, wachsen jetzt Weiden. Bis das Wasser wirklich klarer " +
         "wird, dauert es noch, aber die Kinder spielen schon wieder am Ufer." },
-    { id: "fluss", wunsch: "muellfaenger", prio: 6, wenn: function (z) { return !istUmgesetzt(z, "muellfaenger"); },
+    { id: "fluss", wunsch: "muellfaenger", prio: 6.9,
       text: "Nach jedem Regen treibt der Fluss Plastik aus der ganzen Gegend Richtung Küste. Der Müll kommt " +
         "nicht nur vom Strand, sondern von uns allen hier im Hinterland." },
     { id: "abwasserSorge", prio: 5, wenn: function (z) { return !istUmgesetzt(z, "abwasser"); },
       text: "Alle zeigen wegen des Abwassers auf unser Werk. Eine Kläranlage nachzurüsten geht, aber nicht " +
         "über Nacht. Wenn es zu schnell geht, stehen Arbeitsplätze auf dem Spiel." },
-    { id: "pfand", wunsch: "pfand", prio: 4, wenn: function (z) { return !istUmgesetzt(z, "pfand"); },
+    { id: "pfand", wunsch: "pfand", prio: 6.9,
       text: "In den Straßengräben liegen überall Dosen und Einwegflaschen. Wenn eine Flasche Geld wert " +
         "wäre, würde sie niemand wegwerfen." },
+    { id: "gewerbeWunsch", wunsch: "gewerbe", prio: 6.9,
+      text: "Im Werk wird über Kurzarbeit geredet. Ein größeres Gewerbegebiet würde Aufträge und Arbeitsplätze " +
+        "bringen. Etwas mehr Verkehr nehmen wir in Kauf." },
+    { id: "windjobs", wunsch: "windpark", prio: 6.9,
+      text: "Für einen Windpark auf See braucht es Leute für Bau und Wartung. Das wären Arbeitsplätze mit Zukunft, " +
+        "gleich hier im Hafen." },
+    { id: "umstieg", wunsch: "umstiegshilfe", prio: 6.9,
+      text: "Wenn neue Auflagen kommen, brauchen die Betriebe Zeit und Hilfe beim Umstellen. Sonst trifft es am " +
+        "Ende die Beschäftigten." },
+    { id: "aueWunsch", wunsch: "aue", prio: 6.9,
+      text: "Der Bach hinter dem Werk fließt in einem Betonbett. Mit Wiesen am Ufer würde er Dreck zurückhalten, " +
+        "und die Kinder hätten einen Ort zum Spielen." },
+    { id: "aufraeumLand", wunsch: "aufraeumen", prio: 6.9,
+      text: "In den Straßengräben liegt nach jedem Wochenende Müll. Mit dem Sportverein könnten wir sammeln, bevor " +
+        "alles im Fluss landet." },
+    { id: "dialogLand", wunsch: "buergerdialog", prio: 6.9,
+      text: "Viele im Werk verstehen nicht, warum ständig neue Regeln kommen. Eine Versammlung mit der Gemeinde " +
+        "würde einiges klären." },
     { id: "standard", prio: 0, wenn: function () { return true; },
       text: "Hier im Hinterland merkt man kaum, was an der Küste passiert. Dabei hängt alles zusammen: Was " +
         "wir in den Fluss werfen, liegt später am Strand." }
@@ -1112,8 +1229,8 @@ const AUSSAGEN = {
 // Schauplatz: eine Küstenregion an der deutschen Nordsee, am Rand des Wattenmeers.
 //
 // Infopunkte (i-Zeichen auf der Karte), jeder mit genau einem Fakt:
-// - Runde 1: je ein Infopunkt für Strand, Meer und Land. Pflicht: Erst danach
-//   melden sich die Menschen vor Ort. Die Fakten kommen im Quiz von Runde 1 vor.
+// - Runde 1: je ein Infopunkt für Strand und Meer. Pflicht: Erst danach
+//   melden sich die Menschen vor Ort (Merle und Jannik). Die Fakten kommen im Quiz von Runde 1 vor.
 // - Ab Runde 2: ein Infopunkt pro Runde, im Gebiet der Runde (Strand → Meer → Land).
 //   Freiwillig und nur in seiner Runde sichtbar. Die Frage dazu kommt im Abschlussquiz.
 //   bonus: true = Bonuswissen ohne Bezug zu den Entscheidungen im Spiel (Tiere, Tiefsee, Erdgeschichte).
@@ -1135,12 +1252,6 @@ const INFOPUNKTE = [
     quelle: { name: "FAO, The State of World Fisheries and Aquaculture 2024", url: "https://openknowledge.fao.org/server/api/core/bitstreams/1273bc36-339b-43d2-8163-af4d805f2ad2/content/sofia/2024/key-messages.html" },
     text: "Weltweit gelten 37,7 % der überwachten Fischbestände als überfischt (FAO-Bericht 2024). " +
       "Der Anteil steigt seit Jahrzehnten."
-  },
-  {
-    id: "meeresspiegel", runde: 1, region: "land", x: 30, y: 17, titel: "Steigendes Wasser",
-    quelle: { name: "NASA Sea Level Change: Melting ocean ice affects sea level", url: "https://sealevel.nasa.gov/news/261/melting-ocean-ice-affects-sea-level-unlike-ice-cubes-in-a-glass" },
-    text: "Der Meeresspiegel steigt, weil Eis an Land schmilzt und sich erwärmtes Wasser ausdehnt. " +
-      "Schmelzendes Meereis hebt ihn kaum an, denn es schwimmt bereits."
   },
 
   // ---------- ab Runde 2: freiwillig, im Wechsel der Gebiete ----------
@@ -1308,7 +1419,7 @@ const INFOPUNKTE = [
 // quelle: Beleg für die Erklärung (erscheint nach der Antwort und im Pop-up „Quellen“). Fragen zu Spielmechanik
 //         oder Grundlagenphysik (Wasserdruck) haben keine eigene Quelle.
 const FRAGEN = [
-  // Runde 1: drei Fragen zu den drei Pflicht-Infopunkten
+  // Runde 1: zwei Fragen zu den zwei Pflicht-Infopunkten
   { id: "schwelle", runde: 1, art: "infopunkt",
     quelle: { name: "Gemeinsame Forschungsstelle der EU (JRC), Schwellenwert für Strandmüll, 2020", url: "https://publications.jrc.ec.europa.eu/repository/handle/JRC121707" },
     frage: "Wie viele Müllteile auf 100 m Strand gelten in der EU höchstens als guter Umweltzustand?",
@@ -1321,15 +1432,6 @@ const FRAGEN = [
     antworten: ["rund 10 %", "rund 25 %", "rund 38 %", "rund 60 %"], richtig: 2,
     erklaerung: "Laut FAO-Bericht 2024 sind es 37,7 %, und der Anteil steigt seit Jahrzehnten. Große, " +
       "gut verwaltete Bestände stehen meist besser da als kleine." },
-  { id: "meereis", runde: 1, art: "infopunkt",
-    quelle: { name: "NASA Sea Level Change: Melting ocean ice affects sea level", url: "https://sealevel.nasa.gov/news/261/melting-ocean-ice-affects-sea-level-unlike-ice-cubes-in-a-glass" },
-    frage: "Was trägt am wenigsten zum Anstieg des Meeresspiegels bei?",
-    antworten: ["schmelzende Gletscher in den Alpen", "schmelzendes Meereis in der Arktis",
-      "die Ausdehnung von erwärmtem Meerwasser", "schmelzendes Eis auf Grönland"], richtig: 1,
-    erklaerung: "Meereis schwimmt bereits und verdrängt fast so viel Wasser, wie es beim Schmelzen hinzufügt. " +
-      "Weil es aus Süßwasser besteht, hebt es den Meeresspiegel nur minimal an (laut NASA rund 3 % der Wirkung " +
-      "von Landeis). Den Anstieg verursachen vor allem Eis an Land, das ins Meer fließt, und die Ausdehnung des " +
-      "wärmer werdenden Wassers. Tief liegende Inseln und Küsten sind dadurch bedroht." },
 
   // Runde 2
   { id: "kartiert", runde: 2, art: "vorab",
@@ -1451,7 +1553,7 @@ const FRAGEN = [
       "Kondensstreifen und Stickoxide?",
     antworten: ["fast nichts", "etwa ein Zehntel", "etwa ein Drittel", "etwa zwei Drittel"], richtig: 3,
     erklaerung: "Kondensstreifen-Wolken und Stickoxide machen rund zwei Drittel der Klimawirkung des Luftverkehrs " +
-      "aus, das CO2 etwa ein Drittel (Lee und andere, 2021). Biokraftstoff senkt vor allem den CO2-Anteil." },
+      "aus, das CO2 etwa ein Drittel (Lee und andere, 2021). Ein CO2-Ausgleich erfasst diesen Anteil nicht." },
   { id: "bestand", runde: 8, art: "spiel",
     frage: "Warum bleibt ein aufgeräumter Strand nicht lange sauber?",
     antworten: [
@@ -1493,17 +1595,14 @@ const HINTERGRUNDBILDER = [
 ];
 
 const START_BILD_DAUER = 16000;   // ms, so lange steht ein Hintergrundbild
-const START_VERSION = "Version 11";
+const START_VERSION = "Version 12";
 
 // Ladebildschirm nach Namenseingabe und Spielstart (siehe Abschnitt „Ladebildschirm“ unten).
 // Feste Gesamtdauer: Der Ladebildschirm steht immer genau gesamtDauer ms, egal wie oft übersprungen wird.
-// Ohne Eingriff wechselt der Fakt alle faktDauer ms (bei 8 s / 4 s also 2 Fakten, jeder volle 4 s).
-// gesamtDauer sollte ein Vielfaches von faktDauer sein, sonst wird der letzte Fakt abgeschnitten.
-// Überspringen (Enter, Leertaste, Maustaste) zeigt sofort den nächsten Fakt und startet nur die
-// Faktuhr neu, die Gesamtuhr läuft unverändert weiter.
+// Ein Fakt wechselt nicht von selbst, sondern nur auf Klick oder Taste (eigenes Lesetempo).
+// Weiterklicken (Enter, Leertaste, Maustaste) zeigt sofort den nächsten Fakt; die Gesamtuhr läuft unverändert weiter.
 const LADEBILDSCHIRM = {
-  gesamtDauer: 8000,      // ms, feste Gesamtlaufzeit des Ladebildschirms (2 × faktDauer)
-  faktDauer: 4000          // ms, so lange steht ein Fakt, wenn niemand überspringt
+  gesamtDauer: 8000       // ms, feste Gesamtlaufzeit des Ladebildschirms
 };
 
 // Statuszeile unter dem Balken, eine pro Drittel der Gesamtzeit
@@ -1565,7 +1664,7 @@ const SPRACHEN = {
 // Fakten für den Ladebildschirm. Jeder Fakt hat eine überprüfbare Quelle (Name + Link), die im
 // Ladebildschirm unter dem Text und im Pop-up „Quellen“ erscheint.
 // Aufbau: titel = die Kernaussage (kurz, mit der wichtigsten Zahl), text = ein bis zwei kurze
-// Sätze Zusatzinfo. In 4 s muss beides lesbar sein, also knapp halten.
+// Sätze Zusatzinfo. Knapp halten: Der Ladebildschirm steht nur 8 s.
 // Pro Ladung werden ohne Eingriff 2 Fakten gezeigt; der Rest ist Puffer fürs Überspringen.
 // Erst wenn alle Fakten einmal dran waren, wird neu gemischt (siehe naechsterFakt).
 const MEERESFAKTEN = [
@@ -1776,7 +1875,7 @@ function neuerZustand(zufall) {
     trend: {},                 // Änderung jeder Kennzahl in der letzten Runde
     verlauf: [],               // Momentaufnahmen: Index 0 = Start, dann je Runde
     anliegen: [],              // Anliegen der aktuellen Runde (Sprechblasen)
-    anhoerung: { gesamt: 0, zuSchnell: 0, proRunde: {} },   // Zähler für die Auswertung (Zuhören); proRunde: Abzug je Runde
+    anhoerung: { gesamt: 0, zuSchnell: 0, proRunde: {}, wuensche: 0, erfuellt: 0 },   // Zuhören: Abzug je Runde, Wünsche
     gesagt: [],                // bereits geäußerte Aussagen, z. B. "meer:netze"
     infopunkteGelesen: [],     // ids der geöffneten Infopunkte
     robbeGelesen: [],          // Runden, in denen die Kegelrobbe angeklickt wurde
@@ -2117,6 +2216,68 @@ function ursachen(z, runde, saeuleId) {
   return liste.sort(function (a, b) { return b.beschlossen - a.beschlossen; });
 }
 
+// Wie eine Wirkung eine Kennzahl direkt beeinflusst: > 0 hilft, < 0 schadet (beim Strandmüll: hilft = weniger Müll)
+const KENNZAHL_WIRKUNG = {
+  meeresgesundheit: function (k, v) {
+    if (k.indexOf("druck") === 0) return -v;
+    return k.indexOf("eintrag") === 0 ? 1 - v : 0;
+  },
+  artenvielfalt: function (k, v) {
+    if (k === "artenvielfalt") return v;
+    return k === "druckFischerei" ? -v : 0;
+  },
+  strandmuell: function (k, v) {
+    if (k.indexOf("eintrag") === 0) return 1 - v;
+    return k === "reinigung" ? v : 0;
+  },
+  wirtschaft: function (k, v) { return k === "wirtschaft" ? v : 0; },
+  tourismus: function (k, v) { return k === "tourismus" ? v : 0; },
+  akzeptanz: function (k, v) { return k === "akzeptanz" ? v : 0; }
+};
+
+// Direkte Ursachen der Veränderung einer Kennzahl im Rundenbericht: Maßnahmen, deren Wirkung in dieser Runde
+// greift und die vor höchstens zwei Runden begonnen hat (die Kennzahl folgt ihr noch), dazu Sofortwirkungen der
+// Runde (Akzeptanz, Aufräumen), erfüllte Wünsche und überflogene Anliegen. Indirekte Ketten (z. B. sauberer
+// Strand → mehr Gäste) zeigt das Etikett nicht. Ergebnis: [{ text, gut, titel }], höchstens drei.
+function ursachenDerRunde(z, bericht, id) {
+  const r = bericht.runde;
+  const liste = [];
+  const sammeln = function (schluessel, text, wert, titel) {
+    if (!wert) return;
+    const da = liste.find(function (u) { return u.schluessel === schluessel; });
+    if (da) { da.wert += wert; return; }
+    liste.push({ schluessel: schluessel, text: text, wert: wert, titel: titel });
+  };
+  z.effekte.forEach(function (e) {
+    if (!e.massnahme || e.start > r || e.start < r - 2 || (e.ende !== null && r >= e.ende)) return;
+    const wert = Object.keys(e.wirkung).reduce(function (summe, k) {
+      return summe + KENNZAHL_WIRKUNG[id](k, e.wirkung[k]);
+    }, 0);
+    const m = massnahmeFinden(e.massnahme);
+    sammeln(e.massnahme + ":" + e.beschlossen, kurzname(m), wert,
+      m.name + " (beschlossen in Runde " + e.beschlossen + "): " + wirkungKurz(e.wirkung));
+  });
+  bericht.entscheidungen.forEach(function (e) {
+    if (!e.massnahme) return;
+    if (id === "akzeptanz") sammeln(e.massnahme.id + ":" + r, kurzname(e.massnahme), e.massnahme.akzeptanz || 0,
+      e.massnahme.name + ": Akzeptanz sofort " + vorzeichen(e.massnahme.akzeptanz || 0));
+    if (id === "strandmuell") sammeln(e.massnahme.id + ":" + r, kurzname(e.massnahme), e.massnahme.reinigung || 0,
+      e.massnahme.name + ": Strandmüll sofort eingesammelt");
+  });
+  if (id === "akzeptanz") {
+    bericht.wuensche.forEach(function (w) {
+      sammeln("wunsch:" + w.name, "Wunsch von " + w.name + " erfüllt", WUNSCH_BONUS.akzeptanz, "+" + WUNSCH_BONUS.akzeptanz + " Akzeptanz");
+    });
+    if (bericht.anhoerung && bericht.anhoerung.abzug) {
+      sammeln("anhoerung", "Anliegen überflogen", -bericht.anhoerung.abzug, "−" + bericht.anhoerung.abzug + " Akzeptanz");
+    }
+  }
+  return liste.filter(function (u) { return Math.abs(u.wert) > 1e-9; })
+    .sort(function (a, b) { return Math.abs(b.wert) - Math.abs(a.wert); })
+    .slice(0, 3)
+    .map(function (u) { return { text: u.text, gut: u.wert > 0, titel: u.titel }; });
+}
+
 // Maßnahmen, die in einer Runde umgesetzt wurden
 function massnahmenInRunde(z, runde) {
   const liste = [];
@@ -2156,6 +2317,7 @@ function kompetenzProfil(z) {
   const senkung = begrenzen(1 - ende / start, 0, 1);
   const mitte = gespielt.filter(function (s) { return aktuellesLevel(s.runde).nr === 2; });
   const hoerte = z.anhoerung.gesamt ? 1 - z.anhoerung.zuSchnell / z.anhoerung.gesamt : 1;
+  const erfuellt = z.anhoerung.wuensche ? z.anhoerung.erfuellt / z.anhoerung.wuensche : 0;
   const wissen = wissensScore(z);
   const liste = [
     { id: "ursachen", name: "Ursachen statt Symptome",
@@ -2171,9 +2333,11 @@ function kompetenzProfil(z) {
         Math.round(mittel(gespielt, function (s) { return Math.min(s.saeulen.oeko, s.saeulen.oekonomie, s.saeulen.sozial); })) +
         " von 100." },
     { id: "beteiligen", name: "Menschen mitnehmen",
-      wert: Math.round(0.5 * mittel(gespielt, function (s) { return s.saeulen.sozial; }) + 0.5 * 100 * hoerte),
+      wert: Math.round(0.4 * mittel(gespielt, function (s) { return s.saeulen.sozial; }) + 0.3 * 100 * hoerte + 0.3 * 100 * erfuellt),
       beleg: "Soziales lag im Schnitt bei " + Math.round(mittel(gespielt, function (s) { return s.saeulen.sozial; })) +
-        " von 100, " + (z.anhoerung.gesamt - z.anhoerung.zuSchnell) + " von " + z.anhoerung.gesamt + " Anliegen hast du aufmerksam gelesen." },
+        " von 100. " + (z.anhoerung.gesamt - z.anhoerung.zuSchnell) + " von " + z.anhoerung.gesamt +
+        " Anliegen hast du in Ruhe gelesen, " + z.anhoerung.erfuellt + " von " + z.anhoerung.wuensche +
+        " Wünschen gleich umgesetzt." },
     { id: "wissen", name: "Wissen anwenden",
       wert: wissen === null ? 0 : Math.round(wissen),
       beleg: wissen === null ? "Keine Quizfrage beantwortet." : z.quiz.richtig + " von " + z.quiz.gestellt + " Quizfragen richtig." }
@@ -2263,27 +2427,42 @@ function entscheidungenOffen(z) {
   return SAEULEN.filter(function (s) { return !z.auswahl[s.id]; });
 }
 
-// Wählt für jede Region dieser Runde das wichtigste Anliegen.
-// Runde 1: alle drei Regionen, danach nur die Region der Runde.
+// Wählt für jede Region dieser Runde den Wunsch der Person und das wichtigste Anliegen.
+// Runde 1: Strand und Meer (ERSTE_RUNDE_REGIONEN), danach nur die Region der Runde.
 function anliegenErstellen(z) {
-  const regionen = z.runde === 1 ? REGIONEN_FOLGE.slice() : [regionDerRunde(z.runde)];
+  const regionen = z.runde === 1 ? ERSTE_RUNDE_REGIONEN.slice() : [regionDerRunde(z.runde)];
   const w = aktiveWirkung(z, z.runde);
   return regionen.map(function (region) {
+    const wunsch = wunschFinden(z, region);
+    // Wunsch-Aussagen nur zum eigenen Wunsch, alle anderen nach ihrer Bedingung
     const passend = AUSSAGEN[region].filter(function (a) {
-      return a.wenn(z, w) && (!a.wunsch || wunschImAngebot(z, a.wunsch));
+      return a.wunsch ? a.wunsch === wunsch : a.wenn(z, w);
     });
     const neu = passend.filter(function (a) { return z.gesagt.indexOf(region + ":" + a.id) < 0; });
     const auswahl = (neu.length ? neu : passend).slice().sort(function (a, b) { return b.prio - a.prio; })[0];
     z.gesagt.push(region + ":" + auswahl.id);
-    const wunsch = auswahl.wunsch || (auswahl.passt && wunschImAngebot(z, auswahl.passt) ? auswahl.passt : null);
     return { region: region, text: auswahl.text, wunsch: wunsch, gelesen: false, zuSchnell: false };
   });
 }
 
-// Steht die gewünschte Maßnahme in dieser Runde zur Wahl (und ist noch nicht umgesetzt)?
+// Wunsch einer Person in dieser Runde: die erste Maßnahme ihrer Liste, die jetzt im Angebot steht
+function wunschFinden(z, region) {
+  const eintrag = WUENSCHE[region].find(function (e) {
+    return (!e.wenn || e.wenn(z)) && wunschImAngebot(z, e.id);
+  });
+  return eintrag ? eintrag.id : null;
+}
+
+// Steht die Maßnahme in dieser Runde zur Wahl (und ist noch nicht umgesetzt)?
 function wunschImAngebot(z, id) {
   const m = massnahmeFinden(id);
   return Boolean(m) && angebot(z, m.saeule, z.runde).indexOf(m) >= 0;
+}
+
+// Welche gelesene Person wünscht sich diese Maßnahme in dieser Runde? (für das Etikett auf der Karte)
+function wunschVon(z, id) {
+  const a = z.anliegen.find(function (x) { return x.wunsch === id && x.gelesen; });
+  return a ? PERSONEN[a.region].name : null;
 }
 
 function offeneAnliegen(z) {
@@ -2436,6 +2615,19 @@ function rundeAbschliessen(z, auswahl) {
     if (!z.umgesetzt[m.id]) z.umgesetzt[m.id] = [];
     z.umgesetzt[m.id].push(r);
     bericht.entscheidungen.push({ saeule: s, massnahme: m, kosten: kosten, erklaerung: m.erklaerung(r) });
+  });
+
+  // 1b. Wünsche: Wer den Wunsch einer Person in derselben Runde umsetzt, bekommt Zuschuss und Rückhalt
+  bericht.wuensche = [];
+  z.anliegen.forEach(function (a) {
+    if (!a.wunsch) return;
+    z.anhoerung.wuensche += 1;
+    const umgesetzt = bericht.entscheidungen.some(function (e) { return e.massnahme && e.massnahme.id === a.wunsch; });
+    if (!umgesetzt) return;
+    z.anhoerung.erfuellt += 1;
+    z.budget += WUNSCH_BONUS.geld;
+    z.akzeptanz = begrenzen(z.akzeptanz + WUNSCH_BONUS.akzeptanz, 0, 100);
+    bericht.wuensche.push({ name: PERSONEN[a.region].name, massnahme: massnahmeFinden(a.wunsch) });
   });
 
   // 2. Wirkungen dieser Runde (inklusive der eben verbuchten). Mehrere Wirkungen derselben Maßnahme
@@ -3003,6 +3195,12 @@ function massnahmeKarte(m) {
         " um, erhältst du " + euro(z.foerderaufruf.betrag) + " aus dem EU-Förderaufruf." });
   }
   if (m.wiederholbar && istUmgesetzt(z, m.id)) merkmale.push({ text: z.umgesetzt[m.id].length + "× umgesetzt" });
+  const wuenscher = wunschVon(z, m.id);
+  if (wuenscher) {
+    merkmale.push({ text: "Wunsch von " + wuenscher, art: "wunsch",
+      erklaerung: "Wunsch von " + wuenscher + ": Setzt du die Maßnahme in dieser Runde um, gibt es " +
+        euro(WUNSCH_BONUS.geld) + " Zuschuss und +" + WUNSCH_BONUS.akzeptanz + " Akzeptanz." });
+  }
   const zeit = zeitMerkmal(z, m, status, gewaehlt);
   if (zeit) merkmale.push(zeit);
 
@@ -3253,8 +3451,8 @@ function markerAnzeigen() {
       function () { infopunktOeffnen(p.id); }));
   });
 
-  // Kegelrobbe: in Runde 1 erklärt sie in einer Sprechblase, was als Nächstes zu tun ist;
-  // in den ROBBE_RUNDEN meldet sie den Zwischenstand (freiwillig, auch vor den Infopunkten anklickbar)
+  // Kegelrobbe: in Runde 1 erklärt sie in einer Sprechblase, was als Nächstes zu tun ist; in der Runde nach
+  // einem Zwischenstand (4, 7, 10) liegt sie auf der Karte und zeigt ihn auf Klick noch einmal
   if (z.runde === 1 && !z.beendet) {
     const robbe = elementBauen("div", "person robbe erklaert");
     platzieren(robbe, robbeOrt());
@@ -4778,7 +4976,6 @@ function windradSvg(x, y, nummer, groesse) {
 // aufgeklappten Maßnahmen-Fenster liegen. Gezeichnet wird in eigenen Einheiten (Ursprung links oben); FLUGHAFEN.ort
 // und FLUGHAFEN.groesse setzen alles auf die Karte. Die Startbahn liegt waagerecht wie die Vorderseiten der Gebäude.
 // „Flugverkehr ausbauen“: mehr Flugzeuge auf dem Vorfeld und doppelt so viele Starts.
-// „Biokraftstoff für den Flughafen“: grüner Tank neben dem Terminal.
 const FLUGHAFEN = {
   ort: { x: 708, y: -78 },           // linke obere Ecke im Kartenmaß
   groesse: 1.7,                      // eigene Einheiten → Kartenmaß
@@ -4861,17 +5058,7 @@ function flughafenGebaeude(z) {
     '<rect x="' + (tx + 4) + '" y="' + (oben + 1.6) + '" width="' + (b - 8) + '" height="6.6" rx="1" fill="#1D4F8C"/>' +
     '<text x="' + (tx + b / 2) + '" y="' + (oben + 6.5) + '" text-anchor="middle" font-size="4.8" font-weight="700" ' +
     'letter-spacing="0.3" fill="#ffffff">FLUGHAFEN</text>';
-  if (istUmgesetzt(z, "biokraftstoff")) s += tankSvg(tx + b + 4, f.boden);
   return { unten: f.ort.y + f.boden * f.groesse, svg: flughafenRahmen(s) };
-}
-
-// Grüner Tank für nachhaltigen Flugkraftstoff mit weißem Blatt. (x, unten) = linke Kante am Boden
-function tankSvg(x, unten) {
-  return '<rect x="' + x + '" y="' + (unten - 8) + '" width="7" height="8" fill="#3E8E5A"/>' +
-    '<rect x="' + (x + 4.4) + '" y="' + (unten - 8) + '" width="2.6" height="8" fill="#000000" opacity="0.16"/>' +
-    '<ellipse cx="' + (x + 3.5) + '" cy="' + (unten - 8) + '" rx="3.5" ry="1.3" fill="#6FB386"/>' +
-    '<path d="M' + (x + 2) + "," + (unten - 2.4) + " Q" + (x + 2.2) + "," + (unten - 5.6) + " " + (x + 5) + "," + (unten - 6) +
-    " Q" + (x + 4.8) + "," + (unten - 2.8) + " " + (x + 2) + "," + (unten - 2.4) + ' Z" fill="#FFFFFF"/>';
 }
 
 // Startendes Flugzeug: wartet am Ostende der Bahn, rollt nach Westen, hebt ab und steigt nach links oben; dabei
@@ -5513,67 +5700,41 @@ let aktuellerBericht = null;
 
 function berichtZeigen(bericht) {
   aktuellerBericht = bericht;
-  let html = "";
+  let html = aufEinenBlickHtml(bericht);
 
-  // Entscheidungen der drei Säulen: zuerst nur die Überschriften, die Erklärung klappt per ▼ auf
+  // Entscheidungen: Name, Kosten und eine Zeile Wirkung sind sichtbar, die lange Erklärung klappt per ▼ auf
   html += '<section class="bericht-block"><h3>Deine Entscheidungen</h3>';
   bericht.entscheidungen.forEach(function (e) {
+    const wunsch = e.massnahme && bericht.wuensche.find(function (w) { return w.massnahme === e.massnahme; });
     const kopf = '<span class="bericht-saeule">' + e.saeule.name + "</span>" +
       '<span class="bericht-massnahme' + (e.massnahme ? "" : " gedaempft") + '">' +
-      (e.massnahme ? e.massnahme.name + ' <span class="bericht-kosten">' + euro(e.kosten) + "</span>" : "Nichts tun") + "</span>";
+      (e.massnahme ? e.massnahme.name + ' <span class="bericht-kosten">' + euro(e.kosten) + "</span>" +
+        (wunsch ? ' <span class="bericht-wunsch">Wunsch von ' + wunsch.name + "</span>" : "") +
+        '<span class="bericht-kurzwirkung">' + massnahmeWirkungZeile(e.massnahme, bericht.runde) + "</span>"
+        : "Nichts tun") + "</span>";
     html += e.massnahme
       ? '<details class="bericht-entscheidung"><summary>' + kopf +
-        '<span class="bericht-pfeil" aria-hidden="true">▼</span></summary>' +
+        '<span class="bericht-pfeil" aria-hidden="true" title="Erklärung">▼</span></summary>' +
         '<p class="bericht-erklaerung">' + e.erklaerung + "</p></details>"
       : '<div class="bericht-entscheidung">' + kopf + "</div>";
   });
   html += "</section>";
 
-  // Anhörung: überflogene Anliegen kosten Akzeptanz (offengelegt, damit der Abzug nachvollziehbar ist)
-  const an = bericht.anhoerung;
-  if (an && an.gesamt) {
-    html += '<section class="bericht-block"><h3>Anhörung</h3>' + (an.ueberflogen.length
-      ? '<p class="bericht-anhoerung schlecht"><strong>Akzeptanz −' + an.abzug + ":</strong> Das Anliegen von " +
-        namenListe(an.ueberflogen) + " hast du in weniger als " + MINDEST_LESEZEIT + " Sekunden weggeklickt. " +
-        (an.ueberflogen.length > 1
-          ? "Sie fühlen sich übergangen (je " + ANHOERUNG_STRAFE + " Punkte)."
-          : an.ueberflogen[0] + " fühlt sich übergangen.") + "</p>"
-      : '<p class="bericht-anhoerung gut">Du hast alle Anliegen dieser Runde in Ruhe gelesen. Die Akzeptanz bleibt davon unberührt.</p>') +
-      "</section>";
-  }
-
-  // Veränderungen: Balken wie im Spiel, die von „vorher“ nach „jetzt“ wandern
+  // Veränderungen: animierte Balken; an jeder Kennzahl stehen die direkten Ursachen dieser Runde
   html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' + veraenderungHtml(bericht) +
     '<p class="vb-legende"><span><span class="ziel-strich" aria-hidden="true"></span>Mindestwert</span>' +
-    '<span><span class="vb-richtwert-zeichen" aria-hidden="true"></span>Richtwert, auf den die Kennzahl zustrebt</span>' +
-    '<span><span class="vb-vorher-zeichen" aria-hidden="true"></span>Stand vorher</span></p>' +
-    '<p class="klein">Meeresgesundheit, Artenvielfalt, Wirtschaft und Tourismus bewegen sich pro Runde höchstens ' +
-    MAX_AENDERUNG + " Punkte auf ihren Richtwert zu, die Akzeptanz höchstens " + AKZEPTANZ_MAX_AENDERUNG +
-    " Punkte. Der Richtwert ergibt sich aus dem Zustand der Region. Dazu kommen Sofortwirkungen: Manche Maßnahmen " +
-    "(zum Beispiel der Bürgerdialog) und überflogene Anliegen ändern die Akzeptanz direkt. Deshalb kann sie in " +
-    "einer Runde auch stärker springen.</p></section>";
+    '<span><span class="vb-richtwert-zeichen" aria-hidden="true"></span>Richtwert</span>' +
+    '<span><span class="vb-vorher-zeichen" aria-hidden="true"></span>vorher</span>' +
+    '<span><span class="ursache gut">+</span> hilft · <span class="ursache schlecht">−</span> bremst</span></p>' +
+    '<details class="bericht-regeln"><summary>Wie bewegen sich die Werte?</summary><p class="klein">Jede Kennzahl ' +
+    "strebt auf ihren Richtwert zu, der sich aus dem Zustand der Region ergibt: pro Runde höchstens " + MAX_AENDERUNG +
+    " Punkte, die Akzeptanz höchstens " + AKZEPTANZ_MAX_AENDERUNG + ". Sofortwirkungen (zum Beispiel Bürgerdialog, " +
+    "erfüllte Wünsche, überflogene Anliegen) kommen direkt hinzu. Die Etiketten zeigen nur direkte Wirkungen; über " +
+    "Müll und Meeresgesundheit wirken Maßnahmen auch indirekt auf Tourismus, Wirtschaft und Akzeptanz.</p></details>" +
+    "</section>";
 
-  // Geld dieser Runde: Ausgaben, Einnahmen, Förderungen, laufende Kosten
+  // Geld: eine Zeile, die Tabelle klappt per ▼ auf
   html += geldHtml(bericht);
-
-  // Neu wirksam / befristete Wirkungen vorbei / Förderaufrufe
-  if (bericht.neuWirksam.length || bericht.ausgelaufen.length || bericht.foerderungen.length) {
-    html += '<section class="bericht-block"><h3>Wirkungen</h3><ul class="liste-kompakt">';
-    bericht.neuWirksam.forEach(function (e) {
-      html += "<li><strong>Wirkt ab jetzt: " + e.titel + "</strong> (beschlossen in Runde " + e.beschlossen + "). " +
-        e.text + ".</li>";
-    });
-    bericht.ausgelaufen.forEach(function (e) {
-      const m = massnahmeFinden(e.massnahme);
-      const bleibt = m && m.wirkungen.some(function (x) { return !x.dauer; });
-      html += "<li><strong>Befristete Wirkung vorbei: " + e.titel + ".</strong> Diese Wirkung gilt ab jetzt nicht mehr: " +
-        e.text + "." + (bleibt ? " Die dauerhaften Wirkungen der Maßnahme bleiben." : "") + "</li>";
-    });
-    bericht.foerderungen.forEach(function (t) {
-      html += "<li>" + t + "</li>";
-    });
-    html += "</ul></section>";
-  }
 
   el("berichtTitel").textContent = "Bericht zu Runde " + bericht.runde;
   el("berichtInhalt").innerHTML = html;
@@ -5591,25 +5752,72 @@ function berichtZeigen(bericht) {
   berichtAnimieren(el("berichtInhalt"));
 }
 
-// Geld einer Runde: Was ging raus, was kam rein? Erklärt die Budgetzeile im Bericht.
+// „Auf einen Blick“: alle Veränderungen als Zahlen und die wichtigsten Ereignisse der Runde in wenigen Zeilen
+function aufEinenBlickHtml(bericht) {
+  const v = bericht.vorher;
+  const n = bericht.nachher;
+  const werte = [
+    { id: "meeresgesundheit", name: "Meer", hoeher: true }, { id: "artenvielfalt", name: "Arten", hoeher: true },
+    { id: "wirtschaft", name: "Wirtschaft", hoeher: true }, { id: "tourismus", name: "Tourismus", hoeher: true },
+    { id: "akzeptanz", name: "Akzeptanz", hoeher: true }, { id: "strandmuell", name: "Strandmüll", hoeher: false }
+  ];
+  const chips = werte.map(function (w) {
+    const d = n[w.id] - v[w.id];
+    const klasse = d === 0 ? "" : (d > 0) === w.hoeher ? " gut" : " schlecht";
+    return '<span class="blick-wert' + klasse + '">' + w.name + " <strong>" + vorzeichen(d) + "</strong></span>";
+  }).join("");
+  const zeilen = [];
+  bericht.wuensche.forEach(function (w) {
+    zeilen.push({ gut: true, text: "Wunsch von " + w.name + " umgesetzt (" + kurzname(w.massnahme) + "): +" +
+      euro(WUNSCH_BONUS.geld) + " Zuschuss, Akzeptanz +" + WUNSCH_BONUS.akzeptanz });
+  });
+  if (bericht.anhoerung && bericht.anhoerung.ueberflogen.length) {
+    zeilen.push({ gut: false, text: "Anliegen von " + namenListe(bericht.anhoerung.ueberflogen) +
+      " in unter " + MINDEST_LESEZEIT + " Sekunden weggeklickt: Akzeptanz −" + bericht.anhoerung.abzug });
+  }
+  const frueher = bericht.neuWirksam.filter(function (e) { return e.beschlossen < bericht.runde; });
+  if (frueher.length) {
+    zeilen.push({ gut: true, text: "Ab jetzt wirksam: " + frueher.map(function (e) {
+      return kurzname(massnahmeFinden(e.massnahme)) + " (aus Runde " + e.beschlossen + ")";
+    }).join(", ") });
+  }
+  if (bericht.ausgelaufen.length) {
+    zeilen.push({ gut: null, text: "Befristete Wirkung vorbei: " + bericht.ausgelaufen.map(function (e) {
+      return kurzname(massnahmeFinden(e.massnahme));
+    }).join(", ") });
+  }
+  bericht.foerderungen.forEach(function (t) { zeilen.push({ gut: null, text: t }); });
+  return '<section class="bericht-block blick"><h3>Auf einen Blick</h3><div class="blick-werte">' + chips + "</div>" +
+    (zeilen.length ? '<ul class="blick-liste">' + zeilen.map(function (z) {
+      return '<li class="' + (z.gut === true ? "gut" : z.gut === false ? "schlecht" : "") + '">' + z.text + "</li>";
+    }).join("") + "</ul>" : "") + "</section>";
+}
+
+// Geld einer Runde in einer Zeile; die Aufstellung (Einnahmen, Zuschüsse, Ausgaben) klappt per ▼ auf
 function geldHtml(bericht) {
   const ein = bericht.einnahmen;
   const zeile = function (text, betrag, klasse) {
     return '<tr' + (klasse ? ' class="' + klasse + '"' : "") + "><td>" + text + "</td><td>" + betrag + "</td></tr>";
   };
+  const bonus = bericht.wuensche.length * WUNSCH_BONUS.geld;
   let rows = zeile("Maßnahmen dieser Runde", bericht.ausgaben ? "−" + euro(bericht.ausgaben) : euro(0));
+  bericht.wuensche.forEach(function (w) { rows += zeile("Zuschuss: Wunsch von " + w.name + " umgesetzt", "+" + euro(WUNSCH_BONUS.geld)); });
   rows += zeile("Grundeinkommen der Region", "+" + euro(ein.grund));
   rows += zeile("Steuern und Abgaben aus Tourismus und Wirtschaft", "+" + euro(ein.anteil));
   if (ein.zusatz) rows += zeile("Zusätzliche Abgaben (z. B. Kurtaxe)", "+" + euro(ein.zusatz));
   ein.programme.forEach(function (f) { rows += zeile("Förderung: " + f.name, "+" + euro(f.betrag)); });
   if (ein.laufend.summe) rows += zeile("Laufende Kosten (" + ein.laufend.liste.map(function (l) { return l.name; }).join(", ") + ")",
     "−" + euro(ein.laufend.summe));
-  const saldo = ein.summe - bericht.ausgaben;
-  rows += zeile("Veränderung des Budgets", (saldo >= 0 ? "+" : "−") + euro(Math.abs(saldo)), "summe-zeile");
-  return '<section class="bericht-block"><h3>Geld dieser Runde</h3>' +
+  const saldo = bericht.nachher.budget - bericht.vorher.budget;
+  const plus = ein.summe + bonus;
+  return '<details class="bericht-block aufklapp-block bericht-geld"><summary><h3>Budget</h3>' +
+    '<span class="geld-zeile">' + euro(bericht.vorher.budget) + " → <strong>" + euro(bericht.nachher.budget) + "</strong> " +
+    '<span class="' + (saldo >= 0 ? "trend-gut" : "trend-schlecht") + '">' + (saldo >= 0 ? "+" : "−") + euro(Math.abs(saldo)) +
+    "</span> <span class=\"gedaempft\">(rein " + euro(plus) + ", raus " + euro(bericht.ausgaben) + ")</span></span>" +
+    '<span class="bericht-pfeil" aria-hidden="true">▼</span></summary>' +
     '<table class="info-tabelle"><tbody>' + rows + "</tbody></table>" +
     '<p class="klein">Einnahmen werden am Rundenende mit den neuen Werten berechnet: Steigen Tourismus und Wirtschaft, ' +
-    "steigen auch die Steuern.</p></section>";
+    "steigen auch die Steuern.</p></details>";
 }
 
 // „Weiter“ im Rundenbericht wird erst frei, wenn bis zum Ende gescrollt wurde (passt der Bericht ganz ins
@@ -5654,6 +5862,15 @@ function vbZeileHtml(o) {
     "</div>";
 }
 
+// Etiketten mit den direkten Ursachen unter einem Balken („+ Netz-Rückgabe“, „− Pfand“)
+function ursachenHtml(liste) {
+  if (!liste.length) return "";
+  return '<span class="ursachen">' + liste.map(function (u) {
+    return '<span class="ursache ' + (u.gut ? "gut" : "schlecht") + '" title="' + escapeHtml(u.titel) + '">' +
+      (u.gut ? "+ " : "− ") + escapeHtml(u.text) + "</span>";
+  }).join("") + "</span>";
+}
+
 function veraenderungHtml(bericht) {
   const v = bericht.vorher;
   const n = bericht.nachher;
@@ -5674,7 +5891,7 @@ function veraenderungHtml(bericht) {
       schritte: [v[k.id], n[k.id]].map(function (x) { return { v: x, w: begrenzen(x, 0, 100), f: k.farbe(x) }; }),
       marken: '<div class="balken-ziel" style="left:' + k.marke + '%" title="' + k.markeTitel + '"></div>' +
         '<div class="vb-richtwert" style="left:' + richtwert + '%" title="Richtwert ' + rw[k.id] + ' %"></div>',
-      fuss: "strebt zu " + rw[k.id] + " %"
+      fuss: "strebt zu " + rw[k.id] + " %" + ursachenHtml(ursachenDerRunde(zustand, bericht, k.id))
     });
   });
 
@@ -5701,7 +5918,7 @@ function veraenderungHtml(bericht) {
     schritte: schritte,
     marken: '<div class="vb-schwelle" style="left:' + muellProzent(MUELL_SCHWELLE) +
       '%" title="EU-Schwellenwert: unter ' + MUELL_SCHWELLE + ' Teile"></div>',
-    fuss: "Teile pro 100 m Strand, Ziel unter " + MUELL_SCHWELLE
+    fuss: "Teile pro 100 m Strand, Ziel unter " + MUELL_SCHWELLE + ursachenHtml(ursachenDerRunde(zustand, bericht, "strandmuell"))
   });
   // Müllbilanz: einmal, direkt am Strandmüll-Balken; der aktive Posten leuchtet während der Animation auf
   html += '<div class="vb-muellbilanz">' + posten.map(function (p, i) {
@@ -5709,19 +5926,9 @@ function veraenderungHtml(bericht) {
     return '<span class="vb-posten ' + p.art + '" data-posten="' + i + '"><strong>' + text + "</strong>" +
       p.titel + "</span>";
   }).join("") + "</div>" +
-    '<p class="klein vb-eintrag">Eintrag: Strandbesucher ' + zahl(mb.eintrag.strand, 1) + ", Fischerei und Schifffahrt " +
-    zahl(mb.eintrag.meer, 1) + ", Flüsse und Hinterland " + zahl(mb.eintrag.land, 1) + " Teile pro 100 m. " +
-    "Was Wellen und Gezeiten vom Strand holen, ist nicht verschwunden: Es treibt zurück ins Meer und kann wieder " +
-    "angespült werden. Nur Reinigung und weniger Eintrag holen Müll wirklich aus dem System.</p>";
-
-  // Budget: ohne Balken
-  const bDiff = n.budget - v.budget;
-  html += '<div class="vb-zeile vb-budget"><div class="vb-kopf">' +
-    '<span class="vb-name">Budget</span>' +
-    '<span class="vb-werte"><span class="vb-alt">' + euro(v.budget) + "</span>" +
-    '<span class="vb-pfeil" aria-hidden="true">→</span><strong>' + euro(n.budget) + "</strong>" +
-    '<span class="vb-diff ' + (bDiff === 0 ? "" : bDiff > 0 ? "trend-gut" : "trend-schlecht") + '">' +
-    (bDiff >= 0 ? "+" : "−") + euro(Math.abs(bDiff)) + "</span></span></div></div>";
+    '<p class="klein vb-eintrag">Neuer Müll: Strand ' + zahl(mb.eintrag.strand, 1) + " · Fischerei/Schiffe " +
+    zahl(mb.eintrag.meer, 1) + " · Flüsse " + zahl(mb.eintrag.land, 1) + ". Ins Meer Gespültes ist nicht weg, es " +
+    "kann wieder angespült werden.</p>";
 
   return html + "</div>";
 }
@@ -5805,10 +6012,16 @@ function berichtWeiter() {
     abschlussQuizStarten();
     return;
   }
-  // Beginnt mit der neuen Runde ein neues Level, erklärt ein kurzes Fenster, was sich ändert
+  // Nach Runde 3, 6 und 9 meldet die Kegelrobbe den Zwischenstand (mit dem neuen Level, falls eines beginnt).
+  // Beginnt ein Level ohne Zwischenstand, erklärt ein kurzes Fenster, was sich ändert.
   const level = aktuellesLevel(zustand.runde);
   const levelNeu = level.von === zustand.runde && zustand.runde > 1;
-  const danach = levelNeu ? function () { levelZeigen(level); } : null;
+  let danach = null;
+  if (b && ROBBE_RUNDEN.indexOf(b.runde) >= 0) {
+    danach = function () { robbeZwischenstandZeigen(levelNeu ? level : null); };
+  } else if (levelNeu) {
+    danach = function () { levelZeigen(level); };
+  }
   if (b && b.ereignis) {
     ereignisZeigen(b.ereignis, danach);
   } else if (danach) {
@@ -5828,6 +6041,14 @@ function ereignisZeigen(ereignis, nachher) {
 // ---------- Levelwechsel ----------
 // Was sich mit dem neuen Level ändert: Preise (Level-Faktor) und Gewicht der Runden im Score
 function levelZeigen(level) {
+  el("ereignisMarke").textContent = "Neues Level";
+  el("ereignisTitel").textContent = "Level " + level.nr + ": " + level.name + " (Runde " + level.von + " bis " + level.bis + ")";
+  el("ereignisInhalt").innerHTML = levelPunkteHtml(level);
+  popupOeffnen("popupEreignis");
+}
+
+// Was sich mit einem neuen Level ändert, als kurze Liste (auch im Zwischenstand der Kegelrobbe)
+function levelPunkteHtml(level) {
   const vorher = LEVEL[level.nr - 2];
   const preis = Math.round((level.kostenFaktor / vorher.kostenFaktor - 1) * 100);
   const punkte = [];
@@ -5842,11 +6063,7 @@ function levelZeigen(level) {
     punkte.push("<strong>Ziel:</strong> In den Runden " + zielFenster().von + " bis " + zielFenster().bis +
       " müssen alle Mindestwerte des Nachhaltigkeitsziels gleichzeitig erfüllt sein.");
   }
-  el("ereignisMarke").textContent = "Neues Level";
-  el("ereignisTitel").textContent = "Level " + level.nr + ": " + level.name + " (Runde " + level.von + " bis " + level.bis + ")";
-  el("ereignisInhalt").innerHTML = '<ul class="liste-kompakt level-liste">' +
-    punkte.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>";
-  popupOeffnen("popupEreignis");
+  return '<ul class="liste-kompakt level-liste">' + punkte.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>";
 }
 
 // ---------- Anliegen (Sprechblase) ----------
@@ -5865,12 +6082,13 @@ function anliegenHinweisSetzen(name, fertig) {
   el("anliegenHinweis").parentNode.classList.toggle("fertig", fertig);
 }
 
-// Passende Maßnahme zum Wunsch der Person (nur wenn sie in dieser Runde im Angebot steht)
+// Wunsch der Person: eine Maßnahme aus dem Angebot dieser Runde, mit dem Bonus für die direkte Umsetzung
 function anliegenPassendHtml(a) {
   if (!a.wunsch) return "";
   const m = massnahmeFinden(a.wunsch);
   const saeule = SAEULEN.find(function (s) { return s.id === m.saeule; });
-  return "Passt zu einer Maßnahme dieser Runde: <strong>" + m.name + "</strong> (" + saeule.name + ")";
+  return "<strong>Wunsch:</strong> " + m.name + " (" + saeule.name + "). Setzt du ihn in dieser Runde um: +" +
+    euro(WUNSCH_BONUS.geld) + " Zuschuss und +" + WUNSCH_BONUS.akzeptanz + " Akzeptanz.";
 }
 
 // Öffnet das Anliegen. Es lässt sich nur einmal öffnen.
@@ -5910,12 +6128,14 @@ function anliegenSchliessen() {
   a.zuSchnell = sekunden < MINDEST_LESEZEIT;
   anliegenIndex = -1;
   markerAnzeigen();
+  massnahmenAnzeigen();
   rundenKnopfAnzeigen();
 }
 
 // ---------- Kegelrobbe: kurzer Zwischenstand in Runde 3, 6 und 9 ----------
+// Auf der Karte liegt sie in der Runde nach dem Zwischenstand (4, 7, 10), um ihn noch einmal zu zeigen
 function robbeDa(z) {
-  return !z.beendet && ROBBE_RUNDEN.indexOf(z.runde) >= 0;
+  return !z.beendet && ROBBE_RUNDEN.indexOf(z.runde - 1) >= 0;
 }
 
 // Kegelrobbe im Stil der Karte: flache Farben, dunkle Kontur, schaut seitlich aus dem Wasser (Kopf rechts, zur Karte hin).
@@ -6012,17 +6232,26 @@ function robbeStand(s) {
   return { titel: titel, html: html };
 }
 
-function robbeOeffnen() {
+// Zwischenstand nach der letzten Runde; level: das Level, das jetzt beginnt (oder null)
+function robbeZwischenstandZeigen(level) {
   const z = zustand;
-  if (!robbeDa(z)) return;
   const s = z.verlauf[z.verlauf.length - 1];
   const stand = robbeStand(s);
   el("robbeFigur").innerHTML = robbeSvg();
   el("robbeTitel").textContent = stand.titel;
-  el("robbeUntertitel").textContent = "Die Kegelrobbe meldet deinen Stand nach Runde " + s.runde + ".";
-  el("robbeInhalt").innerHTML = stand.html;
+  el("robbeUntertitel").textContent = "Zwischenstand der Kegelrobbe nach Runde " + s.runde + ".";
+  el("robbeInhalt").innerHTML = stand.html + (level
+    ? '<section class="robbe-level"><h3>Ab jetzt Level ' + level.nr + ": " + level.name + " (Runde " + level.von +
+      " bis " + level.bis + ")</h3>" + levelPunkteHtml(level) + "</section>"
+    : "");
   if (z.robbeGelesen.indexOf(z.runde) < 0) z.robbeGelesen.push(z.runde);
   popupOeffnen("popupRobbe");
+}
+
+// Klick auf die Robbe in der Karte: denselben Zwischenstand noch einmal zeigen
+function robbeOeffnen() {
+  if (!robbeDa(zustand)) return;
+  robbeZwischenstandZeigen(null);
 }
 
 function robbeSchliessen() {
@@ -6095,7 +6324,7 @@ function bewertungHtml() {
 
   html += "<h3>Nachhaltigkeitsscore: den Kurs halten</h3>" +
     "<p>Jede Kennzahl hat in jeder Runde einen <strong>Sollwert</strong>. Wie weit du davon entfernt bist, zeigen " +
-    "der Rundenbericht und die Kegelrobbe in den Runden " + namenListe(ROBBE_RUNDEN.map(String)) + ". " +
+    "der Rundenbericht und die Kegelrobbe nach den Runden " + namenListe(ROBBE_RUNDEN.map(String)) + ". " +
     "Bei Meer, Arten und Strandmüll steigt der Sollkurs anfangs flach, weil Maßnahmen verzögert wirken, und endet bei " +
     "den Mindestwerten des Nachhaltigkeitsziels. Bei Tourismus und Akzeptanz liegt er von Anfang an etwas darüber: " +
     "Eine Region, die nur knapp an der Grenze wirtschaftet oder ihre Bevölkerung verliert, ist nicht auf Kurs. " +
@@ -6560,12 +6789,9 @@ function splashSetzen() {
 // Ablauf: Name bestätigen → ladebildschirmStarten() → genau LADEBILDSCHIRM.gesamtDauer (8 s) lang
 // Meeresfakten → danach startet das Spiel (Einführung).
 //
-// Zwei voneinander unabhängige Uhren:
-//   1. Gesamtuhr  (gesamtDauer, 8 s): startet einmal und wird NIE verlängert oder verkürzt.
-//                 Sie steuert den großen Ladebalken und das Ende des Ladebildschirms.
-//   2. Faktuhr    (faktDauer, 4 s): läuft pro Fakt. Ist sie abgelaufen, erscheint der nächste Fakt.
-//                 Beim Überspringen startet sie sofort neu. Ohne Eingriff: Fakt 1 bei 0 s,
-//                 Fakt 2 bei 4 s, Ende bei 8 s. Die Faktuhr ist unsichtbar (kein Balken über dem Fakt).
+// Eine Uhr, die Gesamtuhr (gesamtDauer, 8 s): Sie startet einmal und wird NIE verlängert oder verkürzt.
+// Sie steuert den großen Ladebalken und das Ende des Ladebildschirms. Der Fakt wechselt nicht von selbst,
+// sondern nur, wenn jemand klickt oder Enter bzw. Leertaste drückt (Lesen im eigenen Tempo).
 //
 // Die Uhren laufen über setTimeout und Zeitstempel (performance.now), nicht über die Bildrate.
 // requestAnimationFrame zeichnet nur den Ladebalken. So bleiben die 8 s auch bei ruckelnder
@@ -6580,7 +6806,6 @@ function splashSetzen() {
 //   faktStart    performance.now(), seit der aktuelle Fakt steht
 //   fakt         der angezeigte Fakt
 //   endeTimer    setTimeout-ID der Gesamtuhr
-//   faktTimer    setTimeout-ID der Faktuhr
 //   schleife     requestAnimationFrame-ID der Zeichenschleife
 //   abbruch      AbortController der Eingabe-Listener
 //   stapel       gemischte Fakten; gezogen wird von oben, leer → neu mischen.
@@ -6590,7 +6815,7 @@ const lade = {
   aktiv: false,
   startZeit: 0, faktStart: 0,
   fakt: null,
-  endeTimer: null, faktTimer: null, schleife: 0,
+  endeTimer: null, schleife: 0,
   abbruch: null,
   prozent: -1, phase: -1,
   stapel: [], fertig: null
@@ -6644,14 +6869,13 @@ function ladebildschirmStarten(fertig) {
   lade.prozent = -1;
   lade.phase = -1;
 
-  ladeMarkenSetzen();
   el("startbildschirm").classList.add("laedt");    // Menü ausblenden, Hintergrund läuft weiter
   el("ladebildschirm").classList.remove("versteckt");
   el("ladeWeiter").disabled = false;
 
   lade.startZeit = performance.now();
   ladeListenerAnmelden();
-  ladeNaechsterFakt();                             // Fakt 1, startet auch die Faktuhr
+  ladeNaechsterFakt();                             // Fakt 1; er bleibt stehen, bis jemand weiterklickt
 
   // Gesamtuhr: einmal gestellt, durch Überspringen nie verändert
   lade.endeTimer = setTimeout(ladebildschirmBeenden, LADEBILDSCHIRM.gesamtDauer);
@@ -6661,25 +6885,12 @@ function ladebildschirmStarten(fertig) {
   lade.schleife = requestAnimationFrame(ladeSchleife);
 }
 
-// Trennstriche im Ladebalken: dort wechselt der Fakt, wenn niemand überspringt (bei 4 s)
-function ladeMarkenSetzen() {
-  const anzahl = Math.round(LADEBILDSCHIRM.gesamtDauer / LADEBILDSCHIRM.faktDauer);
-  let html = "";
-  for (let i = 1; i < anzahl; i++) {
-    html += '<span class="lade-marke" style="left: ' + (i / anzahl * 100).toFixed(3) + '%"></span>';
-  }
-  el("ladeMarken").innerHTML = html;
-}
-
-// Zeigt den nächsten Fakt und stellt die Faktuhr neu (4 s ab jetzt).
-// Wird von der Faktuhr selbst und vom Überspringen aufgerufen.
+// Zeigt den nächsten Fakt. Wird beim Start und beim Weiterklicken aufgerufen (kein automatischer Wechsel).
 function ladeNaechsterFakt() {
   if (!lade.aktiv) return;
-  clearTimeout(lade.faktTimer);                    // laufende Faktuhr verwerfen (Reset beim Skip)
   lade.fakt = naechsterFakt(lade.fakt);
   lade.faktStart = performance.now();
   ladeFaktZeigen(lade.fakt);
-  lade.faktTimer = setTimeout(ladeNaechsterFakt, LADEBILDSCHIRM.faktDauer);
 }
 
 function ladeFaktZeigen(f) {
@@ -6721,8 +6932,7 @@ function ladeZeichnen(jetzt) {
   }
 }
 
-// Aktuellen Fakt überspringen: sofort der nächste Fakt, Faktuhr startet neu.
-// Die Gesamtuhr bleibt unberührt, das Ende nach 8 s verschiebt sich also nicht.
+// Weiterklicken: sofort der nächste Fakt. Die Gesamtuhr bleibt unberührt, das Ende nach 8 s verschiebt sich nicht.
 function ladeUeberspringen() {
   if (!lade.aktiv) return;
   ladeNaechsterFakt();
@@ -6741,15 +6951,13 @@ function ladebildschirmBeenden() {
   if (fertig) fertig();
 }
 
-// Gibt alles frei, was der Ladebildschirm belegt: beide Uhren, die Zeichenschleife und
+// Gibt alles frei, was der Ladebildschirm belegt: die Gesamtuhr, die Zeichenschleife und
 // sämtliche Eingabe-Listener. Mehrfacher Aufruf ist unschädlich.
 function ladeAufraeumen() {
   lade.aktiv = false;
   clearTimeout(lade.endeTimer);
-  clearTimeout(lade.faktTimer);
   cancelAnimationFrame(lade.schleife);
   lade.endeTimer = null;
-  lade.faktTimer = null;
   lade.schleife = 0;
   if (lade.abbruch) {
     lade.abbruch.abort();                          // entfernt alle Listener aus ladeListenerAnmelden
@@ -7719,7 +7927,7 @@ const BENOETIGTE_ELEMENTE = ["zustandKlappe", "zustandInhalt", "kennzahlenKurz",
   "auswahlUebersicht", "massnahmenKlappe", "massnahmenInhalt", "massnahmenStand", "saeulenReiter", "popupInfo", "infoOk", "popupQuiz",
   "quizWeiter", "massnahmenListe", "personen", "muellInfoKnopf",
   "popupMuell", "muellInhalt", "muellSchliessen", "entscheidungen", "startSzene", "startBilder", "ladebildschirm",
-  "ladeKarte", "ladeFuellung", "ladeBalken", "ladeMarken", "ladeWeiter", "startVollbild", "popupQuellen", "popupUeber", "bildNachweis", "ueberBewertung", "startSonne", "startWolken", "startMeer", "startWindsack", "startHalme",
+  "ladeKarte", "ladeFuellung", "ladeBalken", "ladeWeiter", "startVollbild", "popupQuellen", "popupUeber", "bildNachweis", "ueberBewertung", "startSonne", "startWolken", "startMeer", "startWindsack", "startHalme",
   "popupRobbe", "robbeOk", "robbeInhalt", "berichtScrollHinweis",
   "sprachWahl", "sprachKnopf", "sprachLabel", "sprachFlagge", "sprachListe", "sprachOption",
   "sprachOptionName", "sprachOptionFlagge", "startUntertitel", "startMenue",

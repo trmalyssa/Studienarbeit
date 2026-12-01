@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
 
@@ -190,10 +190,9 @@
 
   <!-- ===== Ladebildschirm ===== -->
   <!-- Erscheint nach Namenseingabe und Spielstart über dem bewegten Hintergrund des Startbildschirms.
-       Feste Gesamtdauer 8 s (LADEBILDSCHIRM in script.js). Alle 4 s erscheint ein neuer Meeresfakt
-       (MEERESFAKTEN in script.js), ohne Eingriff also 2 Fakten. Enter, Leertaste oder eine Maustaste
-       zeigen sofort den nächsten Fakt und starten die 4-s-Faktuhr neu; die 8 s ändern sich dadurch nicht.
-       Jeder Fakt zeigt seine Quelle als Link unter dem Text. -->
+       Feste Gesamtdauer 8 s (LADEBILDSCHIRM in script.js). Ein Meeresfakt (MEERESFAKTEN in script.js) bleibt
+       stehen, bis Enter, Leertaste oder eine Maustaste den nächsten zeigt: Jeder liest im eigenen Tempo.
+       Die 8 s ändern sich dadurch nicht. Jeder Fakt zeigt seine Quelle als Link unter dem Text. -->
   <div id="ladebildschirm" class="versteckt" role="region" aria-label="Spiel wird geladen">
     <div class="lade-inhalt">
       <div class="lade-fenster">
@@ -212,8 +211,6 @@
         <div id="ladeBalken" class="lade-balken" role="progressbar" aria-label="Ladefortschritt"
              aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <span id="ladeFuellung" class="lade-fuellung"></span>
-          <!-- Trennstrich bei 4 s (Faktwechsel) setzt das Skript (ladeMarkenSetzen) -->
-          <span id="ladeMarken" class="lade-marken"></span>
         </div>
         <div class="lade-zeile">
           <span id="ladeStatus" class="lade-status"></span>
@@ -243,6 +240,8 @@
           <li><strong>Drei Entscheidungen pro Runde:</strong> je eine für Ökologie, Ökonomie und Soziales.</li>
           <li><strong>Knappes Budget:</strong> Nicht jede Maßnahme passt in jede Runde.</li>
           <li><strong>Verzögerte Wirkungen:</strong> Vieles zeigt sich erst Runden später.</li>
+          <li><strong>Wünsche der Menschen vor Ort:</strong> Setzt du einen Wunsch in derselben Runde um, gibt es
+            Zuschuss und Rückhalt. Nicht jeder Wunsch tut dem Meer gut.</li>
           <li><strong>Wissen zählt mit:</strong> Infopunkte und Quizfragen ergeben den Wissensscore.</li>
         </ul>
         <p class="klein">Entstanden als Studienarbeit zur spielerischen Vermittlung von Nachhaltigkeit.</p>
@@ -384,7 +383,7 @@
     </div>
   </div>
 
-  <!-- ===== Pop-up: Kegelrobbe mit dem Zwischenstand (Runde 3, 6 und 9, freiwillig) ===== -->
+  <!-- ===== Pop-up: Kegelrobbe mit dem Zwischenstand (automatisch nach Runde 3, 6 und 9, mit neuem Level) ===== -->
   <div class="overlay versteckt" id="popupRobbe" role="dialog" aria-modal="true" aria-labelledby="robbeTitel">
     <div class="popup popup-anliegen">
       <div class="popup-kopf anliegen-kopf">
@@ -468,6 +467,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=29"></script>
+  <script src="script.js?v=30"></script>
 </body>
 </html>

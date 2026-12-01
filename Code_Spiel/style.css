@@ -643,6 +643,15 @@ button {
 
 .robbe-satz { font-size: 1.02rem; }
 
+/* Zwischenstand am Levelende: was sich mit dem neuen Level ändert */
+.robbe-level {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linie);
+}
+
+.robbe-level h3 { margin: 0 0 4px; font-size: 0.98rem; }
+
 .robbe-liste {
   display: grid;
   gap: 6px;
@@ -1420,6 +1429,13 @@ button {
   background: #FDEDE3;
 }
 
+/* Wunsch einer Person: Umsetzung in dieser Runde bringt Zuschuss und Akzeptanz */
+.massnahme-merkmale .merkmal-wunsch {
+  font-weight: 600;
+  color: #1D4F8C;
+  background: #E1ECF7;
+}
+
 .massnahme-status {
   font-size: 0.82rem;
   font-weight: 600;
@@ -2025,22 +2041,6 @@ button {
   transform: scaleX(0);
   transform-origin: left center;
   will-change: transform;
-}
-
-.lade-marken {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-/* Trennstrich zwischen zwei Abschnitten */
-.lade-marke {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  margin-left: -1.5px;
-  background: rgba(9, 28, 45, 0.55);
 }
 
 .lade-zeile {
@@ -3131,16 +3131,94 @@ details[open] > summary .bericht-pfeil { transform: rotate(180deg); }
 }
 
 .bericht-massnahme { font-weight: 600; }
-.bericht-kosten { margin-left: 4px; font-weight: 400; color: var(--tinte-3); }
+.bericht-kosten { margin-left: 4px; font-weight: 400; color: var(--tinte-3); white-space: nowrap; }
 
-/* Rundenbericht: Anhörung (Abzug für überflogene Anliegen offen ausgewiesen) */
-.bericht-anhoerung {
-  padding: 8px 12px;
-  border-left: 3px solid var(--gruen);
-  background: var(--papier);
-  border-radius: 4px;
+/* Entscheidungen: eine Zeile Wirkung bleibt immer sichtbar, die Erklärung klappt auf */
+.bericht-kurzwirkung {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--tinte-2);
 }
-.bericht-anhoerung.schlecht { border-left-color: var(--rot); }
+
+.bericht-wunsch {
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--blau);
+  background: #E1ECF7;
+  border-radius: 3px;
+}
+
+/* Rundenbericht: „Auf einen Blick“ */
+.blick-werte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.blick-wert {
+  padding: 3px 10px;
+  font-size: 0.86rem;
+  color: var(--tinte-2);
+  background: var(--papier);
+  border-radius: 999px;
+}
+
+.blick-wert strong { margin-left: 2px; }
+.blick-wert.gut strong { color: var(--gruen); }
+.blick-wert.schlecht strong { color: var(--rot); }
+
+.blick-liste {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  font-size: 0.9rem;
+  list-style: none;
+}
+
+.blick-liste li {
+  padding-left: 10px;
+  border-left: 3px solid var(--linie-stark);
+}
+
+.blick-liste li.gut { border-left-color: var(--gruen); }
+.blick-liste li.schlecht { border-left-color: var(--rot); }
+
+/* Ursachen an den Balken: „+“ hilft, „−“ bremst (nur direkte Wirkungen dieser Runde) */
+.ursachen {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.ursache {
+  padding: 1px 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 3px;
+}
+
+.ursache.gut { color: #1E6B42; background: #E3F2E9; }
+.ursache.schlecht { color: #A12C24; background: #FBE6E3; }
+
+/* Regeln und Geld: aufklappbar, damit der Bericht kurz bleibt */
+.bericht-regeln { margin-top: 8px; }
+
+.bericht-regeln > summary {
+  font-size: 0.82rem;
+  color: var(--tinte-3);
+  cursor: pointer;
+}
+
+.bericht-geld .geld-zeile { font-size: 0.92rem; }
 
 .ergebnis-teile {
   margin-top: 6px;
