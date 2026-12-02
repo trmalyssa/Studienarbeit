@@ -81,9 +81,6 @@ export function rauchSvg(spitze, groesse, versatz) {
   return s + "</g>";
 }
 
-// Hotel, Kiosk und Gästehäuser werden auf der Karte so stark vergrößert (deutlich größer als die Fische)
-export const ORT_GROESSE = 1.3;
-
 // Großes Hotel: Flachdach mit Dachaufbau und Fahne, Schild „Hotel“, drei Fensterreihen mit Balkonen,
 // Eingang mit Vordach. x = linke Kante der Vorderseite, unten = Unterkante (Boden).
 const HOTEL_MASSE = { b: 46, h: 32, t: 18 };

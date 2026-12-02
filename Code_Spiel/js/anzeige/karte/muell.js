@@ -11,19 +11,16 @@ import { flughafenFlaeche } from "./flughafen.js";
 import { flussBreite, flussMitte, flussPunkt } from "./fluss.js";
 import { hinweisSchildOrte, muelleimerOrte, muellfaengerLage } from "./massnahmen.js";
 import { MUELL_ARTEN, MUELL_AUFRECHT, muellSymbolSvg } from "./muell-symbole.js";
+import { ABWASSER_X, fabriken, ortFlaechen } from "./ort.js";
 import { imRechteck, KARTE_B, KARTE_H, kuestenlinie, robbeFlaeche, STRAND_BREITE, zufallsfolge } from "./sicht.js";
 
 // ---------- Wo Müll liegen darf ----------
 // Hotspots liegen an den Verursachern. Gebäude, Fluss, Infopunkte und Personen bleiben frei.
 // Infopunkte und Personen stehen in Prozent der Karte; hier in Karteneinheiten umgerechnet.
 export function muellSperrflaechen(z) {
-  const flaechen = [
-    [612, 26, 74, 54], [434, 16, 76, 76], [508, 72, 44, 33],     // Fabrik, Hotel, Kiosk
-    [730, 90, 22, 80], [647, 76, 10, 34], flughafenFlaeche()       // Hafensteg, Abwasserrohr, Flughafen
-  ];
-  if (istUmgesetzt(z, "gewerbe")) {
-    flaechen.push([684, 46, 58, 38], [374, 14, 76, 72], [516, 34, 36, 38], [548, 16, 36, 38]);
-  }
+  const flaechen = ortFlaechen(z, 4).concat([                     // Hotels, Kiosk, Gästehäuser, Fabriken
+    [730, 90, 22, 80], [ABWASSER_X - 5, fabriken(z)[0].unten - 4, 10, 34], flughafenFlaeche()   // Hafensteg, Abwasserrohr, Flughafen
+  ]);
   INFOPUNKTE.forEach(function (p) {
     flaechen.push([p.x * 8 - 15, p.y * 3.2 - 14, 30, 38]);       // Knopf und Beschriftung
   });

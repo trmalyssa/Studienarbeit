@@ -13,9 +13,9 @@ import { DRUCK_START, TOURISMUS_GRENZE } from "./regeln.js";
 //         Maßnahme im Angebot steht; das Anliegen-Fenster nennt sie dann als passende Maßnahme.
 // passt:  wie wunsch, aber die Aussage (eine Warnung) kommt auch ohne Angebot; der Hinweis nur mit.
 export const PERSONEN = {
-  strand: { name: "Merle", rolle: "betreibt den Strandkiosk", x: 70.3, y: 37, farbe: "#E2A92B", kleidung: "kiosk" },
+  strand: { name: "Merle", rolle: "betreibt den Strandkiosk", x: 71.5, y: 37, farbe: "#E2A92B", kleidung: "kiosk" },
   meer:   { name: "Jannik", rolle: "Kutterfischer im Hafen", x: 92.6, y: 56.5, farbe: "#1D4F8C", kleidung: "fischer" },
-  land:   { name: "Ole", rolle: "Schichtleiter im Gewerbegebiet", x: 74.5, y: 28.5, farbe: "#5E7D4E", kleidung: "arbeiter" }
+  land:   { name: "Ole", rolle: "Schichtleiter im Gewerbegebiet", x: 88, y: 29, farbe: "#5E7D4E", kleidung: "arbeiter" }
 };
 
 // true, wenn die Maßnahme in den letzten n Runden umgesetzt wurde
