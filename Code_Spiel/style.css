@@ -2414,36 +2414,14 @@ button {
   border-radius: 4px;
 }
 
-/* Anliegen: Lesezeit sichtbar machen. Der Balken füllt sich in MINDEST_LESEZEIT Sekunden (Breite setzt script.js). */
-.lese-hinweis {
-  flex: 1 1 260px;
-  min-width: 0;
+/* Anliegen: „Verstanden“ zählt die Lesezeit herunter; feste Breite, damit der Knopf dabei nicht springt */
+#anliegenOk {
+  min-width: 9.5em;
+  font-variant-numeric: tabular-nums;
 }
 
-.lese-hinweis .fuss-notiz { margin-top: 0; }
-
-.lese-hinweis.fertig .fuss-notiz { color: var(--gruen); }
-
-.lese-balken {
-  display: block;
-  height: 4px;
-  margin-top: 6px;
-  overflow: hidden;
-  background: var(--linie);
-  border-radius: 2px;
-}
-
-.lese-fuellung {
-  display: block;
-  width: 0;
-  height: 100%;
-  background: var(--gelb);
-}
-
-.lese-hinweis.fertig .lese-fuellung {
-  width: 100%;
-  background: var(--gruen);
-}
+/* Während des Countdowns liegt der Fokus auf dem Pop-up selbst: ohne Rahmen */
+#popupAnliegen .popup:focus { outline: none; }
 
 /* Rundenbericht: „Weiter“ bleibt rechts, auch wenn der Scroll-Hinweis ausgeblendet ist */
 #berichtWeiter { margin-left: auto; }

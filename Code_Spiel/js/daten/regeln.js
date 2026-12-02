@@ -120,9 +120,9 @@ export const ROBBE_RAND = { links: 48, unten: 10 };    // Abstand des Fußpunkts
 // Wissen: Anteil am Endergebnis
 export const WISSEN_ANTEIL = 0.2;        // Endergebnis = 80 % Nachhaltigkeit + 20 % Wissen
 
-// Anhörung: Wer ein Anliegen schneller als nach MINDEST_LESEZEIT Sekunden wegklickt,
-// hat es nur überflogen und verliert am Rundenende Akzeptanz.
-export const MINDEST_LESEZEIT = 2;       // Sekunden
+// Anhörung: „Verstanden“ ist im Anliegen MINDEST_LESEZEIT Sekunden gesperrt (Countdown im Knopf).
+// ANHOERUNG_STRAFE gilt für Anliegen, die schneller weggeklickt werden; mit dem Countdown kommt das nicht mehr vor.
+export const MINDEST_LESEZEIT = 3;       // Sekunden
 export const ANHOERUNG_STRAFE = 3;       // Akzeptanzpunkte
 
 export const BEREICHE = [

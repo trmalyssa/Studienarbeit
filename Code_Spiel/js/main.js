@@ -126,7 +126,7 @@ const BENOETIGTE_ELEMENTE = ["zustandKlappe", "zustandInhalt", "kennzahlenKurz",
   "popupRobbe", "robbeOk", "robbeInhalt", "berichtScrollHinweis",
   "sprachWahl", "sprachKnopf", "sprachLabel", "sprachFlagge", "sprachListe", "sprachOption",
   "sprachOptionName", "sprachOptionFlagge", "startUntertitel", "startMenue",
-  "rundenHinweisZeile", "anliegenHinweis", "anliegenLeseFuellung", "anliegenPassend", "popupLevel", "levelInhalt"];
+  "rundenHinweisZeile", "anliegenOk", "anliegenPassend", "popupLevel", "levelInhalt"];
 
 function versionPruefen() {
   const fehlend = BENOETIGTE_ELEMENTE.filter(function (id) { return !document.getElementById(id); });

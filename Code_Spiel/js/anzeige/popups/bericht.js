@@ -53,7 +53,7 @@ export function berichtZeigen(bericht) {
     '<p class="klein">Meeresgesundheit, Artenvielfalt, Wirtschaft und Tourismus bewegen sich pro Runde höchstens ' +
     MAX_AENDERUNG + " Punkte auf ihren Richtwert zu, die Akzeptanz höchstens " + AKZEPTANZ_MAX_AENDERUNG +
     " Punkte. Der Richtwert ergibt sich aus dem Zustand der Region. Dazu kommen Sofortwirkungen: Manche Maßnahmen " +
-    "(zum Beispiel der Bürgerdialog) und überflogene Anliegen ändern die Akzeptanz direkt. Deshalb kann sie in " +
+    "(zum Beispiel der Bürgerdialog) ändern die Akzeptanz direkt. Deshalb kann sie in " +
     "einer Runde auch stärker springen.</p></section>";
 
   // Geld dieser Runde: Ausgaben, Einnahmen, Förderungen, laufende Kosten
