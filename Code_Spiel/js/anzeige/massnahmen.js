@@ -181,10 +181,7 @@ function zeitMerkmal(z, m, status, gewaehlt) {
       erklaerung: "Letzte Gelegenheit: Nach dieser Runde steht die Maßnahme bis zum Spielende nicht mehr zur Wahl." };
   }
   if (wieder > z.runde + 1) {
-    return { text: "nächste Chance: Runde " + wieder, art: "zeit",
-      erklaerung: "Nächste Chance in Runde " + wieder + ": Wählst du die Maßnahme jetzt nicht, steht sie erst dann " +
-        "wieder zur Wahl." + (m.saeule === "oeko" ? " Maßnahmen für den Bereich " + bereichName(m.bereich) +
-        " gibt es nur in jeder dritten Runde." : "") + " Das Angebot jeder Runde steht fest, du kannst also darauf sparen." };
+    return { text: "nächste Chance: Runde " + wieder, art: "zeit" };
   }
   return null;
 }
