@@ -72,6 +72,9 @@ export function seekarteSvg(z, sicht) {
     '<stop offset="1" stop-color="#7FA9C2"/></linearGradient>' +
     '<linearGradient id="kaHolz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9B48A"/>' +
     '<stop offset="1" stop-color="#BF9466"/></linearGradient>' +
+    // Innenseite einer offenen Auster: Perlmutt
+    '<radialGradient id="kaPerlmutt" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#FFFFFF"/>' +
+    '<stop offset="0.55" stop-color="#EEE7EF"/><stop offset="1" stop-color="#C8BAD4"/></radialGradient>' +
     // Sonnenlicht oben links, wie die Sonne im Titelbild
     '<radialGradient id="kaLicht" cx="40" cy="-30" r="420" gradientUnits="userSpaceOnUse">' +
     '<stop offset="0" stop-color="#FFF8E4" stop-opacity="0.45"/><stop offset="0.5" stop-color="#FFF8E4" stop-opacity="0.1"/>' +
