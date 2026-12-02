@@ -550,7 +550,13 @@ export const QUELLEN_MODELL = [
   { thema: "Drei Säulen der Nachhaltigkeit", name: "Brundtland-Bericht „Our Common Future“, 1987",
     url: "https://sustainabledevelopment.un.org/content/documents/5987our-common-future.pdf" },
   { thema: "Starke und schwache Nachhaltigkeit", name: "Ott und Döring (bpb, APuZ)",
-    url: "https://www.bpb.de/apuz/30431/der-schutz-des-naturerbes-als-postulat-der-zukunftsverantwortung" }
+    url: "https://www.bpb.de/apuz/30431/der-schutz-des-naturerbes-als-postulat-der-zukunftsverantwortung" },
+  { thema: "Austernriff auf der Karte: Wiederansiedlung der Europäischen Auster in der deutschen Nordsee",
+    name: "Alfred-Wegener-Institut, Projekt RESTORE",
+    url: "https://www.awi.de/en/science/biosciences/shelf-sea-system-ecology/main-research-focus/european-oyster/restore.html" },
+  { thema: "Tote Mannshand: heimische Weichkoralle auf Hartgrund in der Nordsee",
+    name: "Schutzstation Wattenmeer, Tier des Monats",
+    url: "https://www.schutzstation-wattenmeer.de/fileadmin/schutzstation/dokumente/wissen/Tier_des_Monates_pdf/Tier_Totemannshand_2020.pdf" }
 ];
 
 export function massnahmeFinden(id) {

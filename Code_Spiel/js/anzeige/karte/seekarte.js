@@ -20,6 +20,7 @@ import {
   animStil, KARTE_H, KARTEN_KERN, kartenSicht, kartenSichtSetzen, kuestenlinie, landFlaeche,
   linienPunkte, meerFarben, mischfarbe, sichtBerechnen, STRAND_BREITE
 } from "./sicht.js";
+import { riffSvg } from "./riff.js";
 import { fischeSvg, landtiereSvg } from "./tiere.js";
 
 // sicht = sichtbarer Ausschnitt {x, y, b, h} in Kartenmaßen (ohne Angabe: nur der Kern)
@@ -89,6 +90,9 @@ export function seekarteSvg(z, sicht) {
       'stroke-opacity="0.1" stroke-width="1.3"/>';
   }
   s += meerGlitzerSvg(sicht);
+
+  // Austernriff im tieferen Meer: wächst ab 60 % Artenvielfalt und wird mit ihr farbenfroher (siehe riff.js)
+  s += riffSvg(k.artenvielfalt, farben.tief, sicht);
 
   // Fische (Artenvielfalt): mehr Tiere und mehr Arten, je besser es der Artenvielfalt geht (siehe FISCH_ARTEN),
   // verteilt über das ganze sichtbare Meer
