@@ -3,9 +3,9 @@
 // ==========================================================
 
 import { istUmgesetzt, massnahmeFinden } from "../daten/massnahmen.js";
-import { AUSSAGEN, PERSONEN } from "../daten/personen.js";
+import { AUSSAGEN } from "../daten/personen.js";
 import {
-  AKZEPTANZ_ANNAEHERUNG, AKZEPTANZ_MAX_AENDERUNG, AKZEPTANZ_SPERRE, ANGEBOT_PLAN, ANHOERUNG_STRAFE,
+  AKZEPTANZ_ANNAEHERUNG, AKZEPTANZ_MAX_AENDERUNG, AKZEPTANZ_SPERRE, ANGEBOT_PLAN,
   ANNAEHERUNG, BEREICHE, KENNZAHLEN, MAX_AENDERUNG, MUELL_ABTRAG, REGIONEN_FOLGE, RUNDEN, SAEULEN,
   ZURUECKSTELLEN
 } from "../daten/regeln.js";
@@ -86,7 +86,7 @@ export function anliegenErstellen(z) {
     const auswahl = (neu.length ? neu : passend).slice().sort(function (a, b) { return b.prio - a.prio; })[0];
     z.gesagt.push(region + ":" + auswahl.id);
     const wunsch = auswahl.wunsch || (auswahl.passt && wunschImAngebot(z, auswahl.passt) ? auswahl.passt : null);
-    return { region: region, text: auswahl.text, wunsch: wunsch, gelesen: false, zuSchnell: false };
+    return { region: region, text: auswahl.text, wunsch: wunsch, gelesen: false };
   });
 }
 
@@ -148,7 +148,7 @@ function buchbar(z, m, akzeptanzStart) {
 }
 
 // Rechnet eine komplette Runde durch und liefert einen Bericht.
-// Ablauf: Anhörung → Maßnahmen der drei Säulen verbuchen → aktive Wirkungen →
+// Ablauf: Maßnahmen der drei Säulen verbuchen → aktive Wirkungen →
 //         Müllbilanz → Kennzahlen → Einnahmen → Verlauf →
 //         nächste Runde vorbereiten
 export function rundeAbschliessen(z, auswahl) {
@@ -160,20 +160,6 @@ export function rundeAbschliessen(z, auswahl) {
     runde: r, entscheidungen: [], ausgaben: 0,
     neuWirksam: [], ausgelaufen: []
   };
-
-  // 0. Anhörung: Wer Anliegen überflogen hat, verliert Akzeptanz (steht im Rundenbericht)
-  bericht.anhoerung = { gesamt: z.anliegen.length, ueberflogen: [], abzug: 0 };
-  z.anliegen.forEach(function (a) {
-    z.anhoerung.gesamt += 1;
-    if (a.zuSchnell) {
-      z.anhoerung.zuSchnell += 1;
-      const vorher = z.akzeptanz;
-      z.akzeptanz = begrenzen(z.akzeptanz - ANHOERUNG_STRAFE, 0, 100);
-      bericht.anhoerung.ueberflogen.push(PERSONEN[a.region].name);
-      bericht.anhoerung.abzug += vorher - z.akzeptanz;
-    }
-  });
-  if (bericht.anhoerung.abzug) z.anhoerung.proRunde[r] = bericht.anhoerung.abzug;
 
   // 1. Maßnahmen der drei Säulen verbuchen
   let aktion = 0;   // Anteil des Strandmülls, den eine Aufräumaktion in dieser Runde entfernt

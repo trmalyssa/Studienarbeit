@@ -68,9 +68,7 @@ export function anliegenSchliessen() {
   clearInterval(anliegenTimer);
   popupSchliessen("popupAnliegen");
   if (!a) return;
-  const sekunden = (Date.now() - anliegenStart) / 1000;
   a.gelesen = true;
-  a.zuSchnell = sekunden < MINDEST_LESEZEIT;
   anliegenIndex = -1;
   markerAnzeigen();
   rundenKnopfAnzeigen();

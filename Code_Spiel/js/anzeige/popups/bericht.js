@@ -4,12 +4,11 @@
 
 import { massnahmeFinden } from "../../daten/massnahmen.js";
 import {
-  AKZEPTANZ_SPERRE, AMPEL, ANHOERUNG_STRAFE, KENNZAHLEN, MINDEST_LESEZEIT, MUELL_SCHWELLE
+  AKZEPTANZ_SPERRE, AMPEL, KENNZAHLEN, MUELL_SCHWELLE
 } from "../../daten/regeln.js";
 import { zustand } from "../../modell/zustand.js";
 import { begrenzen, el, euro, vorzeichen, zahl } from "../../werkzeuge.js";
 import { akzeptanzFarbe, ampelFarbe, muellProzent } from "../anzeige.js";
-import { namenListe } from "../massnahmen.js";
 import { popupOeffnen } from "./popup.js";
 
 // ---------- Rundenbericht: erklärt NACH der Entscheidung ----------
@@ -30,19 +29,6 @@ export function berichtZeigen(bericht) {
   });
   html += "</section>";
 
-  // Anhörung: überflogene Anliegen kosten Akzeptanz (offengelegt, damit der Abzug nachvollziehbar ist)
-  const an = bericht.anhoerung;
-  if (an && an.gesamt) {
-    html += '<section class="bericht-block"><h3>Anhörung</h3>' + (an.ueberflogen.length
-      ? '<p class="bericht-anhoerung schlecht"><strong>Akzeptanz −' + an.abzug + ":</strong> " +
-        (an.ueberflogen.length > 1 ? "Die Anliegen von " : "Das Anliegen von ") +
-        namenListe(an.ueberflogen) + " hast du in weniger als " + MINDEST_LESEZEIT + " Sekunden weggeklickt. " +
-        (an.ueberflogen.length > 1
-          ? "Sie fühlen sich übergangen (je " + ANHOERUNG_STRAFE + " Punkte)."
-          : an.ueberflogen[0] + " fühlt sich übergangen.") + "</p>"
-      : '<p class="bericht-anhoerung gut">Du hast alle Anliegen dieser Runde in Ruhe gelesen. Die Akzeptanz bleibt davon unberührt.</p>') +
-      "</section>";
-  }
 
   // Veränderungen: Balken wie im Spiel, die von „vorher“ nach „jetzt“ wandern
   html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' + veraenderungHtml(bericht) +

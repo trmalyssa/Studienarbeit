@@ -611,7 +611,6 @@ button {
 }
 
 .robbe-sprechblase:empty { display: none; }
-.robbe-sprechblase.warnung { color: var(--rot); }
 
 .person.robbe .person-blase {
   color: var(--orange);
@@ -1281,7 +1280,6 @@ button {
 }
 
 .runden-hinweis:empty { display: none; }
-.runden-hinweis.warnung { color: #9A3A1A; }
 
 /* Ungelesene Anliegen, die die Runde blockieren: Figur pulsiert, damit klar ist, wo es weitergeht */
 .person.pulsieren .person-blase {
@@ -3101,15 +3099,6 @@ details[open] > summary .bericht-pfeil { transform: rotate(180deg); }
 
 .bericht-massnahme { font-weight: 600; }
 .bericht-kosten { margin-left: 4px; font-weight: 400; color: var(--tinte-3); }
-
-/* Rundenbericht: Anhörung (Abzug für überflogene Anliegen offen ausgewiesen) */
-.bericht-anhoerung {
-  padding: 8px 12px;
-  border-left: 3px solid var(--gruen);
-  background: var(--papier);
-  border-radius: 4px;
-}
-.bericht-anhoerung.schlecht { border-left-color: var(--rot); }
 
 .ergebnis-teile {
   margin-top: 6px;

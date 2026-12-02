@@ -114,7 +114,7 @@ const SAEULE_SCHADEN = {
 
 // Ursachen eines Einbruchs: Wirkungen früherer und aktueller Maßnahmen, die in dieser Runde gegen die Säule
 // arbeiten. Weil Maßnahmen verzögert wirken, zählt nicht, was in der Runde beschlossen wurde, sondern was in ihr
-// wirkte (auch Beschlüsse aus früheren Runden). Dazu Sofortwirkungen auf die Akzeptanz und überflogene Anliegen.
+// wirkte (auch Beschlüsse aus früheren Runden). Dazu Sofortwirkungen auf die Akzeptanz.
 function ursachen(z, runde, saeuleId) {
   const liste = [];
   const schadet = SAEULE_SCHADEN[saeuleId];
@@ -141,8 +141,6 @@ function ursachen(z, runde, saeuleId) {
         liste.push({ massnahme: m.id, name: m.name, beschlossen: runde, text: text });
       }
     });
-    const abzug = z.anhoerung.proRunde[runde];
-    if (abzug) liste.push({ massnahme: null, name: "Überflogene Anliegen", beschlossen: runde, text: "Akzeptanz −" + abzug });
   }
   // Jüngste Beschlüsse zuerst
   return liste.sort(function (a, b) { return b.beschlossen - a.beschlossen; });
@@ -186,7 +184,6 @@ export function kompetenzProfil(z) {
   const ende = z.verlauf[z.verlauf.length - 1].eintrag;
   const senkung = begrenzen(1 - ende / start, 0, 1);
   const mitte = gespielt.filter(function (s) { return aktuellesLevel(s.runde).nr === 2; });
-  const hoerte = z.anhoerung.gesamt ? 1 - z.anhoerung.zuSchnell / z.anhoerung.gesamt : 1;
   const wissen = wissensScore(z);
   const liste = [
     { id: "ursachen", name: "Ursachen statt Symptome",
@@ -202,9 +199,8 @@ export function kompetenzProfil(z) {
         Math.round(mittel(gespielt, function (s) { return Math.min(s.saeulen.oeko, s.saeulen.oekonomie, s.saeulen.sozial); })) +
         " von 100." },
     { id: "beteiligen", name: "Menschen mitnehmen",
-      wert: Math.round(0.5 * mittel(gespielt, function (s) { return s.saeulen.sozial; }) + 0.5 * 100 * hoerte),
-      beleg: "Soziales lag im Schnitt bei " + Math.round(mittel(gespielt, function (s) { return s.saeulen.sozial; })) +
-        " von 100, " + (z.anhoerung.gesamt - z.anhoerung.zuSchnell) + " von " + z.anhoerung.gesamt + " Anliegen hast du aufmerksam gelesen." },
+      wert: Math.round(mittel(gespielt, function (s) { return s.saeulen.sozial; })),
+      beleg: "Soziales lag im Schnitt bei " + Math.round(mittel(gespielt, function (s) { return s.saeulen.sozial; })) + " von 100." },
     { id: "wissen", name: "Wissen anwenden",
       wert: wissen === null ? 0 : Math.round(wissen),
       beleg: wissen === null ? "Keine Quizfrage beantwortet." : z.quiz.richtig + " von " + z.quiz.gestellt + " Quizfragen richtig." }
