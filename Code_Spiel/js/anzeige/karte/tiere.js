@@ -229,11 +229,12 @@ export function fischeSvg(artenvielfalt, sicht) {
 // Wiesen und am Strand brütet, und Rehe. Seitenansicht, Kopf links, Füße auf y = 0.
 // anzahl = Stufen [ab Artenvielfalt, Tiere] im Grünland am Fluss; anteil = wie häufig die Art in den übrigen
 // Gebieten ist (relativ); hoppelt = bewegt sich in kleinen Sprüngen; schatten = Breite des Schattens
+// Zu Spielbeginn (Artenvielfalt 52 %) sind nur ein Kaninchen und ein Hase zu sehen; mit jeder Stufe kommt ein Tier dazu.
 const LANDTIER_ARTEN = [
-  { id: "kaninchen",      anzahl: [[0, 2], [60, 3], [74, 4]], anteil: 3,   hoppelt: true, schatten: 5 },
-  { id: "hase",           anzahl: [[0, 1], [66, 2]],          anteil: 2,   hoppelt: true, schatten: 6 },
-  { id: "austernfischer", anzahl: [[58, 1], [70, 2], [82, 3]], anteil: 1.2, schatten: 4 },
-  { id: "reh",            anzahl: [[64, 1], [78, 2]],          anteil: 1.6, schatten: 6.5 }
+  { id: "kaninchen",      anzahl: [[0, 1], [60, 2], [70, 3], [80, 4]], anteil: 3,   hoppelt: true, schatten: 5 },
+  { id: "hase",           anzahl: [[0, 1], [72, 2]],                   anteil: 2,   hoppelt: true, schatten: 6 },
+  { id: "austernfischer", anzahl: [[62, 1], [76, 2], [86, 3]],         anteil: 1.2, schatten: 4 },
+  { id: "reh",            anzahl: [[66, 1], [82, 2]],                  anteil: 1.6, schatten: 6.5 }
 ];
 
 const LANDTIER_FORMEN = {
@@ -309,9 +310,10 @@ const LANDTIER_GEBIETE = [
 ];
 const LANDTIER_RASTER = { b: 46, h: 30 };
 
-// Anteil der Rasterfelder in diesen Gebieten, in denen ein Tier steht
+// Anteil der Rasterfelder in diesen Gebieten, in denen ein Tier steht: zu Spielbeginn (52 %) keins,
+// dann gleichmäßig mehr bis 20 % der Felder bei 90 % Artenvielfalt
 function landtierDichte(artenvielfalt) {
-  return begrenzen(0.07 + (artenvielfalt - 52) * 0.004, 0.04, 0.22);
+  return 0.2 * begrenzen((artenvielfalt - 52) / 38, 0, 1);
 }
 
 // Art eines Felds: fest gewählt nach den Anteilen; ist sie noch nicht da, steht dort ein Kaninchen oder Hase
