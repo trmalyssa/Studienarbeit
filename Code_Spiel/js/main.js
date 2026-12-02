@@ -24,7 +24,7 @@
 //     anzeige.js          Kopfleiste, Strandmüll, Zustand der Region
 //     massnahmen.js       Maßnahmen-Fenster: Anzeige und Bedienung
 //     marker.js           Infopunkte und Personen auf der Karte
-//     karte/              Seekarte (SVG): Sicht, Fluss, Landschaft, Tiere, Gebäude, Müll …
+//     karte/              Seekarte (SVG): Sicht, Ort, Fluss, Landschaft, Tiere, Austernriff, Gebäude, Müll …
 //     popups/             alle Pop-ups (Einführung, Quiz, Bericht, Auswertung …)
 //     startbildschirm/    Startbildschirm, Sprachwahl, Ladebildschirm, gezeichnete Szene
 //   ablauf/spielablauf.js  Spielablauf: Rundenende, neues Spiel, Namenseingabe
@@ -126,7 +126,7 @@ const BENOETIGTE_ELEMENTE = ["zustandKlappe", "zustandInhalt", "kennzahlenKurz",
   "popupRobbe", "robbeOk", "robbeInhalt", "berichtScrollHinweis",
   "sprachWahl", "sprachKnopf", "sprachLabel", "sprachFlagge", "sprachListe", "sprachOption",
   "sprachOptionName", "sprachOptionFlagge", "startUntertitel", "startMenue",
-  "rundenHinweisZeile", "anliegenHinweis", "anliegenLeseFuellung", "anliegenPassend", "popupLevel", "levelInhalt"];
+  "rundenHinweisZeile", "anliegenOk", "anliegenPassend", "popupLevel", "levelInhalt"];
 
 function versionPruefen() {
   const fehlend = BENOETIGTE_ELEMENTE.filter(function (id) { return !document.getElementById(id); });

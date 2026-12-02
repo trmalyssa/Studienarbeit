@@ -3,10 +3,12 @@
 // ==========================================================
 
 import { istUmgesetzt } from "../../daten/massnahmen.js";
+import { begrenzen } from "../../werkzeuge.js";
+import { flughafenFlaeche } from "./flughafen.js";
 import { flussMitte } from "./fluss.js";
-import { BAEUME } from "./landschaft.js";
+import { baeume, randBaeume } from "./landschaft.js";
 import { abstandZumFluss, muellSperrflaechen } from "./muell.js";
-import { animStil, imRechteck, KARTE_B, robbeFlaeche, zufallsfolge } from "./sicht.js";
+import { animStil, imRechteck, kuestenlinie, robbeFlaeche, STRAND_BREITE, zufallBei, zufallsfolge } from "./sicht.js";
 
 // ---------- Fische ----------
 // Arten und Merkmale nach der Fischseite der Schutzstation Wattenmeer
@@ -15,21 +17,21 @@ import { animStil, imRechteck, KARTE_B, robbeFlaeche, zufallsfolge } from "./sic
 // die Artenvielfalt, kommen mehr Tiere und weitere Arten dazu: die Jungfische der „Kinderstube“
 // (Scholle, Wittling, Hornhecht), dann Standfische (Seeskorpion, Steinpicker) und zuletzt Katzenhai und
 // Nagelrochen, die an der Wattenmeerküste heute selten bzw. ausgerottet sind.
-// anzahl = Stufen [ab Artenvielfalt, Tiere]; schwarm = Fische pro Tier;
-// boden = lebt am Grund (schwimmt weiter unten und ruhiger)
+// ab = ab dieser Artenvielfalt zu sehen; anteil = wie häufig die Art im Meer ist (relativ);
+// schwarm = Fische pro Tier; boden = lebt am Grund (bewegt sich kürzer und ruhiger)
 export const FISCH_ARTEN = [
-  { id: "hering",      name: "Hering",      anzahl: [[0, 1], [40, 2], [62, 3], [80, 4]], schwarm: 3 },
-  { id: "grundel",     name: "Sandgrundel", anzahl: [[0, 1], [45, 2], [66, 3], [85, 4]], boden: true },
-  { id: "scholle",     name: "Scholle",     anzahl: [[57, 1], [72, 2]], boden: true },
-  { id: "wittling",    name: "Wittling",    anzahl: [[62, 1], [78, 2]] },
-  { id: "hornhecht",   name: "Hornhecht",   anzahl: [[67, 1]], schwarm: 2 },
-  { id: "seeskorpion", name: "Seeskorpion", anzahl: [[72, 1]], boden: true },
-  { id: "steinpicker", name: "Steinpicker", anzahl: [[77, 1]], boden: true },
-  { id: "katzenhai",   name: "Katzenhai",   anzahl: [[84, 1]], groesse: 1.1 },
-  { id: "rochen",      name: "Nagelrochen", anzahl: [[91, 1]], boden: true, groesse: 1.15 }
+  { id: "hering",      name: "Hering",      ab: 0,  anteil: 3,   schwarm: 3 },
+  { id: "grundel",     name: "Sandgrundel", ab: 0,  anteil: 3,   boden: true },
+  { id: "scholle",     name: "Scholle",     ab: 57, anteil: 1.6, boden: true },
+  { id: "wittling",    name: "Wittling",    ab: 62, anteil: 1.6 },
+  { id: "hornhecht",   name: "Hornhecht",   ab: 67, anteil: 1,   schwarm: 2 },
+  { id: "seeskorpion", name: "Seeskorpion", ab: 72, anteil: 1,   boden: true },
+  { id: "steinpicker", name: "Steinpicker", ab: 77, anteil: 1,   boden: true },
+  { id: "katzenhai",   name: "Katzenhai",   ab: 84, anteil: 0.8, groesse: 1.1 },
+  { id: "rochen",      name: "Nagelrochen", ab: 91, anteil: 0.7, boden: true, groesse: 1.15 }
 ];
 
-// So viele Tiere einer Art sind bei dieser Artenvielfalt zu sehen (Fische und Landtiere)
+// So viele Tiere einer Art sind bei dieser Artenvielfalt zu sehen (Landtiere im Grünland am Fluss)
 function tierAnzahl(art, artenvielfalt) {
   let anzahl = 0;
   art.anzahl.forEach(function (stufe) { if (artenvielfalt >= stufe[0]) anzahl = stufe[1]; });
@@ -157,11 +159,11 @@ const FISCH_FORMEN = {
 
 // Ein Tier (oder ein kleiner Schwarm) auf der Karte. Es schwimmt ein Stück geradeaus, wendet und
 // schwimmt zurück; die Schwanzflosse schlägt dabei leicht. Bodenfische bewegen sich kürzer und langsamer.
-function fischSvg(art, x, y, richtung, nummer) {
+export function fischSvg(art, x, y, richtung, nummer, sicht) {
   const r = zufallsfolge(200 + nummer * 13);
   const weg = art.boden ? 10 + r() * 14 : 26 + r() * 30;
-  // nicht über den Kartenrand hinausschwimmen
-  const sx = richtung === 1 ? Math.max(x, 18 + weg) : Math.min(x, KARTE_B - 18 - weg);
+  // nicht über den Rand der sichtbaren Karte hinausschwimmen
+  const sx = richtung === 1 ? Math.max(x, sicht.x + 18 + weg) : Math.min(x, sicht.x + sicht.b - 18 - weg);
   const dauer = art.boden ? 22 + r() * 12 : 14 + r() * 10;
   const g = (art.groesse || 1) * 1.5;
   let inhalt = "";
@@ -177,31 +179,47 @@ function fischSvg(art, x, y, richtung, nummer) {
     inhalt + "</g></g>";
 }
 
-// Alle Fische zur aktuellen Artenvielfalt. Jedes Tier hat einen festen Platz (gleiche Zufallsfolge),
-// damit nichts springt, wenn die Karte neu gezeichnet wird. Bodenfische schwimmen weiter unten.
+// Fische im ganzen sichtbaren Meer: im tiefen Wasser dichter, an der Küste seltener. Die Plätze hängen an einem
+// festen Raster auf der Karte (zufallBei). So springt beim Neuzeichnen und beim Ändern der Fenstergröße nichts,
+// und mit steigender Artenvielfalt kommen Fische und Arten dazu, ohne dass vorhandene verschwinden.
+const FISCH_RASTER = { b: 64, h: 34 };
+
+// Anteil der Rasterfelder im tiefen Wasser, in denen ein Fisch schwimmt
+function fischDichte(artenvielfalt) {
+  return begrenzen(0.09 + (artenvielfalt - 52) * 0.0071, 0.04, 0.42);
+}
+
+// Art eines Felds: fest gewählt nach den Anteilen. Ist die Art bei dieser Artenvielfalt noch nicht da,
+// schwimmt dort einer der beiden häufigen Fische (Hering oder Sandgrundel).
+function fischArt(i, j, artenvielfalt) {
+  const summe = FISCH_ARTEN.reduce(function (s, a) { return s + a.anteil; }, 0);
+  let w = zufallBei(i, j, 22) * summe;
+  const art = FISCH_ARTEN.find(function (a) { w -= a.anteil; return w < 0; }) || FISCH_ARTEN[0];
+  if (artenvielfalt >= art.ab) return art;
+  return FISCH_ARTEN[zufallBei(i, j, 23) < 0.5 ? 0 : 1];
+}
+
 // Um die Kegelrobbe bleibt eine halbe Fischlänge Abstand.
-export function fischeSvg(artenvielfalt) {
+export function fischeSvg(artenvielfalt, sicht) {
   const r0 = robbeFlaeche();
   const robbe = [[r0[0] - 14, r0[1] - 8, r0[2] + 28, r0[3] + 16]];
+  const dichte = fischDichte(artenvielfalt);
   const tiere = [];
-  FISCH_ARTEN.forEach(function (art, artNummer) {
-    const anzahl = tierAnzahl(art, artenvielfalt);
-    for (let n = 0; n < anzahl; n++) {
-      const r = zufallsfolge(300 + artNummer * 37 + n * 11);
-      let x = 0;
-      let y = 0;
-      for (let versuch = 0; versuch < 25; versuch++) {
-        x = 50 + r() * 690;
-        y = art.boden ? 252 + r() * 50 : 208 + r() * 78;
-        const frei = !imRechteck(x, y, robbe) &&
-          !tiere.some(function (t) { return Math.abs(t.x - x) < 34 && Math.abs(t.y - y) < 14; });
-        if (frei) break;
-      }
-      tiere.push({ art: art, x: x, y: y, richtung: r() > 0.5 ? 1 : -1, nummer: artNummer * 10 + n });
+  const R = FISCH_RASTER;
+  for (let i = Math.floor(sicht.x / R.b); i * R.b < sicht.x + sicht.b; i++) {
+    for (let j = Math.floor(sicht.y / R.h); j * R.h < sicht.y + sicht.h; j++) {
+      const x = (i + 0.15 + zufallBei(i, j, 20) * 0.7) * R.b;
+      const y = (j + 0.15 + zufallBei(i, j, 21) * 0.7) * R.h;
+      const tiefe = y - (kuestenlinie(x) + STRAND_BREITE);          // Abstand zur Wasserkante
+      if (tiefe < 22 || y > sicht.y + sicht.h - 10 || imRechteck(x, y, robbe)) continue;
+      // an der Küste seltener (30 %), ab etwa 110 Einheiten Abstand volle Dichte
+      if (zufallBei(i, j, 24) >= dichte * begrenzen(0.3 + tiefe / 160, 0.3, 1)) continue;
+      tiere.push({ art: fischArt(i, j, artenvielfalt), x: x, y: y, richtung: zufallBei(i, j, 25) < 0.5 ? 1 : -1,
+        nummer: Math.abs(i * 31 + j * 17) });
     }
-  });
+  }
   return tiere.sort(function (a, b) { return a.y - b.y; }).map(function (t) {
-    return fischSvg(t.art, t.x, t.y, t.richtung, t.nummer);
+    return fischSvg(t.art, t.x, t.y, t.richtung, t.nummer, sicht);
   }).join("");
 }
 
@@ -209,12 +227,13 @@ export function fischeSvg(artenvielfalt) {
 // Typische Tiere im Grünland. Wie bei den Fischen kommen mit steigender Artenvielfalt mehr Tiere
 // und weitere Arten dazu: Wildkaninchen und Feldhase sind von Anfang an da, später der Austernfischer, der auf
 // Wiesen und am Strand brütet, und Rehe. Seitenansicht, Kopf links, Füße auf y = 0.
-// anzahl = Stufen [ab Artenvielfalt, Tiere]; hoppelt = bewegt sich in kleinen Sprüngen; schatten = Breite des Schattens
+// anzahl = Stufen [ab Artenvielfalt, Tiere] im Grünland am Fluss; anteil = wie häufig die Art in den übrigen
+// Gebieten ist (relativ); hoppelt = bewegt sich in kleinen Sprüngen; schatten = Breite des Schattens
 const LANDTIER_ARTEN = [
-  { id: "kaninchen",      anzahl: [[0, 2], [60, 3], [74, 4]], hoppelt: true, schatten: 5 },
-  { id: "hase",           anzahl: [[0, 1], [66, 2]], hoppelt: true, schatten: 6 },
-  { id: "austernfischer", anzahl: [[58, 1], [70, 2], [82, 3]], schatten: 4 },
-  { id: "reh",            anzahl: [[64, 1], [78, 2]], schatten: 6.5 }
+  { id: "kaninchen",      anzahl: [[0, 2], [60, 3], [74, 4]], anteil: 3,   hoppelt: true, schatten: 5 },
+  { id: "hase",           anzahl: [[0, 1], [66, 2]],          anteil: 2,   hoppelt: true, schatten: 6 },
+  { id: "austernfischer", anzahl: [[58, 1], [70, 2], [82, 3]], anteil: 1.2, schatten: 4 },
+  { id: "reh",            anzahl: [[64, 1], [78, 2]],          anteil: 1.6, schatten: 6.5 }
 ];
 
 const LANDTIER_FORMEN = {
@@ -282,10 +301,59 @@ function landtierSvg(art, x, y, richtung, nummer) {
 // rechts endet er deutlich vor den Hotels (auch vor dem zweiten Hotel mit „Gewerbegebiet erweitern“).
 const LANDTIER_BEREICH = { links: 16, rechts: 320, oben: 16, unten: 52 };
 
-// Alle Landtiere zur aktuellen Artenvielfalt auf festen Plätzen im Grünland (gleiche Zufallsfolge = nichts springt).
+// Weitere Gebiete außerhalb des Kerns, in denen vereinzelt Tiere stehen: rechts neben dem Flughafen (bis kurz
+// vor die Dünen) und weit oberhalb von Hotels und Kiosk. Grenzen im Kartenmaß; fehlende Grenzen = Rand der Sicht.
+const LANDTIER_GEBIETE = [
+  { links: 910, dueneAbstand: 26 },
+  { links: 330, rechts: 700, unten: -48 }
+];
+const LANDTIER_RASTER = { b: 46, h: 30 };
+
+// Anteil der Rasterfelder in diesen Gebieten, in denen ein Tier steht
+function landtierDichte(artenvielfalt) {
+  return begrenzen(0.07 + (artenvielfalt - 52) * 0.004, 0.04, 0.22);
+}
+
+// Art eines Felds: fest gewählt nach den Anteilen; ist sie noch nicht da, steht dort ein Kaninchen oder Hase
+function landtierArt(i, j, artenvielfalt) {
+  const summe = LANDTIER_ARTEN.reduce(function (s, a) { return s + a.anteil; }, 0);
+  let w = zufallBei(i, j, 32) * summe;
+  const art = LANDTIER_ARTEN.find(function (a) { w -= a.anteil; return w < 0; }) || LANDTIER_ARTEN[0];
+  if (artenvielfalt >= art.anzahl[0][0]) return art;
+  return LANDTIER_ARTEN[zufallBei(i, j, 33) < 0.6 ? 0 : 1];
+}
+
+function weitereLandtiere(z, sicht) {
+  const dichte = landtierDichte(z.kennzahlen.artenvielfalt);
+  const randBaumListe = randBaeume(sicht);
+  const flughafen = [flughafenFlaeche()];
+  const R = LANDTIER_RASTER;
+  const tiere = [];
+  for (let i = Math.floor(sicht.x / R.b); i * R.b < sicht.x + sicht.b; i++) {
+    for (let j = Math.floor(sicht.y / R.h); j * R.h < sicht.y + sicht.h; j++) {
+      const x = (i + 0.2 + zufallBei(i, j, 30) * 0.6) * R.b;
+      const y = (j + 0.2 + zufallBei(i, j, 31) * 0.6) * R.h;
+      const gebiet = LANDTIER_GEBIETE.find(function (g) {
+        return x > g.links && x < (g.rechts === undefined ? Infinity : g.rechts) &&
+          y < (g.unten === undefined ? kuestenlinie(x) - g.dueneAbstand : g.unten);
+      });
+      if (!gebiet || y < sicht.y + 14 || zufallBei(i, j, 34) >= dichte) continue;
+      if (imRechteck(x, y, flughafen)) continue;
+      // nicht vor oder hinter einem Baum (Krone reicht etwa 22 × Größe nach oben)
+      if (randBaumListe.some(function (b) { return Math.abs(b[0] - x) < 15 * b[2] && y > b[1] - 24 * b[2] && y < b[1] + 8; })) continue;
+      tiere.push({ art: landtierArt(i, j, z.kennzahlen.artenvielfalt), x: x, y: y,
+        richtung: zufallBei(i, j, 35) < 0.5 ? 1 : -1, nummer: 100 + Math.abs(i * 31 + j * 17) });
+    }
+  }
+  return tiere;
+}
+
+// Alle Landtiere zur aktuellen Artenvielfalt auf festen Plätzen (gleiche Zufallsfolge = nichts springt):
+// im Grünland am Fluss eine feste Zahl je Art, dazu vereinzelte Tiere in den weiteren Gebieten.
 // Fluss, Bäume, Infopunkte und Personen bleiben frei.
-export function landtiereSvg(z) {
+export function landtiereSvg(z, sicht) {
   const sperre = muellSperrflaechen(z);
+  const baumListe = baeume(z);
   const fluss = flussMitte(20, istUmgesetzt(z, "aue"));
   const bereich = LANDTIER_BEREICH;
   const tiere = [];
@@ -297,7 +365,7 @@ export function landtiereSvg(z) {
         const x = bereich.links + r() * (bereich.rechts - bereich.links);
         const y = bereich.oben + r() * (bereich.unten - bereich.oben);
         const frei = !imRechteck(x, y, sperre) && abstandZumFluss(x, y, fluss) > 12 &&
-          !BAEUME.some(function (b) { return Math.abs(b[0] - x) < 16 && Math.abs(b[1] - y) < 12; }) &&
+          !baumListe.some(function (b) { return Math.abs(b[0] - x) < 16 && Math.abs(b[1] - y) < 12; }) &&
           !tiere.some(function (t) { return Math.abs(t.x - x) < 30 && Math.abs(t.y - y) < 12; });
         if (frei) {
           tiere.push({ art: art, x: x, y: y, richtung: r() > 0.5 ? 1 : -1, nummer: artNummer * 10 + n });
@@ -306,7 +374,7 @@ export function landtiereSvg(z) {
       }
     }
   });
-  return tiere.sort(function (a, b) { return a.y - b.y; }).map(function (t) {
+  return tiere.concat(weitereLandtiere(z, sicht)).sort(function (a, b) { return a.y - b.y; }).map(function (t) {
     return landtierSvg(t.art, t.x, t.y, t.richtung, t.nummer);
   }).join("");
 }

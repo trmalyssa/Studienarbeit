@@ -611,7 +611,6 @@ button {
 }
 
 .robbe-sprechblase:empty { display: none; }
-.robbe-sprechblase.warnung { color: var(--rot); }
 
 .person.robbe .person-blase {
   color: var(--orange);
@@ -1281,7 +1280,6 @@ button {
 }
 
 .runden-hinweis:empty { display: none; }
-.runden-hinweis.warnung { color: #9A3A1A; }
 
 /* Ungelesene Anliegen, die die Runde blockieren: Figur pulsiert, damit klar ist, wo es weitergeht */
 .person.pulsieren .person-blase {
@@ -2414,36 +2412,14 @@ button {
   border-radius: 4px;
 }
 
-/* Anliegen: Lesezeit sichtbar machen. Der Balken füllt sich in MINDEST_LESEZEIT Sekunden (Breite setzt script.js). */
-.lese-hinweis {
-  flex: 1 1 260px;
-  min-width: 0;
+/* Anliegen: „Verstanden“ zählt die Lesezeit herunter; feste Breite, damit der Knopf dabei nicht springt */
+#anliegenOk {
+  min-width: 9.5em;
+  font-variant-numeric: tabular-nums;
 }
 
-.lese-hinweis .fuss-notiz { margin-top: 0; }
-
-.lese-hinweis.fertig .fuss-notiz { color: var(--gruen); }
-
-.lese-balken {
-  display: block;
-  height: 4px;
-  margin-top: 6px;
-  overflow: hidden;
-  background: var(--linie);
-  border-radius: 2px;
-}
-
-.lese-fuellung {
-  display: block;
-  width: 0;
-  height: 100%;
-  background: var(--gelb);
-}
-
-.lese-hinweis.fertig .lese-fuellung {
-  width: 100%;
-  background: var(--gruen);
-}
+/* Während des Countdowns liegt der Fokus auf dem Pop-up selbst: ohne Rahmen */
+#popupAnliegen .popup:focus { outline: none; }
 
 /* Rundenbericht: „Weiter“ bleibt rechts, auch wenn der Scroll-Hinweis ausgeblendet ist */
 #berichtWeiter { margin-left: auto; }
@@ -2676,7 +2652,6 @@ p + .info-tabelle { margin-top: 10px; }
 .vb-posten.neutral strong { color: var(--tinte-2); }
 .vb-posten.aktiv { border-color: var(--tinte); background: var(--flaeche); }
 
-.vb-eintrag { margin-top: -2px; }
 
 .vb-budget {
   padding-top: 8px;
@@ -3124,15 +3099,6 @@ details[open] > summary .bericht-pfeil { transform: rotate(180deg); }
 
 .bericht-massnahme { font-weight: 600; }
 .bericht-kosten { margin-left: 4px; font-weight: 400; color: var(--tinte-3); }
-
-/* Rundenbericht: Anhörung (Abzug für überflogene Anliegen offen ausgewiesen) */
-.bericht-anhoerung {
-  padding: 8px 12px;
-  border-left: 3px solid var(--gruen);
-  background: var(--papier);
-  border-radius: 4px;
-}
-.bericht-anhoerung.schlecht { border-left-color: var(--rot); }
 
 .ergebnis-teile {
   margin-top: 6px;

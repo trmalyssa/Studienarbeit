@@ -324,9 +324,9 @@
     </div>
   </div>
 
-  <!-- ===== Pop-up: Anliegen einer Person (öffnet sich nur einmal, Lesezeit wird angezeigt) ===== -->
+  <!-- ===== Pop-up: Anliegen einer Person (öffnet sich nur einmal, „Verstanden“ nach 3 s Countdown) ===== -->
   <div class="overlay versteckt" id="popupAnliegen" role="dialog" aria-modal="true" aria-labelledby="anliegenName">
-    <div class="popup popup-anliegen">
+    <div class="popup popup-anliegen" tabindex="-1">
       <div class="popup-kopf anliegen-kopf">
         <span id="anliegenFigur" class="anliegen-figur" aria-hidden="true"></span>
         <div>
@@ -338,13 +338,8 @@
         <p id="anliegenText" class="anliegen-text"></p>
         <p id="anliegenPassend" class="anliegen-passend"></p>
       </div>
-      <!-- Lesezeit offen: Der Balken füllt sich in MINDEST_LESEZEIT Sekunden. Wer vorher auf „Verstanden“
-           klickt, hat nur überflogen; das kostet am Rundenende Akzeptanz (Text setzt script.js). -->
-      <div class="popup-fuss popup-fuss-verteilt">
-        <div class="lese-hinweis">
-          <p id="anliegenHinweis" class="klein fuss-notiz"></p>
-          <span class="lese-balken" aria-hidden="true"><span id="anliegenLeseFuellung" class="lese-fuellung"></span></span>
-        </div>
+      <!-- Lesezeit: „Verstanden“ ist MINDEST_LESEZEIT Sekunden gesperrt und zählt im Knopf herunter (js/anzeige/popups/anliegen.js) -->
+      <div class="popup-fuss">
         <button id="anliegenOk" class="knopf-primaer" type="button" data-fokus>Verstanden</button>
       </div>
     </div>

@@ -4,7 +4,7 @@
 
 import { massnahmeFinden } from "../../daten/massnahmen.js";
 import { PERSONEN } from "../../daten/personen.js";
-import { ANHOERUNG_STRAFE, MINDEST_LESEZEIT, SAEULEN } from "../../daten/regeln.js";
+import { MINDEST_LESEZEIT, SAEULEN } from "../../daten/regeln.js";
 import { bereichName } from "../../modell/runde.js";
 import { zustand } from "../../modell/zustand.js";
 import { el } from "../../werkzeuge.js";
@@ -13,19 +13,17 @@ import { rundenKnopfAnzeigen } from "../massnahmen.js";
 import { popupOeffnen, popupSchliessen } from "./popup.js";
 
 // ---------- Anliegen (Sprechblase) ----------
-// Die Lesezeit ist offengelegt: Ein Balken zeigt, wann MINDEST_LESEZEIT Sekunden vorbei sind. Wer vorher auf
-// „Verstanden“ klickt, hat nur überflogen; das kostet am Rundenende ANHOERUNG_STRAFE Punkte Akzeptanz
-// und steht im Rundenbericht.
+// Lesezeit: „Verstanden“ ist MINDEST_LESEZEIT Sekunden lang gesperrt (grau) und zählt im Knopf herunter,
+// danach wird er wieder blau und schließt das Anliegen.
 let anliegenIndex = -1;
 let anliegenStart = 0;
 let anliegenTimer = null;
 
-function anliegenHinweisSetzen(name, fertig) {
-  el("anliegenHinweis").textContent = fertig
-    ? "✓ In Ruhe gelesen. Jedes Anliegen lässt sich nur einmal öffnen."
-    : "Lies in Ruhe: Klickst du in den ersten " + MINDEST_LESEZEIT + " Sekunden auf „Verstanden“, fühlt sich " + name +
-      " übergangen, und die Akzeptanz sinkt am Rundenende um " + ANHOERUNG_STRAFE + " Punkte.";
-  el("anliegenHinweis").parentNode.classList.toggle("fertig", fertig);
+function countdownZeigen(rest) {
+  const knopf = el("anliegenOk");
+  knopf.disabled = rest > 0;
+  knopf.textContent = rest > 0 ? "Verstanden (" + rest + ")" : "Verstanden";
+  knopf.setAttribute("aria-label", rest > 0 ? "Verstanden, in " + rest + " Sekunden möglich" : "Verstanden");
 }
 
 // Passende Maßnahme zum Wunsch der Person (nur wenn sie in dieser Runde im Angebot steht)
@@ -48,29 +46,29 @@ export function anliegenOeffnen(index) {
   el("anliegenRolle").textContent = p.rolle + ", Region " + bereichName(a.region);
   el("anliegenText").textContent = "„" + a.text + "“";
   el("anliegenPassend").innerHTML = anliegenPassendHtml(a);
-  anliegenHinweisSetzen(p.name, false);
-  const fuellung = el("anliegenLeseFuellung");
-  fuellung.style.transition = "none";
-  fuellung.style.width = "0";
+  clearInterval(anliegenTimer);
+  countdownZeigen(MINDEST_LESEZEIT);
   popupOeffnen("popupAnliegen");
-  // Lesebalken erst starten, wenn das Pop-up sichtbar ist (in einem verborgenen Element läuft kein Übergang):
-  // ohne Übergang auf 0, dann in MINDEST_LESEZEIT Sekunden auf voll
-  void fuellung.offsetWidth;
-  fuellung.style.transition = "width " + MINDEST_LESEZEIT + "s linear";
-  fuellung.style.width = "100%";
-  clearTimeout(anliegenTimer);
-  anliegenTimer = setTimeout(function () { anliegenHinweisSetzen(p.name, true); }, MINDEST_LESEZEIT * 1000);
+  // Fokus auf das Pop-up selbst, solange der Knopf gesperrt ist (gesperrte Knöpfe nehmen keinen Fokus an)
+  el("popupAnliegen").querySelector(".popup").focus();
+  anliegenTimer = setInterval(function () {
+    const rest = Math.max(0, MINDEST_LESEZEIT - Math.floor((Date.now() - anliegenStart) / 1000));
+    countdownZeigen(rest);
+    if (rest === 0) {
+      clearInterval(anliegenTimer);
+      el("anliegenOk").focus();
+    }
+  }, 200);
 }
 
-// Schließen: zu kurz gelesen = übergangen
+// Schließen (erst nach der Lesezeit möglich)
 export function anliegenSchliessen() {
   const a = zustand.anliegen[anliegenIndex];
-  clearTimeout(anliegenTimer);
+  if (el("anliegenOk").disabled) return;
+  clearInterval(anliegenTimer);
   popupSchliessen("popupAnliegen");
   if (!a) return;
-  const sekunden = (Date.now() - anliegenStart) / 1000;
   a.gelesen = true;
-  a.zuSchnell = sekunden < MINDEST_LESEZEIT;
   anliegenIndex = -1;
   markerAnzeigen();
   rundenKnopfAnzeigen();

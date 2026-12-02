@@ -40,7 +40,6 @@ export function neuerZustand() {
     trend: {},                 // Änderung jeder Kennzahl in der letzten Runde
     verlauf: [],               // Momentaufnahmen: Index 0 = Start, dann je Runde
     anliegen: [],              // Anliegen der aktuellen Runde (Sprechblasen)
-    anhoerung: { gesamt: 0, zuSchnell: 0, proRunde: {} },   // Zähler für die Auswertung (Zuhören); proRunde: Abzug je Runde
     gesagt: [],                // bereits geäußerte Aussagen, z. B. "meer:netze"
     infopunkteGelesen: [],     // ids der geöffneten Infopunkte
     robbeGelesen: [],          // Runden, in denen die Kegelrobbe angeklickt wurde

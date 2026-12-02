@@ -5,7 +5,7 @@
 
 import { istUmgesetzt, massnahmeFinden } from "../daten/massnahmen.js";
 import { PERSONEN } from "../daten/personen.js";
-import { AKZEPTANZ_SPERRE, ANHOERUNG_STRAFE, BEREICH_STIL, MINDEST_LESEZEIT, RUNDEN, SAEULEN, ZURUECKSTELLEN } from "../daten/regeln.js";
+import { AKZEPTANZ_SPERRE, BEREICH_STIL, RUNDEN, SAEULEN, ZURUECKSTELLEN } from "../daten/regeln.js";
 import { quizFuerRunde } from "../modell/quiz.js";
 import {
   angebot, bereichName, entscheidungenOffen, geplanteKosten, massnahmeStatus, naechstesAngebot,
@@ -181,10 +181,7 @@ function zeitMerkmal(z, m, status, gewaehlt) {
       erklaerung: "Letzte Gelegenheit: Nach dieser Runde steht die Maßnahme bis zum Spielende nicht mehr zur Wahl." };
   }
   if (wieder > z.runde + 1) {
-    return { text: "nächste Chance: Runde " + wieder, art: "zeit",
-      erklaerung: "Nächste Chance in Runde " + wieder + ": Wählst du die Maßnahme jetzt nicht, steht sie erst dann " +
-        "wieder zur Wahl." + (m.saeule === "oeko" ? " Maßnahmen für den Bereich " + bereichName(m.bereich) +
-        " gibt es nur in jeder dritten Runde." : "") + " Das Angebot jeder Runde steht fest, du kannst also darauf sparen." };
+    return { text: "nächste Chance: Runde " + wieder, art: "zeit" };
   }
   return null;
 }
@@ -350,12 +347,8 @@ export function rundenKnopfAnzeigen() {
   knopf.disabled = !rundeBereit(z);
   knopf.textContent = z.beendet ? "Spiel beendet"
     : z.runde === RUNDEN ? "Letzte Runde beenden" : "Runde " + z.runde + " beenden";
-  // Über dem Knopf steht, was noch fehlt (bei gesperrtem Knopf) oder eine Warnung (überflogenes Anliegen)
-  const zeile = el("rundenHinweisZeile");
-  const hinweis = z.beendet ? null : rundenHinweis(z);
-  const zeigen = hinweis && (knopf.disabled || hinweis.warnung);
-  zeile.textContent = zeigen ? hinweis.text : "";
-  zeile.classList.toggle("warnung", Boolean(zeigen && hinweis.warnung));
+  // Über dem Knopf steht, was noch fehlt (nur bei gesperrtem Knopf)
+  el("rundenHinweisZeile").textContent = !z.beendet && knopf.disabled ? rundenHinweis(z) : "";
   robbeSprechblaseAktualisieren();
   personenHervorheben();
 }
@@ -374,39 +367,28 @@ function rundenHinweis(z) {
   const pflicht = pflichtInfosOffen(z);
   const offen = offeneAnliegen(z);
   const saeulenOffen = entscheidungenOffen(z);
-  const ueberflogen = z.anliegen.filter(function (a) { return a.zuSchnell; });
   if (pflicht.length) {
-    return { warnung: false, text: "Lies zuerst die Infopunkte zu " +
-      namenListe(pflicht.map(function (p) { return bereichName(p.region); })) +
-      ". Klicke dazu auf die blauen i-Zeichen in der Karte." };
+    return "Lies zuerst die Infopunkte zu " + namenListe(pflicht.map(function (p) { return bereichName(p.region); })) +
+      ". Klicke dazu auf die blauen i-Zeichen in der Karte.";
   }
   if (offen.length) {
     const namen = offen.map(function (a) { return PERSONEN[a.region].name; });
-    return { warnung: false, text: "Noch offen: Hör dir an, was " + namenListe(namen) +
+    return "Noch offen: Hör dir an, was " + namenListe(namen) +
       (offen.length > 1 ? " zu sagen haben. Klicke dazu auf die Sprechblasen" : " zu sagen hat. Klicke dazu auf die Sprechblase") +
-      " in der Karte. Erst dann kannst du die Runde beenden." };
+      " in der Karte. Erst dann kannst du die Runde beenden.";
   }
   if (saeulenOffen.length) {
-    return { warnung: false, text: "Noch offen: " + namenListe(saeulenOffen.map(function (s) { return s.name; })) +
-      ". Wähle jeweils eine Maßnahme oder „Nichts tun“." };
+    return "Noch offen: " + namenListe(saeulenOffen.map(function (s) { return s.name; })) +
+      ". Wähle jeweils eine Maßnahme oder „Nichts tun“.";
   }
-  if (ueberflogen.length) {
-    return { warnung: true, text: (ueberflogen.length > 1 ? "Die Anliegen von " : "Das Anliegen von ") + namenListe(ueberflogen.map(function (a) { return PERSONEN[a.region].name; })) +
-      " hast du nur überflogen (unter " + MINDEST_LESEZEIT + " Sekunden gelesen). Am Rundenende sinkt die Akzeptanz deshalb um " +
-      ANHOERUNG_STRAFE * ueberflogen.length + " Punkte." };
-  }
-  return { warnung: false, text: quizFuerRunde(z.runde).length
-    ? "Alles entschieden. Zum Rundenende wartet ein kurzes Quiz."
-    : "Alles entschieden." };
+  return quizFuerRunde(z.runde).length ? "Alles entschieden. Zum Rundenende wartet ein kurzes Quiz." : "Alles entschieden.";
 }
 
 // Sprechblase der Kegelrobbe in Runde 1 (sie gibt es nur dann, siehe markerAnzeigen)
 export function robbeSprechblaseAktualisieren() {
   const blase = el("robbeSprechblase");
   if (!blase) return;
-  const hinweis = rundenHinweis(zustand);
-  blase.textContent = hinweis.text;
-  blase.classList.toggle("warnung", hinweis.warnung);
+  blase.textContent = rundenHinweis(zustand);
 }
 
 export function namenListe(namen) {

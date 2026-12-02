@@ -9,19 +9,18 @@ import { zustand } from "../../modell/zustand.js";
 import { begrenzen, el } from "../../werkzeuge.js";
 import { abflugSvg, flughafenBodenSvg, flughafenGebaeude } from "./flughafen.js";
 import { abwasserFahneSvg, flussBreite, flussMitte, flussPunkt, flussUferLinie, flussUmriss, glatterPfad } from "./fluss.js";
-import {
-  brutSchildSvg, fabrikSvg, hotelGrossSvg, hotelKleinSvg, kioskSvg, ORT_GROESSE, rauchSvg,
-  schornsteinSpitze
-} from "./gebaeude.js";
+import { brutSchildSvg, fabrikSvg, hotelGrossSvg, hotelKleinSvg, kioskSvg, rauchSvg, schornsteinSpitze } from "./gebaeude.js";
 import { kreuzfahrtschiffSvg, kutterSvg, muelleimerSvg, stegSvg, windradSvg } from "./hafen.js";
 import { baeumeSvg, flussOberlaufSvg, meerGlitzerSvg, randLandSvg, strandhaferSvg, wiesenSvg } from "./landschaft.js";
 import { hinweisSchildOrte, hinweisSchildSvg, muelleimerOrte, muellfaengerSvg } from "./massnahmen.js";
 import { muellSymbolSvg } from "./muell-symbole.js";
+import { ABWASSER_X, fabriken, ORT_GROESSE, ortGebaeude } from "./ort.js";
 import { flussMuellSvg, landMuellListe, strandMuellListe, treibgutSvg } from "./muell.js";
 import {
   animStil, KARTE_H, KARTEN_KERN, kartenSicht, kartenSichtSetzen, kuestenlinie, landFlaeche,
   linienPunkte, meerFarben, mischfarbe, sichtBerechnen, STRAND_BREITE
 } from "./sicht.js";
+import { riffSvg } from "./riff.js";
 import { fischeSvg, landtiereSvg } from "./tiere.js";
 
 // sicht = sichtbarer Ausschnitt {x, y, b, h} in Kartenmaßen (ohne Angabe: nur der Kern)
@@ -92,14 +91,18 @@ export function seekarteSvg(z, sicht) {
   }
   s += meerGlitzerSvg(sicht);
 
-  // Fische (Artenvielfalt): mehr Tiere und mehr Arten, je besser es der Artenvielfalt geht (siehe FISCH_ARTEN)
-  s += fischeSvg(k.artenvielfalt);
+  // Austernriff im tieferen Meer: wächst ab 60 % Artenvielfalt und wird mit ihr farbenfroher (siehe riff.js)
+  s += riffSvg(k.artenvielfalt, farben.tief, sicht);
+
+  // Fische (Artenvielfalt): mehr Tiere und mehr Arten, je besser es der Artenvielfalt geht (siehe FISCH_ARTEN),
+  // verteilt über das ganze sichtbare Meer
+  s += fischeSvg(k.artenvielfalt, sicht);
 
   // Abwasserfahne vor dem Rohr (größer und dunkler bei hoher Abwasserbelastung)
   const abwasser = Math.max(0, DRUCK_START.wasser + w.druckWasser);
   if (abwasser > 6) {
-    const yRohr = kuestenlinie(652) + STRAND_BREITE;
-    s += abwasserFahneSvg(652, yRohr + 6, abwasser);
+    const yRohr = kuestenlinie(ABWASSER_X) + STRAND_BREITE;
+    s += abwasserFahneSvg(ABWASSER_X, yRohr + 6, abwasser);
   }
 
   // Schutzgebiet (wie ein Sperrgebiet auf Seekarten)
@@ -130,9 +133,9 @@ export function seekarteSvg(z, sicht) {
   s += randLandSvg(sicht);
   s += wiesenSvg();
   s += strandhaferSvg();
-  s += baeumeSvg();
+  s += baeumeSvg(z);
   s += flughafenBodenSvg();
-  s += landtiereSvg(z);
+  s += landtiereSvg(z, sicht);
 
   // Brutzone am Strand: rot gestrichelter Bereich links der Flussmündung, mit Schild.
   // Das Schild steht links, damit Müllfänger und Infopunkte am Strand frei bleiben.
@@ -180,26 +183,20 @@ export function seekarteSvg(z, sicht) {
   s += flussMuellSvg(z, wirksam("muellfaenger"));
   if (istUmgesetzt(z, "muellfaenger")) s += muellfaengerSvg(aue);
 
-  // Ort: zu Beginn ein Hotel und ein Gästehaus. Mit „Gewerbegebiet erweitern“
-  // wächst der Ort um ein zweites Hotel und zwei Gästehäuser.
-  const gewerbe = istUmgesetzt(z, "gewerbe");
-  // Hotel und Kiosk stehen nah am Strand: das Hotel an der Dünenkante, der Kiosk direkt am Sand.
-  // unten = Unterkante (Boden) des Gebäudes
-  const haeuser = [
-    { art: "hotel", x: 440, unten: 88 },
-    { art: "kiosk", x: 512, unten: 103 }
-  ];
-  if (gewerbe) {
-    haeuser.push({ art: "hotel", x: 380, unten: 84 }, { art: "gast", x: 520, unten: 70 }, { art: "gast", x: 552, unten: 52 });
-  }
+  // Ort und Gewerbe: Hotels, Kiosk, Gästehäuser und Fabriken (Lage und Größe in ort.js)
+  const haeuser = ortGebaeude(z);
+  const werke = fabriken(z);
   // Abwasserrohr zum Meer (unter den Gebäuden, damit es aus der Fabrik kommt)
-  const yRohrEnde = (kuestenlinie(652) + STRAND_BREITE + 6).toFixed(1);
-  s += '<line x1="652" y1="76" x2="652" y2="' + yRohrEnde + '" stroke="#4D5B66" stroke-width="3.4" stroke-linecap="round"/>' +
-    '<line x1="652" y1="76" x2="652" y2="' + yRohrEnde + '" stroke="#A9B3BA" stroke-width="1.4" stroke-linecap="round"/>';
+  const yRohrStart = (werke[0].unten - 4).toFixed(1);
+  const yRohrEnde = (kuestenlinie(ABWASSER_X) + STRAND_BREITE + 6).toFixed(1);
+  const rohr = 'x1="' + ABWASSER_X + '" y1="' + yRohrStart + '" x2="' + ABWASSER_X + '" y2="' + yRohrEnde + '"';
+  s += "<line " + rohr + ' stroke="#4D5B66" stroke-width="3.4" stroke-linecap="round"/>' +
+    "<line " + rohr + ' stroke="#A9B3BA" stroke-width="1.4" stroke-linecap="round"/>';
 
   // Rauch steigt aus den Schornsteinen. Er liegt unter den Gebäuden und quillt so oben aus dem Schornstein heraus.
-  s += rauchSvg(schornsteinSpitze(616, 46, 62, 30), 1, 0);
-  if (gewerbe) s += rauchSvg(schornsteinSpitze(688, 56, 46, 24), 0.75, 1.3);
+  werke.forEach(function (f, i) {
+    s += '<g transform="' + f.transform + '">' + rauchSvg(schornsteinSpitze(f.x, f.y, f.b, f.h), f.rauch, i * 1.3) + "</g>";
+  });
 
   // Gebäude mit weichem Schatten, von hinten nach vorne gezeichnet (nach Unterkante),
   // damit vordere Gebäude die hinteren überdecken
@@ -210,9 +207,9 @@ export function seekarteSvg(z, sicht) {
     return { unten: h.unten, svg: '<g transform="translate(' + h.x + "," + h.unten + ") scale(" + ORT_GROESSE + ") translate(" +
       (-h.x) + "," + (-h.unten) + ')">' + svg + "</g>" };
   });
-  // Fabrik mit Schornstein; mit „Gewerbegebiet erweitern“ eine zweite, kleinere Fabrik rechts daneben
-  gebaeude.push({ unten: 76, svg: fabrikSvg(616, 46, 62, 30, 4, 7.6) });
-  if (gewerbe) gebaeude.push({ unten: 80, svg: fabrikSvg(688, 56, 46, 24, 3, 6.2) });
+  werke.forEach(function (f) {
+    gebaeude.push({ unten: f.unten, svg: '<g transform="' + f.transform + '">' + fabrikSvg(f.x, f.y, f.b, f.h, f.zacken, f.schrift) + "</g>" });
+  });
   gebaeude.push(flughafenGebaeude(z));
   s += '<g filter="url(#kaSchatten)">' + gebaeude.sort(function (a, b) { return a.unten - b.unten; }).map(function (g) {
     return g.svg;

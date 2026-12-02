@@ -4,13 +4,11 @@
 
 import { massnahmeFinden } from "../../daten/massnahmen.js";
 import {
-  AKZEPTANZ_MAX_AENDERUNG, AKZEPTANZ_SPERRE, AMPEL, ANHOERUNG_STRAFE, KENNZAHLEN, MAX_AENDERUNG,
-  MINDEST_LESEZEIT, MUELL_SCHWELLE
+  AKZEPTANZ_SPERRE, AMPEL, KENNZAHLEN, MUELL_SCHWELLE
 } from "../../daten/regeln.js";
 import { zustand } from "../../modell/zustand.js";
 import { begrenzen, el, euro, vorzeichen, zahl } from "../../werkzeuge.js";
 import { akzeptanzFarbe, ampelFarbe, muellProzent } from "../anzeige.js";
-import { namenListe } from "../massnahmen.js";
 import { popupOeffnen } from "./popup.js";
 
 // ---------- Rundenbericht: erklärt NACH der Entscheidung ----------
@@ -31,30 +29,12 @@ export function berichtZeigen(bericht) {
   });
   html += "</section>";
 
-  // Anhörung: überflogene Anliegen kosten Akzeptanz (offengelegt, damit der Abzug nachvollziehbar ist)
-  const an = bericht.anhoerung;
-  if (an && an.gesamt) {
-    html += '<section class="bericht-block"><h3>Anhörung</h3>' + (an.ueberflogen.length
-      ? '<p class="bericht-anhoerung schlecht"><strong>Akzeptanz −' + an.abzug + ":</strong> " +
-        (an.ueberflogen.length > 1 ? "Die Anliegen von " : "Das Anliegen von ") +
-        namenListe(an.ueberflogen) + " hast du in weniger als " + MINDEST_LESEZEIT + " Sekunden weggeklickt. " +
-        (an.ueberflogen.length > 1
-          ? "Sie fühlen sich übergangen (je " + ANHOERUNG_STRAFE + " Punkte)."
-          : an.ueberflogen[0] + " fühlt sich übergangen.") + "</p>"
-      : '<p class="bericht-anhoerung gut">Du hast alle Anliegen dieser Runde in Ruhe gelesen. Die Akzeptanz bleibt davon unberührt.</p>') +
-      "</section>";
-  }
 
   // Veränderungen: Balken wie im Spiel, die von „vorher“ nach „jetzt“ wandern
   html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' + veraenderungHtml(bericht) +
     '<p class="vb-legende"><span><span class="ziel-strich" aria-hidden="true"></span>Mindestwert</span>' +
     '<span><span class="vb-richtwert-zeichen" aria-hidden="true"></span>Richtwert, auf den die Kennzahl zustrebt</span>' +
-    '<span><span class="vb-vorher-zeichen" aria-hidden="true"></span>Stand vorher</span></p>' +
-    '<p class="klein">Meeresgesundheit, Artenvielfalt, Wirtschaft und Tourismus bewegen sich pro Runde höchstens ' +
-    MAX_AENDERUNG + " Punkte auf ihren Richtwert zu, die Akzeptanz höchstens " + AKZEPTANZ_MAX_AENDERUNG +
-    " Punkte. Der Richtwert ergibt sich aus dem Zustand der Region. Dazu kommen Sofortwirkungen: Manche Maßnahmen " +
-    "(zum Beispiel der Bürgerdialog) und überflogene Anliegen ändern die Akzeptanz direkt. Deshalb kann sie in " +
-    "einer Runde auch stärker springen.</p></section>";
+    '<span><span class="vb-vorher-zeichen" aria-hidden="true"></span>Stand vorher</span></p></section>';
 
   // Geld dieser Runde: Ausgaben, Einnahmen, Förderungen, laufende Kosten
   html += geldHtml(bericht);
@@ -107,9 +87,7 @@ function geldHtml(bericht) {
   const saldo = ein.summe - bericht.ausgaben;
   rows += zeile("Veränderung des Budgets", (saldo >= 0 ? "+" : "−") + euro(Math.abs(saldo)), "summe-zeile");
   return '<section class="bericht-block"><h3>Geld dieser Runde</h3>' +
-    '<table class="info-tabelle"><tbody>' + rows + "</tbody></table>" +
-    '<p class="klein">Einnahmen werden am Rundenende mit den neuen Werten berechnet: Steigen Tourismus und Wirtschaft, ' +
-    "steigen auch die Steuern.</p></section>";
+    '<table class="info-tabelle"><tbody>' + rows + "</tbody></table></section>";
 }
 
 // „Weiter“ im Rundenbericht wird erst frei, wenn bis zum Ende gescrollt wurde (passt der Bericht ganz ins
@@ -208,11 +186,7 @@ function veraenderungHtml(bericht) {
     const text = p.wert > 0 ? "+" + zahl(p.wert) : p.wert < 0 ? "−" + zahl(-p.wert) : "0";
     return '<span class="vb-posten ' + p.art + '" data-posten="' + i + '"><strong>' + text + "</strong>" +
       p.titel + "</span>";
-  }).join("") + "</div>" +
-    '<p class="klein vb-eintrag">Eintrag: Strandbesucher ' + zahl(mb.eintrag.strand, 1) + ", Fischerei und Schifffahrt " +
-    zahl(mb.eintrag.meer, 1) + ", Flüsse und Hinterland " + zahl(mb.eintrag.land, 1) + " Teile pro 100 m. " +
-    "Was Wellen und Gezeiten vom Strand holen, ist nicht verschwunden: Es treibt zurück ins Meer und kann wieder " +
-    "angespült werden. Nur Reinigung und weniger Eintrag holen Müll wirklich aus dem System.</p>";
+  }).join("") + "</div>";
 
   // Budget: ohne Balken
   const bDiff = n.budget - v.budget;
