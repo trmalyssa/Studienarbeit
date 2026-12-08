@@ -4,7 +4,7 @@
 
 import { massnahmeFinden } from "../../daten/massnahmen.js";
 import {
-  KENNZAHLEN, MUELL_SCHWELLE
+  FLUGHAFEN_AKTIV, KENNZAHLEN, KLIMA_TREND, MUELL_SCHWELLE
 } from "../../daten/regeln.js";
 import { hinterDemKurs } from "../../modell/bewertung.js";
 import { zustand } from "../../modell/zustand.js";
@@ -60,8 +60,15 @@ function wirkungenHtml(bericht) {
   const sofort = bericht.entscheidungen.filter(function (e) {
     return e.massnahme && (e.massnahme.akzeptanz || e.massnahme.reinigung);
   });
-  if (bericht.neuWirksam.length || bericht.ausgelaufen.length || sofort.length) {
+  // Klimatrend: einmal ansagen, in der Runde, in der er beginnt (sonst sinkt der Richtwert ohne sichtbare Ursache)
+  const klima = bericht.runde === KLIMA_TREND.ab;
+  if (bericht.neuWirksam.length || bericht.ausgelaufen.length || sofort.length || klima) {
     html += '<section class="bericht-block"><h3>Wirkungen</h3><ul class="liste-kompakt">';
+    if (klima) {
+      html += "<li><strong>Ab jetzt: " + (FLUGHAFEN_AKTIV ? "Das Meer erwärmt sich, und der Flugverkehr wächst." : "Das Meer erwärmt sich.") +
+        "</strong> Der Richtwert der Meeresgesundheit sinkt jede Runde um " + zahl(KLIMA_TREND.proRunde, 1) + " Punkte." +
+        (FLUGHAFEN_AKTIV ? " Biokraftstoff kann den Anteil des Flugverkehrs senken." : "") + "</li>";
+    }
     sofort.forEach(function (e) {
       const m = e.massnahme;
       html += "<li><strong>Sofort: " + m.name + ".</strong> " + [
@@ -138,8 +145,9 @@ function vbZeileHtml(o) {
         '<strong class="vb-zahl" aria-hidden="true">' + zahl(erster.v) + o.einheit + "</strong>" +
         '<span class="sr-only">jetzt ' + zahl(letzter.v) + o.einheit + "</span>" +
         '<span class="vb-diff ' + klasse + '">' + vorzeichen(diff) + "</span>" +
-        (o.strebt !== undefined ? '<span class="vb-strebt" title="Richtwert: dorthin bewegt sich der Wert">▲ ' +
-          o.strebt + "</span>" : "") +
+        // Richtwert mit Richtungspfeil: steigt, fällt oder bleibt der Wert in der nächsten Runde?
+        (o.strebt !== undefined ? '<span class="vb-strebt" title="Richtwert: dorthin bewegt sich der Wert">' +
+          (o.strebt > letzter.v ? "↗ " : o.strebt < letzter.v ? "↘ " : "→ ") + o.strebt + "</span>" : "") +
       "</span>" +
     "</div>" +
     '<div class="balken vb-balken">' +

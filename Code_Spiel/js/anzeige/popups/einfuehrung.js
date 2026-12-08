@@ -23,7 +23,7 @@ function einfuehrungSeiten() {
       html:
         "<p>Du bist <strong>Küstenmanager:in</strong> einer Region an der Nordsee, direkt am Wattenmeer.</p>" +
         "<p>Der Strand und das Meer sind hier stark mit Müll belastet. Außerdem setzen Abwasser" +
-        (FLUGHAFEN_AKTIV ? ", Fischerei und der Lärm des Flughafens" : " und Fischerei") + " den Tieren zu.</p>"
+        (FLUGHAFEN_AKTIV ? ", Fischerei und der wachsende Flugverkehr" : " und Fischerei") + " den Tieren zu.</p>"
     },
     {
       titel: "Dein Ziel: eine nachhaltige Küstenregion!",

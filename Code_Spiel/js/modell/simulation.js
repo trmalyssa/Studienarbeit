@@ -32,7 +32,7 @@
 import { FOERDERPROGRAMME } from "../daten/foerderprogramme.js";
 import { istUmgesetzt, MASSNAHMEN, WIRKUNG_TEXTE } from "../daten/massnahmen.js";
 import {
-  DRUCK_START, EINKOMMEN_FAKTOR, EINTRAG_GRUND, EINTRAG_START, GRUNDEINKOMMEN, KLIMA_TREND, KOSTEN_FAKTOR, LEVEL,
+  DRUCK_START, EINKOMMEN_FAKTOR, FLUGHAFEN_AKTIV, EINTRAG_GRUND, EINTRAG_START, GRUNDEINKOMMEN, KLIMA_TREND, KOSTEN_FAKTOR, LEVEL,
   MUELL_ABTRAG, MUELL_DRUCK, MUELL_SCHWELLE, MUELL_START, RUNDEN, TOURISMUS_BEZUG, TOURISMUS_GRENZE, UEBERLAUFEN,
   WACHSTUM_DRUCK, WACHSTUM_GRENZE
 } from "../daten/regeln.js";
@@ -96,9 +96,11 @@ function sauberkeit(muell) {
   return begrenzen((MUELL_START - muell) / (MUELL_START - MUELL_SCHWELLE), 0, 1);
 }
 
-// Klimawandel: Die Erwärmung nimmt ab Runde KLIMA_TREND.ab jede Runde um KLIMA_TREND.proRunde Punkte zu
+// Klimawandel: Die Erwärmung nimmt ab Runde KLIMA_TREND.ab jede Runde um KLIMA_TREND.proRunde Punkte zu.
+// Mit Flughafen stammt die Hälfte davon aus dem wachsenden Flugverkehr (Summe gleich); Biokraftstoff senkt diesen Teil.
 function belastungenBerechnen(w, muell, eintrag, k, runde) {
   const erwaermung = KLIMA_TREND.proRunde * Math.max(0, (runde || 0) - KLIMA_TREND.ab + 1);
+  const flugAnteil = FLUGHAFEN_AKTIV ? 0.5 : 0;
   const wachstum = WACHSTUM_DRUCK.tourismus * Math.max(0, k.tourismus - WACHSTUM_GRENZE.tourismus) +
                    WACHSTUM_DRUCK.wirtschaft * Math.max(0, k.wirtschaft - WACHSTUM_GRENZE.wirtschaft);
   return {
@@ -106,8 +108,8 @@ function belastungenBerechnen(w, muell, eintrag, k, runde) {
                       MUELL_DRUCK.bestand * Math.min(1, muell / MUELL_START)),
     wasser:    Math.max(0, Math.round(DRUCK_START.wasser + w.druckWasser + wachstum)),
     fischerei: Math.max(0, DRUCK_START.fischerei + w.druckFischerei),
-    klima:     Math.max(0, Math.round(DRUCK_START.klima + w.druckKlima + erwaermung)),
-    flug:      Math.max(0, DRUCK_START.flug + w.druckFlug)
+    klima:     Math.max(0, Math.round(DRUCK_START.klima + w.druckKlima + erwaermung * (1 - flugAnteil))),
+    flug:      Math.max(0, DRUCK_START.flug + w.druckFlug + erwaermung * flugAnteil)
   };
 }
 

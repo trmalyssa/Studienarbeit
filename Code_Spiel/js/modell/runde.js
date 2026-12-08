@@ -31,7 +31,8 @@ export function bereichName(id) {
 }
 
 // Maßnahmen, die laut ANGEBOT_PLAN in einer Runde für eine Säule vorgesehen sind (ohne Prüfung auf „umgesetzt“).
-// Was erst nach der letzten Runde voll wirken würde, steht nicht zur Wahl: Es kostete nur, ohne zu helfen.
+// Eine Maßnahme, bei der auch nur eine Wirkung erst nach der letzten Runde einsetzen würde, steht nicht zur Wahl:
+// Man bezahlte für etwas, das im Spiel nicht mehr ankommt. In Runde 12 bleiben so nur Maßnahmen mit Sofortwirkung.
 export function planDerRunde(saeule, runde) {
   const zeile = ANGEBOT_PLAN[runde - 1];
   return zeile ? zeile[saeule].map(massnahmeFinden).filter(function (m) {

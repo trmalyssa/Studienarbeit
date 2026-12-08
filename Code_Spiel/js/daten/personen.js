@@ -103,7 +103,7 @@ export const AUSSAGEN = {
     { id: "schutzErfolg", prio: 5, wenn: function (z) { return istUmgesetzt(z, "schutzgebiet") && z.kennzahlen.artenvielfalt >= 65; },
       text: "Am Rand des Schutzgebiets fange ich wieder größere Fische. Die Jungfische wachsen dort in " +
         "Ruhe auf. Damit hätte ich nicht gerechnet." },
-    { id: "rundfluege", wunsch: "flugrouten", prio: 6.6, wenn: function (z) { return !istUmgesetzt(z, "flugrouten"); },
+    { id: "rundfluege", wunsch: "flugrouten", prio: 6.6, wenn: function (z) { return !istUmgesetzt(z, "flugrouten") && z.kennzahlen.artenvielfalt < 65; },
       text: "Wenn ein Rundflug tief über die Sandbank zieht, robben alle Seehunde ins Wasser, auch die " +
         "Mütter mit ihren Jungen. Von oben sieht das bestimmt schön aus. Für die Tiere ist es Stress." },
     { id: "klar", prio: 3, wenn: function (z) { return z.kennzahlen.meeresgesundheit >= 80; },

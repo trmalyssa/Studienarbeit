@@ -211,13 +211,13 @@ export const MASSNAHMEN = [
     wirkungen: [
       { ab: 1, wirkung: { druckWasser: -8, eintragLand: 0.8 } },
       { ab: 1, dauer: 3, wirkung: { wirtschaft: -6, akzeptanz: -3 } },
-      { ab: 4, wirkung: { wirtschaft: 2 } }
+      { ab: 3, wirkung: { wirtschaft: 2 } }
     ],
     teaser: "Sauberes Wasser kostet die Industrie neue Anlagen. Wie verkraftet die Wirtschaft das, und wer profitiert?",
     erklaerung: function (r) {
       return "Ab Runde " + (r + 1) + " gelangen deutlich weniger Nähr- und Schadstoffe ins Meer, eine der " +
         "größten Belastungen der Meeresgesundheit, und vom Land kommt 20 % weniger Müll. Die Nachrüstung bremst die Wirtschaft drei Runden " +
-        "lang und kostet Rückhalt bei den betroffenen Betrieben. Ab Runde " + (r + 4) +
+        "lang und kostet Rückhalt bei den betroffenen Betrieben. Ab Runde " + (r + 3) +
         " profitieren die modernisierten Betriebe leicht.";
     }
   },
@@ -225,7 +225,7 @@ export const MASSNAHMEN = [
     id: "biokraftstoff", saeule: "oeko", bereich: "land",
     name: "Biokraftstoff für den Flughafen",
     beschreibung: "Der Flughafen mischt dem Kerosin nachhaltigen Flugkraftstoff aus Altspeiseöl und Reststoffen bei. Die Region zahlt den Aufpreis.",
-    kosten: 2500, laufendeKosten: 250,
+    kosten: 2000, laufendeKosten: 150,
     akzeptanz: 1,
     wirkungen: [{ ab: 1, wirkung: { druckFlug: -2 } }],
     teaser: "Kraftstoff aus Reststoffen statt aus Erdöl. Schadet Fliegen dem Klima dann nicht mehr?",
@@ -234,7 +234,7 @@ export const MASSNAHMEN = [
         "Lebensweg verursacht er etwa 70 bis über 90 % weniger Treibhausgase als Kerosin, er ist aber knapp und " +
         "teuer: 2024 machte er weltweit nur rund 0,3 % des Flugkraftstoffs aus. Kondensstreifen und Stickoxide, die " +
         "zusammen stärker wärmen als das CO2 selbst, entstehen weiter. Eine Region allein rettet das Klima nicht; die " +
-        "Maßnahme steht für ihren Beitrag. Der Aufpreis kostet 250 € pro Runde.";
+        "Maßnahme steht für ihren Beitrag. Der Aufpreis kostet 150 € pro Runde.";
     }
   },
   {
@@ -271,13 +271,13 @@ export const MASSNAHMEN = [
     id: "flugverkehr", saeule: "oekonomie",
     name: "Flugverkehr ausbauen",
     beschreibung: "Der Regionalflughafen bekommt neue Direktflüge aus den Großstädten und längere Öffnungszeiten.",
-    kosten: 4000,
+    kosten: 3000,
     akzeptanz: -2,
-    wirkungen: [{ ab: 1, wirkung: { tourismus: 6, wirtschaft: 3, druckFlug: 3, akzeptanz: -3, artenvielfalt: -2 } }],
+    wirkungen: [{ ab: 1, wirkung: { tourismus: 6, wirtschaft: 3, druckFlug: 2, akzeptanz: -3, artenvielfalt: -2, einnahmen: 400 } }],
     teaser: "Direktflüge bringen Gäste in wenigen Stunden an die Küste. Was bringen die Flugzeuge außer Gästen mit?",
     erklaerung: function (r) {
-      return "Ab Runde " + (r + 1) + " landen mehr Flugzeuge: Tourismus und Wirtschaft wachsen, deine Einnahmen " +
-        "steigen, und mehr Gäste hinterlassen mehr Müll am Strand. Die Flugzeuge belasten das Klima, und ihr Lärm " +
+      return "Ab Runde " + (r + 1) + " landen mehr Flugzeuge: Tourismus und Wirtschaft wachsen, und Landeentgelte " +
+        "bringen 400 € pro Runde in die Kasse. Die Flugzeuge belasten das Klima und damit das Meer, und ihr Lärm " +
         "stört Anwohner, Seehunde und Rastvögel: Der Richtwert der Akzeptanz liegt dauerhaft um 3 Punkte " +
         "niedriger, der der Artenvielfalt um 2.";
     }
@@ -347,13 +347,14 @@ export const MASSNAHMEN = [
     id: "fischmarkt", saeule: "oekonomie",
     name: "Regionale Fischvermarktung",
     beschreibung: "Fischer verkaufen ihren Fang direkt an Restaurants und auf einem Markt im Hafen, zu besseren Preisen.",
-    kosten: 2000,
+    kosten: 2000, laufendeKosten: 150,
     akzeptanz: 2,
     wirkungen: [{ ab: 1, wirkung: { wirtschaft: 3, druckFischerei: -2 } }],
     teaser: "Wer seinen Fisch direkt und teurer verkauft, muss vielleicht weniger fangen. Kaufen die Kunden mit?",
     erklaerung: function (r) {
       return "Ab Runde " + (r + 1) + " verdienen die Fischer pro Kilo mehr. Die Wirtschaft wächst leicht, und " +
-        "weil sich kleinere Fänge lohnen, sinkt die Belastung durch Fischerei etwas.";
+        "weil sich kleinere Fänge lohnen, sinkt die Belastung durch Fischerei etwas. Markthalle und Kühlung " +
+        "kosten 150 € pro Runde.";
     }
   },
   {
@@ -490,12 +491,13 @@ export const MASSNAHMEN = [
     beschreibung: "Fischer, Forschung und Naturschutz erfassen gemeinsam Fangdaten und vereinbaren freiwillige Schonzeiten.",
     kosten: 2500,
     akzeptanz: 4,
-    wirkungen: [{ ab: 1, wirkung: { druckFischerei: -2, wirtschaft: 1 } }],
+    wirkungen: [{ ab: 1, wirkung: { druckFischerei: -2, wirtschaft: -1 } }],
     teaser: "Fischer kennen das Meer am besten. Was passiert, wenn sie mitentscheiden dürfen, statt nur Auflagen zu bekommen?",
     erklaerung: function (r) {
       return "Die Akzeptanz steigt sofort um 4 Punkte. Ab Runde " + (r + 1) + " sinkt die Belastung durch " +
         "Fischerei dauerhaft etwas, weil sich die Beteiligten an Absprachen halten, die sie selbst " +
-        "mitgestaltet haben. Beteiligung ersetzt keine Schutzgebiete, macht sie aber leichter durchsetzbar.";
+        "mitgestaltet haben. In den Schonzeiten fangen die Betriebe weniger: Die Wirtschaft sinkt leicht. " +
+        "Beteiligung ersetzt keine Schutzgebiete, macht sie aber leichter durchsetzbar.";
     }
   }
 ];
