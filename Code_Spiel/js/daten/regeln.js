@@ -40,7 +40,7 @@ export const TOURISMUS_BEZUG = 60;
 
 // Regionalflughafen: Mit false verschwindet er ganz aus dem Spiel (Karte, Maßnahmen, Anliegen, Quiz, Texte).
 // Seine Maßnahmen ersetzt im Angebotsplan die zweite Angabe von flug(…), seine Belastung zählt zur Erwärmung.
-export const FLUGHAFEN_AKTIV = false;
+export const FLUGHAFEN_AKTIV = true;
 function flug(id, ersatz) {
   return FLUGHAFEN_AKTIV ? id : ersatz;
 }
