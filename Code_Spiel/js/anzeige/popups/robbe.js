@@ -3,10 +3,11 @@
 // ==========================================================
 
 import { KENNZAHL_NAMEN, MUELL_SCHWELLE, ROBBE_RUNDEN, SAEULEN } from "../../daten/regeln.js";
-import { kennzahlPunkte, kursGrad, kursSoll } from "../../modell/bewertung.js";
+import { kennzahlPunkte, kursGrad, kursSoll, zielFenster } from "../../modell/bewertung.js";
 import { muellGleichgewicht } from "../../modell/simulation.js";
 import { zustand } from "../../modell/zustand.js";
 import { el, zahl } from "../../werkzeuge.js";
+import { wertVon, ZIELWERTE } from "../zielwerte.js";
 import { markerAnzeigen } from "../marker.js";
 import { namenListe } from "../massnahmen.js";
 import { popupOeffnen, popupSchliessen } from "./popup.js";
@@ -125,6 +126,16 @@ function robbeStand(s) {
     if (imPlan.length) {
       html += '<p class="klein">Im Plan: ' + namenListe(imPlan.map(function (k) { return k.name; })) + ".</p>";
     }
+  }
+  // Letzte Meldung vor den Zielrunden: Was fehlt noch zum Ziel? (Kurs und Mindestwert sind nicht dasselbe)
+  if (zustand.runde === zielFenster().von - 1) {
+    // Strandmüll zählt im Schnitt der Zielrunden; die Prognose oben sagt, ob das Beschlossene dafür reicht
+    const fehlt = ZIELWERTE.filter(function (k) { return !k.erfuellt(wertVon(zustand, k.id)); });
+    html += '<p class="robbe-ziel"><strong>Ab Runde ' + zielFenster().von + " zählt das Ziel.</strong> " + (fehlt.length
+      ? "Noch nicht im Ziel: " + namenListe(fehlt.map(function (k) {
+          return k.name + " " + wertVon(zustand, k.id) + k.einheit + " (" + k.zielText + ")";
+        })) + ". Maßnahmen wirken oft erst nach ein bis zwei Runden: jetzt handeln."
+      : "Alle Werte liegen im Ziel. Halte sie dort.") + "</p>";
   }
   html += '<p class="robbe-prognose">Prognose Strandmüll: Mit allem, was du bisher beschlossen hast, pendelt er sich bei ' +
     "etwa <strong>" + zahl(gleichgewicht) + " Teilen</strong> ein. " +

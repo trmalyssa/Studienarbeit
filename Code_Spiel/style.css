@@ -893,6 +893,23 @@ button {
   color: var(--tinte-3);
 }
 
+.rundenwertung {
+  margin: -4px 0 10px;
+  font-size: 0.86rem;
+  color: var(--tinte-2);
+}
+
+.ziel-verfehlt { font-weight: 600; color: var(--rot); }
+
+.robbe-ziel {
+  margin-top: 10px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  background: #FDEDE3;
+  border-left: 4px solid var(--orange);
+  border-radius: 6px;
+}
+
 .robbe-prognose,
 .muell-prognose {
   margin-top: 10px;
@@ -1071,6 +1088,9 @@ button {
   width: min(var(--fenster-breite), calc(100% - 2 * var(--abstand)));
   max-height: calc(100% - 2 * var(--abstand));
 }
+
+/* Offen immer gleich hoch, damit die Oberkante beim Wechsel der Reiter nicht springt */
+.massnahmen-fenster:not(.zu) { height: min(640px, calc(100% - 2 * var(--abstand))); }
 
 .fenster-kopf {
   display: flex;
@@ -1423,6 +1443,8 @@ button {
 
 .wirkung-gut { color: #1E6B40; background: #E3F2E8; }
 .wirkung-schlecht { color: #A12E25; background: #FBE7E5; }
+
+.massnahme-merkmale .merkmal-kosten { color: #A12E25; background: #FBE7E5; }
 
 /* „letzte Gelegenheit“: hebt den Zeitdruck hervor */
 .massnahme-merkmale .merkmal-zeit {
@@ -2572,7 +2594,6 @@ p + .info-tabelle { margin-top: 10px; }
 }
 
 .vb-zeile.fertig .vb-diff,
-.vb-budget .vb-diff { opacity: 1; }
 
 .vb-balken { margin-bottom: 10px; }
 
@@ -2651,13 +2672,6 @@ p + .info-tabelle { margin-top: 10px; }
 .vb-posten.neutral strong { color: var(--tinte-2); }
 .vb-posten.aktiv { border-color: var(--tinte); background: var(--flaeche); }
 
-
-.vb-budget {
-  padding-top: 8px;
-  border-top: 1px solid var(--linie);
-}
-
-.vb-budget .vb-kopf { margin-bottom: 0; }
 
 .vb-legende {
   display: flex;
@@ -3197,6 +3211,7 @@ details[open] > summary .bericht-pfeil { transform: rotate(180deg); }
   }
   .zustand-fenster { order: 3; }
   .massnahmen-fenster { order: 4; }
+  .massnahmen-fenster:not(.zu) { height: auto; }
   .massnahmen-liste { overflow: visible; }
   .marke-name { display: inline; }
   .bilanz { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -12,12 +12,15 @@ import { begrenzen, el, runden1, zahl } from "../../werkzeuge.js";
 import { popupOeffnen } from "./popup.js";
 
 // ---------- Endauswertung ----------
-// Bewertungstext: zuerst zählt, ob das Ziel erreicht wurde, dann wie gut gespielt wurde
-function bewertungsText(ergebnis, erreicht) {
+// Bewertungstext: zuerst zählt, ob das Ziel erreicht wurde, dann wie gut gespielt wurde.
+// Liegt das Wissen deutlich unter der Nachhaltigkeit, sagt der Text, woher die Punkte fehlen.
+function bewertungsText(ergebnis, erreicht, nachhaltigkeit, wissen) {
   const wert = runden1(ergebnis);
+  const wissenFehlt = wissen !== null && wissen < 60 && nachhaltigkeit >= 80;
   if (!erreicht) return wert >= 80 ? "Gut gespielt, aber das Ziel knapp verfehlt." : "Ziel verfehlt. Probier es gleich noch einmal!";
   if (wert >= 100) return "Perfekt!! Ziel erreicht, alles richtig umgesetzt.";
   if (wert >= 90) return "Ziel erreicht, fast perfekt!";
+  if (wissenFehlt) return "Ziel erreicht. Beim Quiz ist noch Luft nach oben.";
   if (wert >= 80) return "Ziel erreicht. Gut gemacht!";
   return "Ziel erreicht, aber mit Wackeln.";
 }
@@ -26,7 +29,7 @@ function bewertungsText(ergebnis, erreicht) {
 function zielHtml(ziel) {
   const f = zielFenster();
   if (ziel.erreicht) {
-    return '<p class="ergebnis-ziel">In Runde ' + f.von + " bis " + f.bis + " lagen alle Werte im Zielbereich.</p>";
+    return '<p class="ergebnis-ziel">In Runde ' + f.von + " bis " + f.bis + " hast du das Ziel gehalten.</p>";
   }
   return '<ul class="ergebnis-ziel">' + ziel.details.filter(function (d) { return !d.erfuellt; }).map(function (d) {
     const runden = d.verfehlt.map(function (v) { return v.runde; });
@@ -84,7 +87,7 @@ export function auswertungZeigen() {
   html += '<div class="ergebnis ' + (ziel.erreicht ? "ergebnis-ok" : "ergebnis-offen") + '">' +
     '<div class="ergebnis-score"><span class="ergebnis-zahl">' + zahl(ende, 1) + "</span>" +
     '<span class="ergebnis-einheit">Endergebnis von 100</span></div>' +
-    '<div class="ergebnis-text"><p class="ergebnis-titel">' + bewertungsText(ende, ziel.erreicht) + "</p>" +
+    '<div class="ergebnis-text"><p class="ergebnis-titel">' + bewertungsText(ende, ziel.erreicht, nachhaltigkeit, wissen) + "</p>" +
     zielHtml(ziel) +
     '<p class="ergebnis-teile">Nachhaltigkeit <strong>' + zahl(nachhaltigkeit, 1) + "</strong> × " +
     Math.round((1 - WISSEN_ANTEIL) * 100) + " % + Wissen <strong>" + (wissen === null ? "–" : zahl(wissen, 1)) +

@@ -195,7 +195,7 @@ export function massnahmenAnzeigen() {
     gruppe.hidden = !aktiv;
     const kopf = elementBauen("div", "saeule-kopf");
     if (s.id === "oeko" && !z.beendet) kopf.innerHTML = bereichEtikettHtml(region);
-    kopf.appendChild(elementBauen("p", "saeule-untertitel", s.untertitel));
+    else kopf.appendChild(elementBauen("p", "saeule-untertitel", s.untertitel));
     gruppe.appendChild(kopf);
 
     const stapel = elementBauen("div", "saeule-optionen");
@@ -209,8 +209,9 @@ export function massnahmenAnzeigen() {
       stapel.appendChild(elementBauen("p", "gruppe-notiz", "Bereits umgesetzt: " +
         erledigt.map(function (m) { return m.name; }).join(", ") + "."));
     }
-    if (!optionen.length) {
-      stapel.appendChild(elementBauen("p", "gruppe-notiz", "Alle Maßnahmen dieser Runde sind bereits umgesetzt."));
+    if (!optionen.length && !erledigt.length) {
+      stapel.appendChild(elementBauen("p", "gruppe-notiz",
+        "Hier steht nichts mehr zur Wahl: Neue Maßnahmen würden erst nach Spielende wirken."));
     }
     stapel.appendChild(zurueckKarte(s));
     gruppe.appendChild(stapel);
@@ -230,7 +231,7 @@ function zeitMerkmal(z, m, status, gewaehlt) {
     return { text: "letzte Gelegenheit", art: "zeit",
       erklaerung: "Letzte Gelegenheit: Nach dieser Runde steht die Maßnahme bis zum Spielende nicht mehr zur Wahl." };
   }
-  if (wieder > z.runde + 1) return { text: "wieder in Runde " + wieder };
+  if (wieder > z.runde + 1) return { text: "nächste Chance: Runde " + wieder };
   return null;
 }
 
@@ -294,11 +295,11 @@ function massnahmeKarte(m) {
 
   const merkmale = [];
   if (m.laufendeKosten) {
-    merkmale.push({ text: "+" + euro(m.laufendeKosten) + "/Runde",
+    merkmale.push({ text: "Folgekosten " + euro(m.laufendeKosten) + "/Runde", art: "kosten",
       erklaerung: "Folgekosten: Nach der Umsetzung kostet die Maßnahme jede Runde " + euro(m.laufendeKosten) + "." });
   }
   if (m.wiederholbar) {
-    merkmale.push({ text: "wiederholbar",
+    merkmale.push({ text: m.kostenAnstieg ? "wiederholbar, jedes Mal teurer" : "wiederholbar",
       erklaerung: "Wiederholbar: Du kannst die Maßnahme mehrmals umsetzen." +
         (m.kostenAnstieg ? " Jede weitere Umsetzung kostet zurzeit " + euro(aufschlagBerechnen(z, m)) + " mehr." : "") });
   }

@@ -39,7 +39,7 @@ export const ZIELWERTE = [
   prozentWert("artenvielfalt", "Artenvielfalt", "Arten", "oeko"),
   {
     id: "strandmuell", name: "Strandmüll", kurz: "Müll", saeule: "oeko", einheit: " Teile", hoeherBesser: false,
-    zielText: "im Schnitt unter " + MUELL_SCHWELLE + " Teile",
+    zielText: "im Schnitt unter " + MUELL_SCHWELLE + " Teilen",
     marke: muellProzent(MUELL_SCHWELLE),
     breite: muellProzent,
     farbe: function (x) { return x < MUELL_SCHWELLE ? AMPEL.gruen : x < 3 * MUELL_SCHWELLE ? AMPEL.gelb : AMPEL.rot; },

@@ -6,6 +6,7 @@ import { massnahmeFinden } from "../../daten/massnahmen.js";
 import { PERSONEN } from "../../daten/personen.js";
 import { SAEULEN } from "../../daten/regeln.js";
 import { bereichName } from "../../modell/runde.js";
+import { kostenBerechnen } from "../../modell/simulation.js";
 import { zustand } from "../../modell/zustand.js";
 import { el } from "../../werkzeuge.js";
 import { figurSvg, markerAnzeigen } from "../marker.js";
@@ -20,7 +21,9 @@ function anliegenPassendHtml(a) {
   if (!a.wunsch) return "";
   const m = massnahmeFinden(a.wunsch);
   const saeule = SAEULEN.find(function (s) { return s.id === m.saeule; });
-  return "Passt zu einer Maßnahme dieser Runde: <strong>" + m.name + "</strong> (" + saeule.name + ")";
+  const zuTeuer = kostenBerechnen(zustand, m) > zustand.budget;
+  return "Passt zu einer Maßnahme dieser Runde: <strong>" + m.name + "</strong> (" + saeule.name + ")" +
+    (zuTeuer ? ". Dafür reicht dein Budget gerade nicht." : "");
 }
 
 // Öffnet das Anliegen. Es lässt sich nur einmal öffnen.

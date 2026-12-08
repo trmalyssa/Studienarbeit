@@ -3,7 +3,7 @@
 // ==========================================================
 
 import { MUELL_ABTRAG, MUELL_SCHWELLE, QUELLEN, RUNDEN } from "../daten/regeln.js";
-import { zielFenster } from "../modell/bewertung.js";
+import { zielFenster, zielZwischenstand } from "../modell/bewertung.js";
 import { aktuellesLevel, muellGleichgewicht } from "../modell/simulation.js";
 import { zustand } from "../modell/zustand.js";
 import { begrenzen, el, euro, zahl } from "../werkzeuge.js";
@@ -36,7 +36,8 @@ function kopfleisteAnzeigen() {
   el("anzeigeRunde").textContent = runde;
   el("anzeigeLevel").textContent = z.beendet
     ? "Spiel beendet"
-    : "Level " + aktuellesLevel(runde).nr + ": " + aktuellesLevel(runde).name;
+    : "Level " + aktuellesLevel(runde).nr + ": " + aktuellesLevel(runde).name +
+      (aktuellesLevel(runde).kostenFaktor < 1 ? " · Preise −" + Math.round((1 - aktuellesLevel(runde).kostenFaktor) * 100) + " %" : "");
 
   const leiste = el("rundenLeiste");
   leiste.innerHTML = "";
@@ -54,6 +55,29 @@ function kopfleisteAnzeigen() {
   const budget = el("anzeigeBudget");
   budget.textContent = euro(z.budget);
   budget.classList.toggle("im-minus", z.budget < 0);
+}
+
+// Zeile unter den Balken: vor Runde 10 der Stand der sechs Werte, danach ehrlich, ob das Ziel noch zu halten ist
+function zielStandHtml(z, erfuellt) {
+  const f = zielFenster();
+  const zw = zielZwischenstand(z);
+  if (zw.verfehlt.length) {
+    const v = zw.verfehlt[0];
+    return '<span class="ziel-verfehlt">Ziel verfehlt: Runde ' + v.runde + ", " + zielwertName(v.ziel.id) + " " + v.wert + "</span>";
+  }
+  const kopf = "Ziel in Runde " + f.von + "–" + f.bis + ": <strong>" + erfuellt + " von " + ZIELWERTE.length + "</strong> erfüllt";
+  if (!zw.gespielt) return kopf;
+  // Strandmüll zählt im Schnitt der Zielrunden: zeigen, wie viel in den übrigen Runden noch erlaubt ist
+  if (!zw.rest) return kopf;
+  const runden = zw.rest === 1 ? "Runde " + f.bis : "Runde " + (f.bis - zw.rest + 1) + "–" + f.bis + " im Schnitt";
+  if (zw.muellHoechstens < 0) return kopf + '<br><span class="ziel-verfehlt">Strandmüll-Schnitt nicht mehr erreichbar</span>';
+  const text = "Strandmüll in " + runden + " höchstens " + zw.muellHoechstens + " Teile";
+  return kopf + "<br>Bisher gehalten. " + (z.strandmuell > zw.muellHoechstens
+    ? '<span class="ziel-verfehlt">' + text + "</span>" : text);
+}
+
+function zielwertName(id) {
+  return ZIELWERTE.find(function (k) { return k.id === id; }).name;
 }
 
 // Ein offenes Strandmüll-Pop-up rechnet nach jeder Runde neu
@@ -152,8 +176,7 @@ function kennzahlenAnzeigen() {
     el("wert-" + k.id).innerHTML = trendHtml(z.trend[k.id], k.hoeherBesser) + "<strong>" + zahl(wert) + k.einheit + "</strong>" +
       '<span class="ziel-haken" aria-label="' + (ok ? "Ziel erfüllt" : "Ziel nicht erfüllt") + '">' + (ok ? "✓" : "") + "</span>";
   });
-  el("zielStand").innerHTML = "Ziel in Runde " + zielFenster().von + "–" + zielFenster().bis + ": <strong>" + erfuellt +
-    " von " + ZIELWERTE.length + "</strong> erfüllt";
+  el("zielStand").innerHTML = zielStandHtml(z, erfuellt);
   // eingeklappt: Kurzname, Ampelpunkt und Wert
   el("kennzahlenKurz").innerHTML = ZIELWERTE.map(function (k) {
     const wert = wertVon(z, k.id);

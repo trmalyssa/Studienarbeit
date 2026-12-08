@@ -6,6 +6,7 @@ import { massnahmeFinden } from "../../daten/massnahmen.js";
 import {
   KENNZAHLEN, MUELL_SCHWELLE
 } from "../../daten/regeln.js";
+import { hinterDemKurs } from "../../modell/bewertung.js";
 import { zustand } from "../../modell/zustand.js";
 import { begrenzen, el, euro, vorzeichen, zahl } from "../../werkzeuge.js";
 import { muellProzent, zielwert } from "../zielwerte.js";
@@ -32,7 +33,8 @@ export function berichtZeigen(bericht) {
   html += wirkungenHtml(bericht);
 
   // Veränderungen: Balken wie im Spiel, die von „vorher“ nach „jetzt“ wandern
-  html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' + veraenderungHtml(bericht) +
+  html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' + rundenwertungHtml(bericht.nachher) +
+    veraenderungHtml(bericht) +
     '<p class="vb-legende"><span><span class="ziel-strich" aria-hidden="true"></span>Mindestwert</span>' +
     '<span><span class="vb-richtwert-zeichen" aria-hidden="true"></span>Richtwert: dorthin bewegt sich der Wert</span>' +
     '<span><span class="vb-vorher-zeichen" aria-hidden="true"></span>Stand vorher</span></p></section>';
@@ -54,8 +56,19 @@ export function berichtZeigen(bericht) {
 // Wirkungen, die in dieser Runde begonnen oder geendet haben: die Ursachen der Veränderungen
 function wirkungenHtml(bericht) {
   let html = "";
-  if (bericht.neuWirksam.length || bericht.ausgelaufen.length) {
+  // Sofortwirkungen der Beschlüsse dieser Runde (Akzeptanz, Reinigung), damit jeder Sprung eine Ursache hat
+  const sofort = bericht.entscheidungen.filter(function (e) {
+    return e.massnahme && (e.massnahme.akzeptanz || e.massnahme.reinigung);
+  });
+  if (bericht.neuWirksam.length || bericht.ausgelaufen.length || sofort.length) {
     html += '<section class="bericht-block"><h3>Wirkungen</h3><ul class="liste-kompakt">';
+    sofort.forEach(function (e) {
+      const m = e.massnahme;
+      html += "<li><strong>Sofort: " + m.name + ".</strong> " + [
+        m.akzeptanz ? "Akzeptanz " + vorzeichen(m.akzeptanz) : "",
+        m.reinigung ? Math.round(m.reinigung * 100) + " % des Strandmülls eingesammelt" : ""
+      ].filter(Boolean).join(", ") + ".</li>";
+    });
     bericht.neuWirksam.forEach(function (e) {
       html += "<li><strong>Wirkt ab jetzt: " + e.titel + "</strong> (beschlossen in Runde " + e.beschlossen + "). " +
         e.text + ".</li>";
@@ -71,7 +84,18 @@ function wirkungenHtml(bericht) {
   return html;
 }
 
-// Geld einer Runde: Was ging raus, was kam rein? Erklärt die Budgetzeile im Bericht.
+// Rundenwertung: Punkte der Runde und welche Kennzahl hinter dem Sollkurs lag (der Kurs steigt bis Runde 10
+// auf die Mindestwerte des Ziels)
+function rundenwertungHtml(s) {
+  const hinten = hinterDemKurs(s);
+  return '<p class="rundenwertung">Rundenwertung <strong>' + zahl(s.score, 1) + " von 100</strong>" + (hinten.length
+    ? " · hinter dem Kurs: " + hinten.map(function (k) {
+        return k.name + " " + zahl(k.wert) + k.einheit + " (" + (k.hoeher ? "Soll " : "Soll höchstens ") + zahl(k.soll) + k.einheit + ")";
+      }).join(", ")
+    : " · alle Werte auf Kurs") + "</p>";
+}
+
+// Geld einer Runde: Was ging raus, was kam rein?
 function geldHtml(bericht) {
   const ein = bericht.einnahmen;
   const zeile = function (text, betrag, klasse) {
@@ -86,8 +110,11 @@ function geldHtml(bericht) {
     "−" + euro(ein.laufend.summe));
   const saldo = ein.summe - bericht.ausgaben;
   rows += zeile("Veränderung des Budgets", (saldo >= 0 ? "+" : "−") + euro(Math.abs(saldo)), "summe-zeile");
-  return '<details class="bericht-block aufklapp-block bericht-geld"><summary><h3>Geld dieser Runde</h3>' +
-    '<span class="bericht-geld-saldo">' + (saldo >= 0 ? "+" : "−") + euro(Math.abs(saldo)) + "</span>" +
+  // Kopfzeile: Budget vorher → nachher; die Aufschlüsselung klappt per ▼ auf
+  return '<details class="bericht-block aufklapp-block bericht-geld"><summary><h3>Budget</h3>' +
+    '<span class="bericht-geld-saldo"><span class="vb-alt">' + euro(bericht.vorher.budget) + "</span> → " +
+    euro(bericht.nachher.budget) + ' <span class="' + (saldo >= 0 ? "trend-gut" : "trend-schlecht") + '">' +
+    (saldo >= 0 ? "+" : "−") + euro(Math.abs(saldo)) + "</span></span>" +
     '<span class="bericht-pfeil" aria-hidden="true">▼</span></summary>' +
     '<table class="info-tabelle"><tbody>' + rows + "</tbody></table></details>";
 }
@@ -177,15 +204,6 @@ function veraenderungHtml(bericht) {
     return '<span class="vb-posten ' + p.art + '" data-posten="' + i + '"><strong>' + text + "</strong>" +
       p.titel + "</span>";
   }).join("") + "</div>";
-
-  // Budget: ohne Balken
-  const bDiff = n.budget - v.budget;
-  html += '<div class="vb-zeile vb-budget"><div class="vb-kopf">' +
-    '<span class="vb-name">Budget</span>' +
-    '<span class="vb-werte"><span class="vb-alt">' + euro(v.budget) + "</span>" +
-    '<span class="vb-pfeil" aria-hidden="true">→</span><strong>' + euro(n.budget) + "</strong>" +
-    '<span class="vb-diff ' + (bDiff === 0 ? "" : bDiff > 0 ? "trend-gut" : "trend-schlecht") + '">' +
-    (bDiff >= 0 ? "+" : "−") + euro(Math.abs(bDiff)) + "</span></span></div></div>";
 
   return html + "</div>";
 }

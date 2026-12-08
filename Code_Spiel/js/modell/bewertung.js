@@ -4,7 +4,7 @@
 
 import { massnahmeFinden } from "../daten/massnahmen.js";
 import {
-  KENNZAHL_NAMEN, KURS, KURS_TOLERANZ, RUNDEN, SAEULEN, SAEULEN_KENNZAHLEN, SAEULEN_SCHWAECHSTE,
+  KENNZAHL_NAMEN, KURS, KURS_TOLERANZ, MUELL_SCHWELLE, RUNDEN, SAEULEN, SAEULEN_KENNZAHLEN, SAEULEN_SCHWAECHSTE,
   WISSEN_ANTEIL, ZIEL_RUNDEN, ZIELE
 } from "../daten/regeln.js";
 import { begrenzen, runden1, vorzeichen } from "../werkzeuge.js";
@@ -91,6 +91,11 @@ export function gesamtScore(z) {
   const summe = gespielt.reduce(function (a, s) { return a + rundenGewicht(s.runde) * s.score; }, 0);
   const gewicht = gespielt.reduce(function (a, s) { return a + rundenGewicht(s.runde); }, 0);
   return runden1(summe / gewicht);
+}
+
+// Alle Kennzahlen, die in einer Momentaufnahme hinter dem Sollkurs liegen (für die Rundenwertung im Bericht)
+export function hinterDemKurs(s) {
+  return SAEULEN.reduce(function (liste, sa) { return liste.concat(rueckstaende(s, sa.id)); }, []);
 }
 
 // Kennzahlen einer Säule, die in einer Momentaufnahme hinter dem Sollkurs liegen
@@ -236,6 +241,24 @@ export function endScore(z) {
   if (n === null) return null;
   if (w === null) return n;
   return runden1((1 - WISSEN_ANTEIL) * n + WISSEN_ANTEIL * w);
+}
+
+// Zwischenstand während der Zielrunden: Welche Bedingung ist in einer schon gespielten Zielrunde verfehlt?
+// Der Strandmüll zählt im Schnitt; solange noch Zielrunden fehlen, ist er nur ein Zwischenwert.
+export function zielZwischenstand(z) {
+  const gespielt = z.verlauf.filter(function (s) { return s.runde > RUNDEN - ZIEL_RUNDEN; });
+  const verfehlt = [];
+  ZIELE.forEach(function (ziel) {
+    if (ziel.pruefenGesamt) return;
+    const s = gespielt.find(function (x) { return !ziel.pruefen(x); });
+    if (s) verfehlt.push({ runde: s.runde, ziel: ziel, wert: ziel.wert(s) });
+  });
+  // Strandmüll zählt im Schnitt: Wie viele Teile dürfen es in den restlichen Zielrunden höchstens sein?
+  const summe = gespielt.reduce(function (a, s) { return a + s.strandmuell; }, 0);
+  const rest = ZIEL_RUNDEN - gespielt.length;
+  const muellHoechstens = rest > 0 ? Math.ceil((MUELL_SCHWELLE * ZIEL_RUNDEN - summe) / rest) - 1 : null;
+  const muellSchnitt = gespielt.length ? summe / gespielt.length : null;
+  return { gespielt: gespielt.length, rest: rest, verfehlt: verfehlt, muellSchnitt: muellSchnitt, muellHoechstens: muellHoechstens };
 }
 
 // Prüft die Mindestbedingungen in den letzten ZIEL_RUNDEN Runden

@@ -35,7 +35,9 @@ function einfuehrungSeiten() {
     },
     {
       titel: "Befreie die Küste von Müll",
-      html: '<div class="seekarte minikarte" role="img" aria-label="Die Karte deiner Region: Erst liegt überall Müll, ' +
+      html: "<p>Zu Spielbeginn liegen rund 250 Müllteile auf 100 m Strand. In Runde 10 bis 12 sollen es im Schnitt " +
+        "unter " + MUELL_SCHWELLE + " sein.</p>" +
+        '<div class="seekarte minikarte" role="img" aria-label="Die Karte deiner Region: Erst liegt überall Müll, ' +
         'dann wird sie sauber, bis nur noch drei Teile übrig sind.">' +
         eigeneIds(seekarteSvg(zustand, { x: MINIKARTE[0], y: MINIKARTE[1], b: MINIKARTE[2], h: MINIKARTE[3] }), "mini-") +
         "</div>",
