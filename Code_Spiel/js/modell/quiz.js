@@ -2,11 +2,13 @@
 // QUIZ: Fragen auswählen und Antworten werten
 // ==========================================================
 
+import { FLUGHAFEN_AKTIV } from "../daten/regeln.js";
 import { FRAGEN, INFOPUNKTE } from "../daten/wissen.js";
 
 // ---------- Quiz ----------
+// Fragen mit flughafen: true gibt es nur, wenn der Flughafen im Spiel ist
 export function quizFuerRunde(runde) {
-  return FRAGEN.filter(function (f) { return f.runde === runde; });
+  return FRAGEN.filter(function (f) { return f.runde === runde && (FLUGHAFEN_AKTIV || !f.flughafen); });
 }
 
 // Abschlussquiz: eine Frage zu jedem freiwilligen Infopunkt mit Bezug zum Spiel (ab Runde 2, ohne Bonuswissen)

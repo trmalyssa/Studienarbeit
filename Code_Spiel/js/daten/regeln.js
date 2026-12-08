@@ -38,10 +38,17 @@ export const MUELL_ABTRAG = 0.5;       // Anteil des Bestands, den Wellen, Wind 
 export const EINTRAG_GRUND = { strand: 15, meer: 12.5, land: 15.5 };
 export const TOURISMUS_BEZUG = 60;
 
+// Regionalflughafen: Mit false verschwindet er ganz aus dem Spiel (Karte, Maßnahmen, Anliegen, Quiz, Texte).
+// Seine Maßnahmen ersetzt im Angebotsplan die zweite Angabe von flug(…), seine Belastung zählt zur Erwärmung.
+export const FLUGHAFEN_AKTIV = false;
+function flug(id, ersatz) {
+  return FLUGHAFEN_AKTIV ? id : ersatz;
+}
+
 // Belastungen der Meeresgesundheit (Punkte, die vom Höchstwert 100 abgehen).
 // Die Erwärmung hat zwei Anteile: klima (Industrie und Energie, der Windpark senkt ihn) und flug (der
 // Regionalflughafen). Sie sind getrennt, weil ein Windpark keine Flugzeuge sauberer macht.
-export const DRUCK_START = { wasser: 7, fischerei: 6, klima: 2, flug: 1 };
+export const DRUCK_START = { wasser: 7, fischerei: 6, klima: FLUGHAFEN_AKTIV ? 2 : 3, flug: FLUGHAFEN_AKTIV ? 1 : 0 };
 // Gegenspieler der Ökologie: Wachstum belastet das Meer. Für jeden Punkt über diesen Grenzen
 // kommt Belastung durch Abwasser, Schiffsverkehr und Küstenbebauung dazu.
 export const WACHSTUM_GRENZE = { tourismus: 60, wirtschaft: 58 };
@@ -88,19 +95,44 @@ export const REGIONEN_FOLGE = ["strand", "meer", "land"];
 // - Ökologie folgt dem Bereich der Runde (Strand → Meer → Land), jede Maßnahme kommt zwei- bis dreimal.
 // - Ökonomie mischt in jeder Runde Wachstum (mit Nebenwirkungen) und grünere Wege.
 // - Soziales wechselt im Takt von sechs Runden, jede Maßnahme kommt sechsmal.
+// - flug(Flughafen-Maßnahme, Ersatz): Ohne Flughafen steht der Ersatz im Angebot (siehe FLUGHAFEN_AKTIV).
 export const ANGEBOT_PLAN = [
-  /* 1 Strand */ { oeko: ["schilder", "kontrollen", "brutschutz"],        oekonomie: ["kreuzfahrt", "quoten", "fischmarkt"],      sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
-  /* 2 Meer   */ { oeko: ["netzrueckgabe", "schutzgebiet", "flugrouten"], oekonomie: ["flugverkehr", "gewerbe", "oekotourismus"], sozial: ["buergerdialog", "umweltbildung", "schallschutz"] },
-  /* 3 Land   */ { oeko: ["pfand", "muellfaenger", "abwasser"],           oekonomie: ["quoten", "windpark", "fischmarkt"],        sozial: ["umweltbildung", "schallschutz", "umstiegshilfe"] },
-  /* 4 Strand */ { oeko: ["schilder", "kontrollen", "strandreinigung"],   oekonomie: ["kreuzfahrt", "gewerbe", "hotels"],         sozial: ["schallschutz", "umstiegshilfe", "fischerkooperation"] },
-  /* 5 Meer   */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"], oekonomie: ["flugverkehr", "oekotourismus", "kurtaxe"], sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
-  /* 6 Land   */ { oeko: ["muellfaenger", "abwasser", "aue"],             oekonomie: ["co2ausgleich", "windpark", "fischmarkt"],  sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] },
-  /* 7 Strand */ { oeko: ["kontrollen", "brutschutz", "strandreinigung"], oekonomie: ["quoten", "hotels", "kurtaxe"],             sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
-  /* 8 Meer   */ { oeko: ["netzrueckgabe", "flugrouten", "hafenabfall"],  oekonomie: ["kreuzfahrt", "co2ausgleich", "oekotourismus"], sozial: ["buergerdialog", "umweltbildung", "schallschutz"] },
-  /* 9 Land   */ { oeko: ["pfand", "abwasser", "biokraftstoff"],          oekonomie: ["flugverkehr", "gewerbe", "windpark"],      sozial: ["umweltbildung", "schallschutz", "umstiegshilfe"] },
-  /* 10 Strand*/ { oeko: ["schilder", "brutschutz", "strandreinigung"],   oekonomie: ["quoten", "fischmarkt", "kurtaxe"],         sozial: ["schallschutz", "umstiegshilfe", "fischerkooperation"] },
-  /* 11 Meer  */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"], oekonomie: ["co2ausgleich", "hotels", "oekotourismus"], sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
-  /* 12 Land  */ { oeko: ["muellfaenger", "biokraftstoff", "aue"],        oekonomie: ["kreuzfahrt", "flugverkehr", "gewerbe"],    sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] }
+  /* 1 Strand */ { oeko: ["schilder", "kontrollen", "brutschutz"],
+                   oekonomie: ["kreuzfahrt", "quoten", "fischmarkt"],
+                   sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
+  /* 2 Meer   */ { oeko: ["netzrueckgabe", "schutzgebiet", flug("flugrouten", "selektivfang")],
+                   oekonomie: [flug("flugverkehr", "kreuzfahrt"), "gewerbe", "oekotourismus"],
+                   sozial: ["buergerdialog", "umweltbildung", flug("schallschutz", "fischerkooperation")] },
+  /* 3 Land   */ { oeko: ["pfand", "muellfaenger", "abwasser"],
+                   oekonomie: ["quoten", "windpark", "fischmarkt"],
+                   sozial: ["umweltbildung", flug("schallschutz", "buergerdialog"), "umstiegshilfe"] },
+  /* 4 Strand */ { oeko: ["schilder", "kontrollen", "strandreinigung"],
+                   oekonomie: ["kreuzfahrt", "gewerbe", "hotels"],
+                   sozial: [flug("schallschutz", "umweltbildung"), "umstiegshilfe", "fischerkooperation"] },
+  /* 5 Meer   */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"],
+                   oekonomie: [flug("flugverkehr", "gewerbe"), "oekotourismus", "kurtaxe"],
+                   sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
+  /* 6 Land   */ { oeko: ["muellfaenger", "abwasser", "aue"],
+                   oekonomie: [flug("co2ausgleich", "quoten"), "windpark", "fischmarkt"],
+                   sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] },
+  /* 7 Strand */ { oeko: ["kontrollen", "brutschutz", "strandreinigung"],
+                   oekonomie: ["quoten", "hotels", "kurtaxe"],
+                   sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
+  /* 8 Meer   */ { oeko: ["netzrueckgabe", flug("flugrouten", "schutzgebiet"), "hafenabfall"],
+                   oekonomie: ["kreuzfahrt", flug("co2ausgleich", "fischmarkt"), "oekotourismus"],
+                   sozial: ["buergerdialog", "umweltbildung", flug("schallschutz", "aufraeumen")] },
+  /* 9 Land   */ { oeko: ["pfand", "abwasser", flug("biokraftstoff", "aue")],
+                   oekonomie: [flug("flugverkehr", "kreuzfahrt"), "gewerbe", "windpark"],
+                   sozial: ["umweltbildung", flug("schallschutz", "fischerkooperation"), "umstiegshilfe"] },
+  /* 10 Strand*/ { oeko: ["schilder", "brutschutz", "strandreinigung"],
+                   oekonomie: ["quoten", "fischmarkt", "kurtaxe"],
+                   sozial: [flug("schallschutz", "buergerdialog"), "umstiegshilfe", "fischerkooperation"] },
+  /* 11 Meer  */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"],
+                   oekonomie: [flug("co2ausgleich", "quoten"), "hotels", "oekotourismus"],
+                   sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
+  /* 12 Land  */ { oeko: ["muellfaenger", flug("biokraftstoff", "pfand"), "aue"],
+                   oekonomie: ["kreuzfahrt", flug("flugverkehr", "fischmarkt"), "gewerbe"],
+                   sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] }
 ];
 
 // Darstellung der Bereiche: eigene Farbe und eigenes Symbol, damit sofort klar ist,
@@ -115,7 +147,7 @@ export const BEREICH_STIL = {
 // In Runde 1 erklärt sie in einer Sprechblase, was als Nächstes zu tun ist.
 // Sie liegt links unten in der Ecke des sichtbaren Meeres (siehe robbeOrt).
 export const ROBBE_RUNDEN = [3, 6, 9];
-export const ROBBE_RAND = { links: 48, unten: 10 };    // Abstand des Fußpunkts zur Ecke in Bildschirmpunkten
+export const ROBBE_RAND = { links: 80, unten: 4 };     // Abstand des Fußpunkts zur Ecke in Bildschirmpunkten
 
 // Wissen: Anteil am Endergebnis
 export const WISSEN_ANTEIL = 0.2;        // Endergebnis = 80 % Nachhaltigkeit + 20 % Wissen

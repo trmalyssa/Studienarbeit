@@ -24,7 +24,7 @@
 //   Aufräumen, Wachstum gegen grüne Wirtschaft). Es gibt keine Pflicht-Maßnahme.
 // - GEGENSPIELER: Zu viele Gäste kosten Akzeptanz, mehr Gäste bringen mehr Müll,
 //   Schutz kostet oft Wirtschaft, Wachstum belastet oft das Meer. Der Flughafen
-//   bringt Gäste, aber auch Fluglärm und Klimabelastung.
+//   bringt Gäste, aber auch Fluglärm und Klimabelastung (nur mit FLUGHAFEN_AKTIV).
 // - Wissen: Infopunkte auf der Karte (Runde 1 Pflicht, danach freiwillig),
 //   Quiz am Rundenende und ein Abschlussquiz ergeben den Wissensscore.
 // - Endergebnis = 80 % Nachhaltigkeitsscore + 20 % Wissensscore.

@@ -3,12 +3,12 @@
 // ==========================================================
 
 import { INFOPUNKT_PFLICHT_RUNDE, INFOPUNKTE } from "../../daten/wissen.js";
-import { bereichName, infopunktGelesen, pflichtInfosOffen } from "../../modell/runde.js";
+import { bereichName, infopunktGelesen } from "../../modell/runde.js";
 import { zustand } from "../../modell/zustand.js";
 import { el, quelleLink } from "../../werkzeuge.js";
 import { seekarteAnzeigen } from "../karte/seekarte.js";
 import { markerAnzeigen } from "../marker.js";
-import { massnahmenFensterSetzen, rundenKnopfAnzeigen } from "../massnahmen.js";
+import { rundenKnopfAnzeigen } from "../massnahmen.js";
 import { popupOeffnen } from "./popup.js";
 
 // ---------- Infopunkt (Pop-up mit einem Fakt) ----------
@@ -26,11 +26,9 @@ export function infopunktOeffnen(id) {
     : "Merk dir das: Dazu kommt eine Frage im Abschlussquiz.";
   popupOeffnen("popupInfo", function () {
     const z = zustand;
-    const warOffen = pflichtInfosOffen(z).length > 0;
     if (!infopunktGelesen(z, id)) z.infopunkteGelesen.push(id);
     markerAnzeigen();
     rundenKnopfAnzeigen();
     seekarteAnzeigen();
-    if (warOffen && pflichtInfosOffen(z).length === 0) massnahmenFensterSetzen(true);
   });
 }

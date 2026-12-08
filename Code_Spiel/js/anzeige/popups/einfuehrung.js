@@ -2,7 +2,7 @@
 // POP-UP: Einführung
 // ==========================================================
 
-import { AKZEPTANZ_MINDEST, AMPEL, KENNZAHLEN, MUELL_SCHWELLE } from "../../daten/regeln.js";
+import { AKZEPTANZ_MINDEST, AMPEL, FLUGHAFEN_AKTIV, KENNZAHLEN, MUELL_SCHWELLE } from "../../daten/regeln.js";
 import { zielFenster } from "../../modell/bewertung.js";
 import { spielerName, zustand } from "../../modell/zustand.js";
 import { begrenzen, el, escapeHtml, zahl } from "../../werkzeuge.js";
@@ -22,8 +22,8 @@ function einfuehrungSeiten() {
       titel: "Willkommen, " + escapeHtml(spielerName) + "!",
       html:
         "<p>Du bist <strong>Küstenmanager:in</strong> einer Region an der Nordsee, direkt am Wattenmeer.</p>" +
-        "<p>Der Strand und das Meer sind hier stark mit Müll belastet. Außerdem setzen Abwasser, Fischerei und der Lärm des " +
-        "Flughafens den Tieren zu.</p>"
+        "<p>Der Strand und das Meer sind hier stark mit Müll belastet. Außerdem setzen Abwasser" +
+        (FLUGHAFEN_AKTIV ? ", Fischerei und der Lärm des Flughafens" : " und Fischerei") + " den Tieren zu.</p>"
     },
     {
       titel: "Dein Ziel: eine nachhaltige Küstenregion!",

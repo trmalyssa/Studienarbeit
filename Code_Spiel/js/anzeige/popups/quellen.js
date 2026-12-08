@@ -3,6 +3,7 @@
 // ==========================================================
 
 import { QUELLEN_FLUGVERKEHR, QUELLEN_MODELL } from "../../daten/massnahmen.js";
+import { FLUGHAFEN_AKTIV } from "../../daten/regeln.js";
 import { MEERESFAKTEN } from "../../daten/startbildschirm.js";
 import { FRAGEN, INFOPUNKTE } from "../../daten/wissen.js";
 import { el, escapeHtml, quelleLink } from "../../werkzeuge.js";
@@ -37,7 +38,7 @@ export function quellenZeigen() {
   html += "</ol>";
 
   html += "<h3>Quizfragen</h3><ol class=\"quellen-liste\">";
-  FRAGEN.filter(function (f) { return f.quelle; }).forEach(function (f) {
+  FRAGEN.filter(function (f) { return f.quelle && (FLUGHAFEN_AKTIV || !f.flughafen); }).forEach(function (f) {
     html += "<li><strong>" + escapeHtml(f.frage) + "</strong><br>" + quelleLink(f.quelle) + "</li>";
   });
   html += "</ol>" +
@@ -67,10 +68,12 @@ export function quellenZeigen() {
     "<p>Arten und Aussehen (" + escapeHtml(FISCH_ARTEN.map(function (a) { return a.name; }).join(", ")) + ") nach: " +
     '<a href="https://www.schutzstation-wattenmeer.de/wissen/tiere/fische/" target="_blank" rel="noopener noreferrer">' +
     "Schutzstation Wattenmeer, Fische der Nordsee</a></p>";
-  html += "<h3>Flughafen und Flugverkehr</h3><ul class=\"liste-kompakt\">" + QUELLEN_FLUGVERKEHR.map(function (q) {
-    return '<li>' + escapeHtml(q.thema) + ': <a href="' + escapeHtml(q.url) + '" target="_blank" rel="noopener noreferrer">' +
-      escapeHtml(q.name) + "</a></li>";
-  }).join("") + "</ul>";
+  if (FLUGHAFEN_AKTIV) {
+    html += "<h3>Flughafen und Flugverkehr</h3><ul class=\"liste-kompakt\">" + QUELLEN_FLUGVERKEHR.map(function (q) {
+      return '<li>' + escapeHtml(q.thema) + ': <a href="' + escapeHtml(q.url) + '" target="_blank" rel="noopener noreferrer">' +
+        escapeHtml(q.name) + "</a></li>";
+    }).join("") + "</ul>";
+  }
   html += '<p class="klein">Die Fakten zeigen den Stand der jeweiligen Quelle. Zahlen zu Beständen ändern ' +
     "sich mit jeder neuen Zählung.</p>";
   el("quellenInhalt").innerHTML = html;

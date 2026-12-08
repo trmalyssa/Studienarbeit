@@ -47,9 +47,9 @@ function bereichSymbolSvg(region) {
 // ---------- Maßnahmen-Fenster ----------
 // Liegt rechts unten über der Karte und lässt sich auf- und zuklappen. Drei Reiter (Ökologie, Ökonomie,
 // Soziales) mit Symbol und Haken, sobald entschieden ist. Die Ökologie-Maßnahmen gelten jede Runde für einen
-// Bereich; das steht als Etikett im Reiter Ökologie. Mit „Runde beenden“ klappt das Fenster zu. Ab Runde 2 ist
-// es zu Beginn jeder Runde offen; in Runde 1 klappt es von selbst auf, sobald die Pflicht-Infopunkte gelesen
-// sind. Nach jeder Wahl springt es zum nächsten Reiter, in dem noch nichts entschieden ist.
+// Bereich; das steht als Etikett im Reiter Ökologie. Mit „Runde beenden“ klappt das Fenster zu und bleibt zu
+// Beginn jeder Runde geschlossen, damit die Karte frei ist: Wer entscheiden will, öffnet es selbst. Nach jeder
+// Wahl springt es zum nächsten Reiter, in dem noch nichts entschieden ist.
 export const massnahmenFenster = { spiel: null, runde: 0, offen: true, reiter: "oeko" };
 
 const SAEULEN_SYMBOLE = {
@@ -73,6 +73,7 @@ export function massnahmenFensterSetzen(offen) {
   el("massnahmenInhalt").hidden = !offen;
   el("massnahmenKlappe").setAttribute("aria-expanded", offen ? "true" : "false");
   el("entscheidungen").classList.toggle("zu", !offen);
+  if (zustand) rundenKnopfAnzeigen();      // Hinweis und Leuchten hängen davon ab, ob das Fenster offen ist
 }
 
 function reiterWaehlen(id) {
@@ -102,13 +103,12 @@ export function massnahmenAnzeigen() {
   const runde = Math.min(z.runde, RUNDEN);
   const region = regionDerRunde(runde);
 
-  // neue Runde oder neues Spiel: Reiter Ökologie. In Runde 1 zugeklappt (es öffnet sich, sobald die
-  // Pflicht-Infopunkte gelesen sind), ab Runde 2 gleich offen.
+  // neue Runde oder neues Spiel: Reiter Ökologie, Fenster zu
   if (massnahmenFenster.spiel !== z || massnahmenFenster.runde !== z.runde) {
     massnahmenFenster.spiel = z;
     massnahmenFenster.runde = z.runde;
     massnahmenFenster.reiter = "oeko";
-    massnahmenFensterSetzen(!z.beendet && z.runde > 1);
+    massnahmenFensterSetzen(false);
   }
 
   const reiterLeiste = el("saeulenReiter");
@@ -347,8 +347,11 @@ export function rundenKnopfAnzeigen() {
   knopf.disabled = !rundeBereit(z);
   knopf.textContent = z.beendet ? "Spiel beendet"
     : z.runde === RUNDEN ? "Letzte Runde beenden" : "Runde " + z.runde + " beenden";
-  // Über dem Knopf steht, was noch fehlt (nur bei gesperrtem Knopf)
-  el("rundenHinweisZeile").textContent = !z.beendet && knopf.disabled ? rundenHinweis(z) : "";
+  // Über dem Knopf steht, was noch fehlt (nur bei gesperrtem Knopf; in Runde 1 sagt es die Kegelrobbe)
+  el("rundenHinweisZeile").textContent = !z.beendet && knopf.disabled && z.runde > 1 ? rundenHinweis(z) : "";
+  // Zugeklapptes Fenster leuchtet, sobald entschieden werden kann
+  el("entscheidungen").classList.toggle("einladen", !z.beendet && !massnahmenFenster.offen &&
+    !pflichtInfosOffen(z).length && entscheidungenOffen(z).length > 0);
   robbeSprechblaseAktualisieren();
   personenHervorheben();
 }
@@ -368,20 +371,21 @@ function rundenHinweis(z) {
   const offen = offeneAnliegen(z);
   const saeulenOffen = entscheidungenOffen(z);
   if (pflicht.length) {
-    return "Lies zuerst die Infopunkte zu " + namenListe(pflicht.map(function (p) { return bereichName(p.region); })) +
-      ". Klicke dazu auf die blauen i-Zeichen in der Karte.";
+    return "Klicke auf die blauen i-Zeichen und lies die Infopunkte zu " +
+      namenListe(pflicht.map(function (p) { return bereichName(p.region); })) + ".";
   }
   if (offen.length) {
-    const namen = offen.map(function (a) { return PERSONEN[a.region].name; });
-    return "Noch offen: Hör dir an, was " + namenListe(namen) +
-      (offen.length > 1 ? " zu sagen haben. Klicke dazu auf die Sprechblasen" : " zu sagen hat. Klicke dazu auf die Sprechblase") +
-      " in der Karte. Erst dann kannst du die Runde beenden.";
+    return "Klicke auf die Sprechblase" + (offen.length > 1 ? "n" : "") + " und hör dir an, was " +
+      namenListe(offen.map(function (a) { return PERSONEN[a.region].name; })) + (offen.length > 1 ? " sagen." : " sagt.");
+  }
+  if (saeulenOffen.length && !massnahmenFenster.offen) {
+    return "Öffne rechts unten „Maßnahmen der Runde“ und entscheide dich in " +
+      namenListe(saeulenOffen.map(function (s) { return s.name; })) + ".";
   }
   if (saeulenOffen.length) {
-    return "Noch offen: " + namenListe(saeulenOffen.map(function (s) { return s.name; })) +
-      ". Wähle jeweils eine Maßnahme oder „Nichts tun“.";
+    return "Noch offen: " + namenListe(saeulenOffen.map(function (s) { return s.name; })) + ".";
   }
-  return quizFuerRunde(z.runde).length ? "Alles entschieden. Zum Rundenende wartet ein kurzes Quiz." : "Alles entschieden.";
+  return "Alles entschieden. Beende die Runde" + (quizFuerRunde(z.runde).length ? ", danach kommt ein kurzes Quiz." : ".");
 }
 
 // Sprechblase der Kegelrobbe in Runde 1 (sie gibt es nur dann, siehe markerAnzeigen)

@@ -565,10 +565,13 @@ button {
 /* Kegelrobbe: taucht links unten in der Ecke des Meeres auf; ihre Sprechblase ist weiß mit „!“ (freiwillig, kein Anliegen) */
 .person.robbe { animation: auftauchen 0.9s ease-out both; }
 
+/* Größe auf Laptops etwa 120 bis 150 Bildpunkte breit (Zeichnung im Format 120 × 96) */
 .robbe-figur {
   display: block;
-  width: calc(var(--figur) * 2.6);
-  height: calc(var(--figur) * 2.14);
+  width: clamp(104px, 8.8vw, 150px);
+  height: auto;
+  aspect-ratio: 120 / 96;
+  transform-origin: 50% 90%;
   animation: schaukeln 3.2s ease-in-out infinite;
 }
 
@@ -580,13 +583,13 @@ button {
 
 .robbe-sprechblase {
   position: absolute;
-  top: 40%;
-  left: calc(100% + 12px);
+  top: 38%;
+  left: calc(100% + 10px);
   width: max-content;
-  max-width: min(280px, 26vw);
+  max-width: min(300px, 26vw);
   margin: 0;
-  padding: 8px 14px;
-  font-size: 0.9rem;
+  padding: 10px 16px;
+  font-size: 0.95rem;
   line-height: 1.4;
   color: var(--tinte);
   background: #fff;
@@ -634,9 +637,13 @@ button {
   50%      { transform: translateY(1.5px) rotate(-2deg); }
 }
 
+#robbeFigur {
+  width: 76px;
+  height: 76px;
+}
+
 .anliegen-figur .robbe-figur {
-  width: 40px;
-  height: 33px;
+  width: 66px;
   animation: none;
 }
 
@@ -1087,6 +1094,15 @@ button {
 }
 
 .fenster-kopf:hover { background: #1B4061; }
+
+/* Zugeklapptes Maßnahmen-Fenster leuchtet, sobald entschieden werden kann */
+.massnahmen-fenster.einladen { animation: einladen 1.8s ease-in-out infinite; }
+.massnahmen-fenster.einladen .fenster-kopf { background: #1B4A72; }
+
+@keyframes einladen {
+  0%, 100% { box-shadow: 0 8px 28px rgba(11, 34, 56, 0.26), 0 0 0 0 rgba(232, 102, 42, 0.55); }
+  50%      { box-shadow: 0 8px 28px rgba(11, 34, 56, 0.26), 0 0 0 7px rgba(232, 102, 42, 0); }
+}
 
 .fenster-kopf:focus-visible {
   outline: 3px solid var(--orange);
