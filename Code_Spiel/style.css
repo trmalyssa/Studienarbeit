@@ -4,7 +4,7 @@
 
 /* ===== Grundwerte (zentral änderbar) ===== */
 :root {
-  --layout-version: 18;       /* js/main.js prüft diesen Wert, damit HTML, CSS und JS zusammenpassen */
+  --layout-version: 19;       /* js/main.js prüft diesen Wert, damit HTML, CSS und JS zusammenpassen */
   --tinte: #12304A;          /* Linien und Text wie auf einer Seekarte */
   --tinte-2: #3E5A70;        /* zweitrangiger Text */
   --tinte-3: #687F91;        /* Hinweise */
@@ -225,68 +225,6 @@ button {
 }
 
 .info-knopf:hover { background: rgba(255, 255, 255, 0.18); }
-
-.akz-balken {
-  position: relative;
-  display: inline-block;
-  width: 84px;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.22);
-  border-radius: 2px;
-}
-
-.akz-fuellung {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 2px;
-  transition: width 0.4s ease, background-color 0.4s ease;
-}
-
-/* Strandmüll in der Kopfleiste: Balken mit Marke beim EU-Schwellenwert (20 Teile) */
-.kopf-label-zusatz {
-  font-size: 0.72rem;
-  color: #8FAABD;
-}
-
-.muell-mini {
-  position: relative;
-  display: inline-block;
-  width: 96px;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.22);
-  border-radius: 2px;
-}
-
-.muell-mini-fuellung {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: #F07A6E;
-  border-radius: 2px;
-  transition: width 0.5s ease, background-color 0.5s ease;
-}
-
-.muell-mini-fuellung.unter-schwelle { background: #6FCB94; }
-
-.muell-mini-schwelle {
-  position: absolute;
-  top: -4px;
-  bottom: -4px;
-  width: 3px;
-  margin-left: -1px;
-  background: #6FCB94;
-  border-radius: 1px;
-  box-shadow: 0 0 0 1px var(--tinte);
-}
-
-/* Marke bei 40 %: darunter sind einschränkende Maßnahmen gesperrt */
-.akz-sperre {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  left: 40%;
-  width: 2px;
-  background: #fff;
-}
 
 .kopf-knopf {
   min-height: 36px;
@@ -893,7 +831,7 @@ button {
 .zustand-fenster .fenster-titel { font-size: 1rem; }
 .zustand-inhalt { padding: 10px 12px 10px; }
 .zustand-inhalt[hidden] { display: none; }
-#kennzahlen .kennzahlen-liste { gap: 8px; }
+#kennzahlen .kennzahlen-liste { gap: 7px; }
 
 #kennzahlen .kennzahl-kopf {
   margin-bottom: 3px;
@@ -904,9 +842,72 @@ button {
 #kennzahlen .trend { font-size: 0.7rem; }
 #kennzahlen .balken { height: 6px; }
 
-#kennzahlen .kennzahl-legende {
+/* Säulen als Zwischentitel; erfüllte Werte bekommen einen Haken */
+.kennzahl-gruppe {
+  margin: 2px 0 -5px;
+  padding-top: 5px;
+  font-size: 0.64rem;
+  line-height: 1;
+  border-top: 1px solid var(--linie);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinte-3);
+}
+
+.kennzahl-gruppe:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+.ziel-haken {
+  display: inline-block;
+  width: 14px;
+  font-weight: 700;
+  text-align: center;
+  color: #1E8A4C;
+}
+
+.kennzahl-name .info-knopf {
+  width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  font-size: 0.72rem;
+  color: var(--tinte-2);
+  border-color: var(--tinte-3);
+  vertical-align: 1px;
+}
+
+.kennzahl-name .info-knopf:hover { background: #E6EEF2; }
+
+/* Grenze, unter der einschränkende Maßnahmen gesperrt sind (Akzeptanz) */
+.balken-sperre {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: repeating-linear-gradient(#C8382E 0 2px, transparent 2px 4px);
+}
+
+.kennzahl-ziel {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--tinte-3);
+}
+
+.robbe-prognose,
+.muell-prognose {
+  margin-top: 10px;
+  padding: 8px 10px;
+  font-size: 0.88rem;
+  background: var(--wasser);
+  border-radius: 6px;
+}
+
+.ziel-stand {
   margin-top: 8px;
-  font-size: 0.7rem;
+  padding-top: 6px;
+  font-size: 0.8rem;
+  color: var(--tinte-2);
+  border-top: 1px solid var(--linie);
 }
 
 .kennzahlen-kurz {
@@ -963,6 +964,7 @@ button {
 }
 
 .ziel-balken .kennzahl-kopf { margin-bottom: 5px; }
+.ziel-balken .balken-fuellung { transition: none; }   /* das Skript bewegt die Balken selbst */
 
 .seekarte .ka-muell {
   transform-box: fill-box;
@@ -995,15 +997,6 @@ button {
   width: 2px;
   margin-left: -1px;
   background: var(--tinte);
-}
-
-.kennzahl-legende {
-  margin-top: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
-  color: var(--tinte-3);
 }
 
 .ziel-strich {
@@ -1419,7 +1412,19 @@ button {
   border-radius: 3px;
 }
 
-/* Verfügbarkeit („nur diese Runde“, „wieder in Runde 7“): hebt den Zeitdruck hervor */
+/* Wirkungsrichtung: grün hilft dem Ziel, rot schadet ihm */
+.massnahme-merkmale .wirkung {
+  padding: 1px 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.wirkung-gut { color: #1E6B40; background: #E3F2E8; }
+.wirkung-schlecht { color: #A12E25; background: #FBE7E5; }
+
+/* „letzte Gelegenheit“: hebt den Zeitdruck hervor */
 .massnahme-merkmale .merkmal-zeit {
   font-weight: 600;
   color: var(--orange-dunkel);
@@ -1457,26 +1462,6 @@ button {
 .massnahme-text {
   font-size: 0.88rem;
   line-height: 1.45;
-  color: var(--tinte-2);
-}
-
-.massnahme-frage {
-  margin-top: 8px;
-  padding-left: 10px;
-  font-size: 0.88rem;
-  font-style: italic;
-  line-height: 1.45;
-  border-left: 3px solid var(--orange);
-}
-
-.merkmal-erklaerung {
-  display: grid;
-  gap: 4px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.8rem;
-  line-height: 1.4;
   color: var(--tinte-2);
 }
 
@@ -2548,7 +2533,6 @@ p + .info-tabelle { margin-top: 10px; }
 .vb-zeile .vb-name { grid-column: 1; grid-row: 1; }
 .vb-zeile .vb-werte { grid-column: 3; grid-row: 1; }
 .vb-zeile .vb-balken { grid-column: 2; grid-row: 1; height: 8px; margin-bottom: 0; }
-.vb-zeile .vb-fuss { grid-column: 2; grid-row: 2; margin-top: 10px; }
 
 .vb-kopf {
   display: flex;
@@ -2579,6 +2563,12 @@ p + .info-tabelle { margin-top: 10px; }
   text-align: right;
   opacity: 0;
   transition: opacity 0.4s ease;
+}
+
+.vb-strebt {
+  min-width: 3.4em;
+  font-size: 0.78rem;
+  color: var(--tinte-3);
 }
 
 .vb-zeile.fertig .vb-diff,
@@ -2628,13 +2618,6 @@ p + .info-tabelle { margin-top: 10px; }
   width: 3px;
   margin-left: -1px;
   background: var(--gruen);
-}
-
-.vb-fuss {
-  margin-top: -2px;
-  font-size: 0.74rem;
-  line-height: 1.2;
-  color: var(--tinte-3);
 }
 
 .vb-muellbilanz {
@@ -2752,6 +2735,15 @@ p + .info-tabelle { margin-top: 10px; }
 
 .ergebnis + .bericht-block { margin-top: 14px; }
 
+.ergebnis-ziel {
+  margin: 4px 0 6px;
+  padding-left: 0;
+  font-size: 0.9rem;
+  list-style: none;
+}
+
+ul.ergebnis-ziel li::before { content: "✗ "; font-weight: 700; color: var(--rot, #C8382E); }
+
 /* Endauswertung kompakt: engere Abstände, Diagramme nebeneinander, Profil zweispaltig */
 #auswertungInhalt .bericht-block + .bericht-block {
   margin-top: 12px;
@@ -2783,6 +2775,8 @@ p + .info-tabelle { margin-top: 10px; }
 .aufklapp-block > summary .bericht-pfeil { margin-left: auto; }
 .aufklapp-block > summary:hover h3 { text-decoration: underline; }
 .aufklapp-block[open] > summary { margin-bottom: 8px; }
+.bericht-geld-saldo { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bericht-geld > summary .bericht-pfeil { margin-left: 10px; }
 
 .diagramm svg {
   display: block;
@@ -3129,7 +3123,6 @@ details[open] > summary .bericht-pfeil { transform: rotate(180deg); }
     padding: 0 16px;
   }
   .kopf-level,
-  .kopf-label-zusatz { display: none; }
   .runden-feld { width: 14px; }
   :root {
     --zustand-breite: 230px;

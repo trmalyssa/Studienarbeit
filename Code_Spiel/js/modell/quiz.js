@@ -6,9 +6,13 @@ import { FLUGHAFEN_AKTIV } from "../daten/regeln.js";
 import { FRAGEN, INFOPUNKTE } from "../daten/wissen.js";
 
 // ---------- Quiz ----------
-// Fragen mit flughafen: true gibt es nur, wenn der Flughafen im Spiel ist
+// Runde 1 fragt die drei Pflicht-Infopunkte ab, danach gibt es höchstens eine Frage pro Runde:
+// eine Frage, die zählt, hat Vorrang vor einer Bonusfrage. Fragen mit flughafen: true gibt es nur mit Flughafen.
 export function quizFuerRunde(runde) {
-  return FRAGEN.filter(function (f) { return f.runde === runde && (FLUGHAFEN_AKTIV || !f.flughafen); });
+  const fragen = FRAGEN.filter(function (f) { return f.runde === runde && (FLUGHAFEN_AKTIV || !f.flughafen); });
+  if (runde === 1) return fragen;
+  const zaehlt = fragen.filter(function (f) { return f.art !== "vorab"; });
+  return (zaehlt.length ? zaehlt : fragen).slice(0, 1);
 }
 
 // Abschlussquiz: eine Frage zu jedem freiwilligen Infopunkt mit Bezug zum Spiel (ab Runde 2, ohne Bonuswissen)

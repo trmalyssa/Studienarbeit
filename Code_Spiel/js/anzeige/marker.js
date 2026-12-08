@@ -135,7 +135,7 @@ export function markerAnzeigen() {
   }
 
   // Personen erst, wenn die Pflicht-Infopunkte gelesen sind
-  if (pflichtInfosOffen(z).length) return;
+  if (pflichtInfosOffen(z).length) { markerFreistellen(); return; }
   z.anliegen.forEach(function (a, index) {
     const p = PERSONEN[a.region];
     const wer = p.name + " (" + bereichName(a.region) + ")";
@@ -148,4 +148,17 @@ export function markerAnzeigen() {
     ebene.appendChild(knopf);
   });
   personenHervorheben();
+  markerFreistellen();
+}
+
+// Liegt ein Infopunkt oder eine Person unter dem Fenster „Zustand der Region“, rückt sie rechts daneben.
+// Läuft nach jedem Zeichnen der Marker und nach dem Auf- und Zuklappen des Fensters.
+export function markerFreistellen() {
+  const fenster = el("kennzahlen").getBoundingClientRect();
+  el("personen").querySelectorAll(".marker, .person:not(.robbe)").forEach(function (m) {
+    m.style.marginLeft = "";
+    const r = m.getBoundingClientRect();
+    const verdeckt = r.left < fenster.right + 6 && r.right > fenster.left && r.top < fenster.bottom && r.bottom > fenster.top;
+    if (verdeckt) m.style.marginLeft = Math.ceil(fenster.right + 6 - r.left) + "px";
+  });
 }

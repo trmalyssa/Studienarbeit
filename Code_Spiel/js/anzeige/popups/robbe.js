@@ -2,8 +2,9 @@
 // POP-UP: Kegelrobbe mit Zwischenstand
 // ==========================================================
 
-import { KENNZAHL_NAMEN, ROBBE_RUNDEN, SAEULEN } from "../../daten/regeln.js";
+import { KENNZAHL_NAMEN, MUELL_SCHWELLE, ROBBE_RUNDEN, SAEULEN } from "../../daten/regeln.js";
 import { kennzahlPunkte, kursGrad, kursSoll } from "../../modell/bewertung.js";
+import { muellGleichgewicht } from "../../modell/simulation.js";
 import { zustand } from "../../modell/zustand.js";
 import { el, zahl } from "../../werkzeuge.js";
 import { markerAnzeigen } from "../marker.js";
@@ -93,11 +94,17 @@ function robbeStand(s) {
   const saeulen = SAEULEN.map(function (sa) { return { name: sa.name, wert: Math.round(s.saeulen[sa.id]) }; })
     .sort(function (a, b) { return a.wert - b.wert; });
   const schwaechste = saeulen[0];
+  // Der Strandmüll sinkt anfangs von selbst. Ob das Beschlossene für das Ziel reicht, zeigt erst das Gleichgewicht.
+  const gleichgewicht = muellGleichgewicht(zustand);
+  const muellReicht = gleichgewicht < MUELL_SCHWELLE;
   let titel;
   let satz;
-  if (!hinten.length) {
+  if (!hinten.length && muellReicht) {
     titel = "Alles auf Kurs";
     satz = "Alle sechs Kennzahlen liegen da, wo sie jetzt sein sollten. Halte die Richtung.";
+  } else if (!hinten.length) {
+    titel = "Auf Kurs, aber nicht beim Müll";
+    satz = "Alle Kennzahlen liegen da, wo sie jetzt sein sollten. Beim Strandmüll reicht das Beschlossene aber nicht.";
   } else if (schwaechste.wert >= 75) {
     titel = "Fast auf Kurs";
     satz = "Das meiste läuft nach Plan. Knapp hinterher hängst du hier:";
@@ -119,6 +126,9 @@ function robbeStand(s) {
       html += '<p class="klein">Im Plan: ' + namenListe(imPlan.map(function (k) { return k.name; })) + ".</p>";
     }
   }
+  html += '<p class="robbe-prognose">Prognose Strandmüll: Mit allem, was du bisher beschlossen hast, pendelt er sich bei ' +
+    "etwa <strong>" + zahl(gleichgewicht) + " Teilen</strong> ein. " +
+    (muellReicht ? "Das reicht für das Ziel." : "Für das Ziel müssen es unter " + MUELL_SCHWELLE + " sein.") + "</p>";
   html += '<p class="klein">Säulen auf Kurs: ' + saeulen.slice().reverse().map(function (sa) {
     return sa.name + " " + sa.wert + " von 100";
   }).join(", ") + ".</p>";

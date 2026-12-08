@@ -112,12 +112,26 @@ const SAEULE_SCHADEN = {
   sozial: function (k, v) { return k === "akzeptanz" && v < 0; }
 };
 
+// Welche Wirkungen eine Kennzahl treffen (für die Ursachen eines Rückstands)
+const BETRIFFT = {
+  strandmuell: function (k) { return k.indexOf("eintrag") === 0; },
+  meeresgesundheit: function (k) { return k.indexOf("druck") === 0 || k.indexOf("eintrag") === 0; },
+  artenvielfalt: function (k) { return k === "artenvielfalt" || k.indexOf("druck") === 0; },
+  wirtschaft: function (k) { return k === "wirtschaft"; },
+  tourismus: function (k) { return k === "tourismus"; },
+  akzeptanz: function (k) { return k === "akzeptanz"; }
+};
+
 // Ursachen eines Einbruchs: Wirkungen früherer und aktueller Maßnahmen, die in dieser Runde gegen die Säule
-// arbeiten. Weil Maßnahmen verzögert wirken, zählt nicht, was in der Runde beschlossen wurde, sondern was in ihr
+// arbeiten, und zwar gegen die Kennzahlen, die hinter dem Kurs liegen (ids; leer = alle der Säule).
+// Weil Maßnahmen verzögert wirken, zählt nicht, was in der Runde beschlossen wurde, sondern was in ihr
 // wirkte (auch Beschlüsse aus früheren Runden). Dazu Sofortwirkungen auf die Akzeptanz.
-function ursachen(z, runde, saeuleId) {
+function ursachen(z, runde, saeuleId, ids) {
   const liste = [];
-  const schadet = SAEULE_SCHADEN[saeuleId];
+  const schadet = function (k, v) {
+    return SAEULE_SCHADEN[saeuleId](k, v) &&
+      (!ids.length || ids.some(function (id) { return BETRIFFT[id](k); }));
+  };
   z.effekte.forEach(function (e) {
     if (e.start > runde || (e.ende !== null && runde >= e.ende)) return;
     const teile = {};
@@ -165,8 +179,9 @@ export function konflikte(z, anzahl) {
     SAEULEN.forEach(function (sa) {
       const fall = davor.saeulen[sa.id] - jetzt.saeulen[sa.id];
       if (fall >= 8 && i > 1) {
+        const grund = rueckstaende(jetzt, sa.id);
         liste.push({ runde: jetzt.runde, saeule: sa, von: davor.saeulen[sa.id], auf: jetzt.saeulen[sa.id],
-          fall: fall, grund: rueckstaende(jetzt, sa.id), ursachen: ursachen(z, jetzt.runde, sa.id) });
+          fall: fall, grund: grund, ursachen: ursachen(z, jetzt.runde, sa.id, grund.map(function (g) { return g.id; })) });
       }
     });
   }
@@ -227,9 +242,12 @@ export function endScore(z) {
 export function zielAuswertung(z) {
   const pruefrunden = z.verlauf.filter(function (s) { return s.runde > RUNDEN - ZIEL_RUNDEN; });
   const details = ZIELE.map(function (ziel) {
+    const verfehlt = pruefrunden.filter(function (s) { return !ziel.pruefen(s); });
+    const ok = ziel.pruefenGesamt ? ziel.pruefenGesamt(pruefrunden) : !verfehlt.length;
     return {
       ziel: ziel,
-      erfuellt: pruefrunden.length === ZIEL_RUNDEN && pruefrunden.every(ziel.pruefen)
+      erfuellt: pruefrunden.length === ZIEL_RUNDEN && ok,
+      verfehlt: verfehlt.map(function (s) { return { runde: s.runde, wert: ziel.wert(s) }; })
     };
   });
   return {

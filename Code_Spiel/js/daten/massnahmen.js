@@ -45,13 +45,13 @@ export const MASSNAHMEN = [
     id: "kontrollen", saeule: "oeko", bereich: "strand",
     name: "Strandkontrollen und Bußgelder",
     beschreibung: "Streifen des Ordnungsamts kontrollieren den Strand und verhängen Bußgelder fürs Liegenlassen von Müll.",
-    kosten: 3000, laufendeKosten: 300, einschraenkend: true,
+    kosten: 3000, laufendeKosten: 150, einschraenkend: true,
     akzeptanz: -8,
-    wirkungen: [{ ab: 1, wirkung: { eintragStrand: 0.5, tourismus: -3, akzeptanz: -3 } }],
+    wirkungen: [{ ab: 1, wirkung: { eintragStrand: 0.5, tourismus: -1, akzeptanz: -3 } }],
     teaser: "Strafen schrecken ab. Doch wie reagieren Einheimische und Gäste auf ständige Kontrollen?",
     erklaerung: function (r) {
       return "Ab Runde " + (r + 1) + " halbieren die Kontrollen den Müll von Strandbesuchern. Dafür kosten " +
-        "die Streifen jede Runde 300 €, die Akzeptanz ist gesunken, und der Strand wirkt auf manche " +
+        "die Streifen jede Runde 150 €, die Akzeptanz ist gesunken, und der Strand wirkt auf manche " +
         "Gäste weniger einladend. Der Ärger über die Kontrollen bleibt: Der Richtwert der Akzeptanz " +
         "liegt dauerhaft um 3 Punkte niedriger.";
     }
@@ -62,7 +62,7 @@ export const MASSNAHMEN = [
     beschreibung: "Abschnitte des Strandes werden während der Brutzeit für Spaziergänger und Hunde gesperrt.",
     kosten: 2000, einschraenkend: true,
     akzeptanz: -3,
-    wirkungen: [{ ab: 0, wirkung: { artenvielfalt: 6, tourismus: -2, akzeptanz: -2 } }],
+    wirkungen: [{ ab: 1, wirkung: { artenvielfalt: 6, tourismus: -2, akzeptanz: -2 } }],
     teaser: "Seltene Vögel brüten mitten im Sand. Wo legen sich dann die Gäste hin?",
     erklaerung: function () {
       return "Vögel wie der Sandregenpfeifer legen ihre Eier gut getarnt in eine Mulde im Sand. In den " +
@@ -92,12 +92,12 @@ export const MASSNAHMEN = [
     id: "netzrueckgabe", saeule: "oeko", bereich: "meer",
     name: "Netz-Rückgabestation im Hafen",
     beschreibung: "Fischer geben alte und beschädigte Netze im Hafen kostenlos ab. Die Netze werden recycelt.",
-    kosten: 2500, laufendeKosten: 150,
+    kosten: 3000, laufendeKosten: 150,
     akzeptanz: 2,
-    wirkungen: [{ ab: 1, wirkung: { eintragMeer: 0.4, druckFischerei: -3 } }],
+    wirkungen: [{ ab: 1, wirkung: { eintragMeer: 0.55, druckFischerei: -2 } }],
     teaser: "Ein großer Teil des Meeresmülls stammt nicht vom Strand. Woher kommt er dann?",
     erklaerung: function (r) {
-      return "Ab Runde " + (r + 1) + " gehen 60 % weniger Netze und Leinen über Bord. Das senkt den Eintrag " +
+      return "Ab Runde " + (r + 1) + " gehen 45 % weniger Netze und Leinen über Bord. Das senkt den Eintrag " +
         "aus Fischerei und Schifffahrt und schützt Tiere vor Geisternetzen. Die Station kostet " +
         "150 € pro Runde.";
     }
@@ -114,7 +114,8 @@ export const MASSNAHMEN = [
     ],
     teaser: "Die Tierwelt bekommt einen Rückzugsort. Doch wer verzichtet auf Einnahmen, und wie schnell erholt sich die Natur?",
     erklaerung: function (r) {
-      return "Ab Runde " + (r + 1) + " sinkt die Belastung durch Fischerei, und die Fischerei verliert " +
+      return "Ab Runde " + (r + 1) + " sinkt die Belastung durch Fischerei, von See kommt 20 % weniger Müll, " +
+        "und die Fischerei verliert " +
         "dauerhaft Einnahmen. Im Schutzgebiet können sich die Bestände erholen. Das braucht Zeit: Die " +
         "Artenvielfalt steigt Runde für Runde, höchstens 5 Punkte pro Runde. Als Ausgleich zahlt der " +
         "EU-Meeresschutzfonds jede Runde 700 €. Fischerei und Betriebe tragen die Auflagen nur " +
@@ -215,7 +216,7 @@ export const MASSNAHMEN = [
     teaser: "Sauberes Wasser kostet die Industrie neue Anlagen. Wie verkraftet die Wirtschaft das, und wer profitiert?",
     erklaerung: function (r) {
       return "Ab Runde " + (r + 1) + " gelangen deutlich weniger Nähr- und Schadstoffe ins Meer, eine der " +
-        "größten Belastungen der Meeresgesundheit. Die Nachrüstung bremst die Wirtschaft drei Runden " +
+        "größten Belastungen der Meeresgesundheit, und vom Land kommt 20 % weniger Müll. Die Nachrüstung bremst die Wirtschaft drei Runden " +
         "lang und kostet Rückhalt bei den betroffenen Betrieben. Ab Runde " + (r + 4) +
         " profitieren die modernisierten Betriebe leicht.";
     }
@@ -329,7 +330,7 @@ export const MASSNAHMEN = [
     id: "windpark", saeule: "oekonomie",
     name: "Offshore-Windpark genehmigen",
     beschreibung: "Vor der Küste entsteht ein Windpark. Der Hafen wird zum Stützpunkt für Bau und Wartung.",
-    kosten: 4500,
+    kosten: 3500,
     akzeptanz: -3,
     wirkungen: [
       { ab: 0, dauer: 2, wirkung: { artenvielfalt: -4 } },
@@ -379,10 +380,10 @@ export const MASSNAHMEN = [
     beschreibung: "Übernachtungsgäste zahlen eine Abgabe, die direkt in die Gemeindekasse fließt.",
     kosten: 1200, einschraenkend: true,
     akzeptanz: -5,
-    wirkungen: [{ ab: 1, wirkung: { tourismus: -3, einnahmen: 500, akzeptanz: -3 } }],
+    wirkungen: [{ ab: 1, wirkung: { tourismus: -3, einnahmen: 900, akzeptanz: -3 } }],
     teaser: "Wer die Küste nutzt, könnte sie auch mitbezahlen. Doch wie viel Abgabe nehmen Gäste und Einheimische hin?",
     erklaerung: function (r) {
-      return "Ab Runde " + (r + 1) + " fließen jede Runde zusätzlich 500 € in deine Kasse. Dafür buchen etwas " +
+      return "Ab Runde " + (r + 1) + " fließen jede Runde zusätzlich 900 € in deine Kasse. Dafür buchen etwas " +
         "weniger Gäste, und viele Betriebe und Anwohner lehnen die Abgabe ab. Das Verursacherprinzip bringt " +
         "Geld für den Meeresschutz, kostet aber dauerhaft Rückhalt: Der Richtwert der Akzeptanz " +
         "liegt um 3 Punkte niedriger.";

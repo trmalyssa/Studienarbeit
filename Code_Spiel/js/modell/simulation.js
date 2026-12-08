@@ -32,8 +32,8 @@
 import { FOERDERPROGRAMME } from "../daten/foerderprogramme.js";
 import { istUmgesetzt, MASSNAHMEN, WIRKUNG_TEXTE } from "../daten/massnahmen.js";
 import {
-  DRUCK_START, EINKOMMEN_FAKTOR, EINTRAG_GRUND, EINTRAG_START, GRUNDEINKOMMEN, KOSTEN_FAKTOR, LEVEL,
-  MUELL_DRUCK, MUELL_SCHWELLE, MUELL_START, RUNDEN, TOURISMUS_BEZUG, TOURISMUS_GRENZE, UEBERLAUFEN,
+  DRUCK_START, EINKOMMEN_FAKTOR, EINTRAG_GRUND, EINTRAG_START, GRUNDEINKOMMEN, KLIMA_TREND, KOSTEN_FAKTOR, LEVEL,
+  MUELL_ABTRAG, MUELL_DRUCK, MUELL_SCHWELLE, MUELL_START, RUNDEN, TOURISMUS_BEZUG, TOURISMUS_GRENZE, UEBERLAUFEN,
   WACHSTUM_DRUCK, WACHSTUM_GRENZE
 } from "../daten/regeln.js";
 import { begrenzen, runden1, vorzeichen } from "../werkzeuge.js";
@@ -96,7 +96,9 @@ function sauberkeit(muell) {
   return begrenzen((MUELL_START - muell) / (MUELL_START - MUELL_SCHWELLE), 0, 1);
 }
 
-function belastungenBerechnen(w, muell, eintrag, k) {
+// Klimawandel: Die Erwärmung nimmt ab Runde KLIMA_TREND.ab jede Runde um KLIMA_TREND.proRunde Punkte zu
+function belastungenBerechnen(w, muell, eintrag, k, runde) {
+  const erwaermung = KLIMA_TREND.proRunde * Math.max(0, (runde || 0) - KLIMA_TREND.ab + 1);
   const wachstum = WACHSTUM_DRUCK.tourismus * Math.max(0, k.tourismus - WACHSTUM_GRENZE.tourismus) +
                    WACHSTUM_DRUCK.wirtschaft * Math.max(0, k.wirtschaft - WACHSTUM_GRENZE.wirtschaft);
   return {
@@ -104,7 +106,7 @@ function belastungenBerechnen(w, muell, eintrag, k) {
                       MUELL_DRUCK.bestand * Math.min(1, muell / MUELL_START)),
     wasser:    Math.max(0, Math.round(DRUCK_START.wasser + w.druckWasser + wachstum)),
     fischerei: Math.max(0, DRUCK_START.fischerei + w.druckFischerei),
-    klima:     Math.max(0, DRUCK_START.klima + w.druckKlima),
+    klima:     Math.max(0, Math.round(DRUCK_START.klima + w.druckKlima + erwaermung)),
     flug:      Math.max(0, DRUCK_START.flug + w.druckFlug)
   };
 }
@@ -112,7 +114,7 @@ function belastungenBerechnen(w, muell, eintrag, k) {
 // Richtwerte: dorthin bewegen sich die Kennzahlen
 export function richtwerteBerechnen(z, w, muellNeu, eintrag) {
   const k = z.kennzahlen;
-  const b = belastungenBerechnen(w, muellNeu, eintrag, k);
+  const b = belastungenBerechnen(w, muellNeu, eintrag, k, z.runde);
   const s = sauberkeit(muellNeu);
   const summe = b.muell + b.wasser + b.fischerei + b.klima + b.flug;
   // Überlaufener Ort: Ab TOURISMUS_GRENZE sinkt die Akzeptanz mit jedem Punkt mehr Gäste
@@ -128,7 +130,7 @@ export function richtwerteBerechnen(z, w, muellNeu, eintrag) {
     // hängt am Tourismus und an Auflagen für die Betriebe
     wirtschaft: begrenzen(Math.round(48 + 0.35 * (k.tourismus - 50) + w.wirtschaft), 0, 100),
     // steigt mit Arbeitsplätzen und sichtbaren Erfolgen, sinkt bei Überlaufen
-    akzeptanz: begrenzen(Math.round(48 + 0.4 * (k.wirtschaft - 50) + 10 * s + w.akzeptanz - ueberlaufen), 0, 100)
+    akzeptanz: begrenzen(Math.round(44 + 0.4 * (k.wirtschaft - 50) + 10 * s + w.akzeptanz - ueberlaufen), 0, 100)
   };
 }
 
@@ -170,6 +172,14 @@ export function einnahmenBerechnen(z) {
     laufend: laufend,
     summe: GRUNDEINKOMMEN + anteil + zusatz + foerderung - laufend.summe
   };
+}
+
+// Prognose: Bei welchem Bestand pendelt sich der Strandmüll ein, wenn alles bisher Beschlossene wirkt und
+// nichts dazukommt? Im Gleichgewicht gilt B = B · (1 − Reinigung) · (1 − Abtrag) + Eintrag.
+export function muellGleichgewicht(z) {
+  const w = aktiveWirkung(z, RUNDEN);
+  const rest = (1 - begrenzen(w.reinigung, 0, 0.9)) * (1 - MUELL_ABTRAG);
+  return Math.round(eintragBerechnen(z, w).gesamt / (1 - rest));
 }
 
 // Müllpunkte auf logarithmischer Skala: Jede Halbierung des Bestands zählt

@@ -6,6 +6,7 @@ import { QUELLEN_FLUGVERKEHR, QUELLEN_MODELL } from "../../daten/massnahmen.js";
 import { FLUGHAFEN_AKTIV } from "../../daten/regeln.js";
 import { MEERESFAKTEN } from "../../daten/startbildschirm.js";
 import { FRAGEN, INFOPUNKTE } from "../../daten/wissen.js";
+import { quizFuerRunde } from "../../modell/quiz.js";
 import { el, escapeHtml, quelleLink } from "../../werkzeuge.js";
 import { FISCH_ARTEN } from "../karte/tiere.js";
 import { start } from "../startbildschirm/startbildschirm.js";
@@ -38,7 +39,8 @@ export function quellenZeigen() {
   html += "</ol>";
 
   html += "<h3>Quizfragen</h3><ol class=\"quellen-liste\">";
-  FRAGEN.filter(function (f) { return f.quelle && (FLUGHAFEN_AKTIV || !f.flughafen); }).forEach(function (f) {
+  // nur Fragen, die im Spiel auch gestellt werden
+  FRAGEN.filter(function (f) { return f.quelle && quizFuerRunde(f.runde).indexOf(f) >= 0; }).forEach(function (f) {
     html += "<li><strong>" + escapeHtml(f.frage) + "</strong><br>" + quelleLink(f.quelle) + "</li>";
   });
   html += "</ol>" +

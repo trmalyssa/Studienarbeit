@@ -13,7 +13,7 @@ const quiz = { fragen: [], index: 0, titel: "", beantwortet: false };
 const QUIZ_HINWEISE = {
   infopunkt: "Aus den Infopunkten der Karte",
   vorab: "Bonusfrage: Rate ruhig, sie zählt nicht in deinen Wissensscore.",
-  spiel: "Aus dem Spiel"
+  spiel: "Nachhaltigkeit"
 };
 
 export function quizStarten(fragen, titel, nachher) {
@@ -69,7 +69,7 @@ function quizAntwortWaehlen(index) {
   });
   const erkl = el("quizErklaerung");
   erkl.className = "quiz-erklaerung " + (ok ? "ist-richtig" : "ist-falsch");
-  erkl.innerHTML = "<strong>" + (ok ? "Richtig." : "Nicht ganz. Richtig ist: " + escapeHtml(f.antworten[f.richtig]) + ".") +
+  erkl.innerHTML = "<strong>" + (ok ? "Richtig." : "Nicht ganz. Richtig ist: " + escapeHtml(f.antworten[f.richtig]).replace(/\.$/, "") + ".") +
     "</strong> " + f.erklaerung +
     (f.quelle ? '<span class="quiz-quelle">Quelle: ' + quelleLink(f.quelle) + "</span>" : "");
   const weiter = el("quizWeiter");

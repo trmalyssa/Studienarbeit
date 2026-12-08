@@ -4,11 +4,11 @@
 
 import { massnahmeFinden } from "../../daten/massnahmen.js";
 import {
-  AKZEPTANZ_SPERRE, AMPEL, KENNZAHLEN, MUELL_SCHWELLE
+  KENNZAHLEN, MUELL_SCHWELLE
 } from "../../daten/regeln.js";
 import { zustand } from "../../modell/zustand.js";
 import { begrenzen, el, euro, vorzeichen, zahl } from "../../werkzeuge.js";
-import { akzeptanzFarbe, ampelFarbe, muellProzent } from "../anzeige.js";
+import { muellProzent, zielwert } from "../zielwerte.js";
 import { popupOeffnen } from "./popup.js";
 
 // ---------- Rundenbericht: erklärt NACH der Entscheidung ----------
@@ -29,17 +29,31 @@ export function berichtZeigen(bericht) {
   });
   html += "</section>";
 
+  html += wirkungenHtml(bericht);
 
   // Veränderungen: Balken wie im Spiel, die von „vorher“ nach „jetzt“ wandern
   html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' + veraenderungHtml(bericht) +
     '<p class="vb-legende"><span><span class="ziel-strich" aria-hidden="true"></span>Mindestwert</span>' +
-    '<span><span class="vb-richtwert-zeichen" aria-hidden="true"></span>Richtwert, auf den die Kennzahl zustrebt</span>' +
+    '<span><span class="vb-richtwert-zeichen" aria-hidden="true"></span>Richtwert: dorthin bewegt sich der Wert</span>' +
     '<span><span class="vb-vorher-zeichen" aria-hidden="true"></span>Stand vorher</span></p></section>';
 
   // Geld dieser Runde: Ausgaben, Einnahmen, Förderungen, laufende Kosten
   html += geldHtml(bericht);
 
-  // Neu wirksam / befristete Wirkungen vorbei
+  el("berichtTitel").textContent = "Bericht zu Runde " + bericht.runde;
+  el("berichtInhalt").innerHTML = html;
+  el("berichtWeiter").textContent = zustand.beendet
+    ? "Zum Abschlussquiz"
+    : "Weiter zu Runde " + zustand.runde;
+  popupOeffnen("popupBericht");
+  // erst nach dem Öffnen nach oben scrollen: Im verborgenen Pop-up bliebe die Position der Vorrunde stehen
+  el("berichtInhalt").scrollTop = 0;
+  berichtAnimieren(el("berichtInhalt"));
+}
+
+// Wirkungen, die in dieser Runde begonnen oder geendet haben: die Ursachen der Veränderungen
+function wirkungenHtml(bericht) {
+  let html = "";
   if (bericht.neuWirksam.length || bericht.ausgelaufen.length) {
     html += '<section class="bericht-block"><h3>Wirkungen</h3><ul class="liste-kompakt">';
     bericht.neuWirksam.forEach(function (e) {
@@ -54,21 +68,7 @@ export function berichtZeigen(bericht) {
     });
     html += "</ul></section>";
   }
-
-  el("berichtTitel").textContent = "Bericht zu Runde " + bericht.runde;
-  el("berichtInhalt").innerHTML = html;
-  el("berichtWeiter").textContent = zustand.beendet
-    ? "Zum Abschlussquiz"
-    : "Weiter zu Runde " + zustand.runde;
-  el("berichtWeiter").disabled = true;
-  el("berichtScrollHinweis").hidden = false;
-  popupOeffnen("popupBericht");
-  // erst nach dem Öffnen nach oben scrollen: Im verborgenen Pop-up bliebe die Position der Vorrunde stehen
-  el("berichtInhalt").scrollTop = 0;
-  berichtGelesenPruefen();
-  // Solange „Weiter“ gesperrt ist, liegt der Fokus auf dem Bericht: Pfeiltasten und Bild-ab scrollen ihn
-  if (el("berichtWeiter").disabled) el("berichtInhalt").focus();
-  berichtAnimieren(el("berichtInhalt"));
+  return html;
 }
 
 // Geld einer Runde: Was ging raus, was kam rein? Erklärt die Budgetzeile im Bericht.
@@ -86,19 +86,10 @@ function geldHtml(bericht) {
     "−" + euro(ein.laufend.summe));
   const saldo = ein.summe - bericht.ausgaben;
   rows += zeile("Veränderung des Budgets", (saldo >= 0 ? "+" : "−") + euro(Math.abs(saldo)), "summe-zeile");
-  return '<section class="bericht-block"><h3>Geld dieser Runde</h3>' +
-    '<table class="info-tabelle"><tbody>' + rows + "</tbody></table></section>";
-}
-
-// „Weiter“ im Rundenbericht wird erst frei, wenn bis zum Ende gescrollt wurde (passt der Bericht ganz ins
-// Fenster, sofort). Einmal frei, bleibt der Knopf frei, auch wenn danach eine Erklärung aufgeklappt wird.
-export function berichtGelesenPruefen() {
-  const inhalt = el("berichtInhalt");
-  const knopf = el("berichtWeiter");
-  if (!knopf.disabled || el("popupBericht").classList.contains("versteckt")) return;
-  if (inhalt.scrollTop + inhalt.clientHeight < inhalt.scrollHeight - 4) return;
-  knopf.disabled = false;
-  el("berichtScrollHinweis").hidden = true;
+  return '<details class="bericht-block aufklapp-block bericht-geld"><summary><h3>Geld dieser Runde</h3>' +
+    '<span class="bericht-geld-saldo">' + (saldo >= 0 ? "+" : "−") + euro(Math.abs(saldo)) + "</span>" +
+    '<span class="bericht-pfeil" aria-hidden="true">▼</span></summary>' +
+    '<table class="info-tabelle"><tbody>' + rows + "</tbody></table></details>";
 }
 
 // ---------- Rundenbericht: animierte Balken ----------
@@ -120,6 +111,8 @@ function vbZeileHtml(o) {
         '<strong class="vb-zahl" aria-hidden="true">' + zahl(erster.v) + o.einheit + "</strong>" +
         '<span class="sr-only">jetzt ' + zahl(letzter.v) + o.einheit + "</span>" +
         '<span class="vb-diff ' + klasse + '">' + vorzeichen(diff) + "</span>" +
+        (o.strebt !== undefined ? '<span class="vb-strebt" title="Richtwert: dorthin bewegt sich der Wert">▲ ' +
+          o.strebt + "</span>" : "") +
       "</span>" +
     "</div>" +
     '<div class="balken vb-balken">' +
@@ -128,7 +121,6 @@ function vbZeileHtml(o) {
       '<div class="vb-vorher-strich" style="left:' + erster.w + '%"></div>' +
       o.marken +
     "</div>" +
-    (o.fuss ? '<p class="vb-fuss">' + o.fuss + "</p>" : "") +
     "</div>";
 }
 
@@ -140,11 +132,10 @@ function veraenderungHtml(bericht) {
   let html = '<div class="vb-liste">';
 
   // Kennzahlen und Akzeptanz: Ampelfarbe wie im Fenster „Zustand der Region“ und in der Kopfleiste
-  const reihen = KENNZAHLEN.map(function (k) {
-    return { id: k.id, name: k.name, marke: k.mindest, markeTitel: "Mindestwert " + k.mindest + " %",
-      farbe: function (x) { return ampelFarbe(x, k.mindest); } };
-  }).concat([{ id: "akzeptanz", name: "Akzeptanz", marke: AKZEPTANZ_SPERRE,
-    markeTitel: "Unter " + AKZEPTANZ_SPERRE + " % sind einschränkende Maßnahmen gesperrt", farbe: akzeptanzFarbe }]);
+  const reihen = KENNZAHLEN.map(function (k) { return k.id; }).concat(["akzeptanz"]).map(function (id) {
+    const k = zielwert(id);
+    return { id: id, name: k.name, marke: k.marke, markeTitel: "Ziel: " + k.zielText, farbe: k.farbe };
+  });
   reihen.forEach(function (k) {
     const richtwert = begrenzen(rw[k.id], 0, 100);
     html += vbZeileHtml({
@@ -152,13 +143,13 @@ function veraenderungHtml(bericht) {
       schritte: [v[k.id], n[k.id]].map(function (x) { return { v: x, w: begrenzen(x, 0, 100), f: k.farbe(x) }; }),
       marken: '<div class="balken-ziel" style="left:' + k.marke + '%" title="' + k.markeTitel + '"></div>' +
         '<div class="vb-richtwert" style="left:' + richtwert + '%" title="Richtwert ' + rw[k.id] + ' %"></div>',
-      fuss: "strebt zu " + rw[k.id] + " %"
+      strebt: rw[k.id]
     });
   });
 
   // Strandmüll: Der Balken läuft die Müllbilanz Posten für Posten ab
   const muellSchritt = function (x) {
-    return { v: x, w: muellProzent(x), f: x < MUELL_SCHWELLE ? AMPEL.gruen : AMPEL.rot };
+    return { v: x, w: muellProzent(x), f: zielwert("strandmuell").farbe(x) };
   };
   const posten = [
     { titel: "Reinigung", wert: -mb.entfernt, art: "gut" },
@@ -178,8 +169,7 @@ function veraenderungHtml(bericht) {
     name: "Strandmüll", einheit: "", besser: false, zusatzKlasse: "vb-muell",
     schritte: schritte,
     marken: '<div class="vb-schwelle" style="left:' + muellProzent(MUELL_SCHWELLE) +
-      '%" title="EU-Schwellenwert: unter ' + MUELL_SCHWELLE + ' Teilen"></div>',
-    fuss: "Teile pro 100 m Strand, Ziel unter " + MUELL_SCHWELLE
+      '%" title="EU-Schwellenwert: unter ' + MUELL_SCHWELLE + ' Teilen pro 100 m"></div>',
   });
   // Müllbilanz: einmal, direkt am Strandmüll-Balken; der aktive Posten leuchtet während der Animation auf
   html += '<div class="vb-muellbilanz">' + posten.map(function (p, i) {

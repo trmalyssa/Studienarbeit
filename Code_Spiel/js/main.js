@@ -36,7 +36,6 @@ import { seekarteAnzeigen } from "./anzeige/karte/seekarte.js";
 import { markerAnzeigen } from "./anzeige/marker.js";
 import { massnahmenFenster, massnahmenFensterSetzen } from "./anzeige/massnahmen.js";
 import { anliegenSchliessen } from "./anzeige/popups/anliegen.js";
-import { berichtGelesenPruefen } from "./anzeige/popups/bericht.js";
 import { budgetZeigen } from "./anzeige/popups/budget.js";
 import { einfuehrungSchritt, einfuehrungWeiter, einfuehrungZeigen } from "./anzeige/popups/einfuehrung.js";
 import { ebenenUeberwachen, popupFertig, popupOeffnen, popupSchliessen } from "./anzeige/popups/popup.js";
@@ -60,11 +59,6 @@ function kartenGroesseAnpassen() {
 
 function oberflaecheVerbinden() {
   window.addEventListener("resize", kartenGroesseAnpassen);
-  // Rundenbericht: „Weiter“ erst am Ende des Berichts. Auch nach Größenänderung oder Zuklappen einer
-  // Erklärung prüfen, denn dann passt der Bericht vielleicht ganz ins Fenster (toggle steigt nicht auf: capture).
-  el("berichtInhalt").addEventListener("scroll", berichtGelesenPruefen);
-  el("berichtInhalt").addEventListener("toggle", berichtGelesenPruefen, true);
-  window.addEventListener("resize", berichtGelesenPruefen);
   // Knopf → Aktion
   const aktionen = {
     startNeuesSpiel: namePopupOeffnen,
@@ -120,17 +114,17 @@ function oberflaecheVerbinden() {
 // Passt etwas nicht (z. B. alte Datei oder Browser-Cache), erscheint ein Hinweis statt einer kaputten Seite.
 const BENOETIGTE_ELEMENTE = ["zustandKlappe", "zustandInhalt", "kennzahlenKurz",
   "auswahlUebersicht", "massnahmenKlappe", "massnahmenInhalt", "massnahmenStand", "saeulenReiter", "popupInfo", "infoOk", "popupQuiz",
-  "quizWeiter", "massnahmenListe", "personen", "muellInfoKnopf",
+  "quizWeiter", "massnahmenListe", "personen", "zielStand",
   "popupMuell", "muellInhalt", "muellSchliessen", "entscheidungen", "startSzene", "startBilder", "ladebildschirm",
   "ladeKarte", "ladeFuellung", "ladeBalken", "ladeMarken", "ladeWeiter", "startVollbild", "popupQuellen", "popupUeber", "bildNachweis", "ueberBewertung", "startSonne", "startWolken", "startMeer", "startWindsack", "startHalme",
-  "popupRobbe", "robbeOk", "robbeInhalt", "berichtScrollHinweis",
+  "popupRobbe", "robbeOk", "robbeInhalt",
   "sprachWahl", "sprachKnopf", "sprachLabel", "sprachFlagge", "sprachListe", "sprachOption",
   "sprachOptionName", "sprachOptionFlagge", "startUntertitel", "startMenue",
   "rundenHinweisZeile", "anliegenOk", "anliegenPassend", "popupLevel", "levelInhalt"];
 
 function versionPruefen() {
   const fehlend = BENOETIGTE_ELEMENTE.filter(function (id) { return !document.getElementById(id); });
-  const cssNeu = getComputedStyle(document.documentElement).getPropertyValue("--layout-version").trim() === "18";
+  const cssNeu = getComputedStyle(document.documentElement).getPropertyValue("--layout-version").trim() === "19";
   if (!fehlend.length && cssNeu) return true;
   const hinweis = document.createElement("div");
   hinweis.setAttribute("role", "alert");
