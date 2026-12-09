@@ -48,6 +48,7 @@ export function budgetZeigen() {
     "<li><strong>Preisniveau:</strong> In Level 1 (Runde " + LEVEL[0].von + " bis " + LEVEL[0].bis + ") kosten alle " +
     "Maßnahmen " + Math.round((1 - LEVEL[0].kostenFaktor) * 100) + " % weniger. Ab Runde " + LEVEL[1].von +
     " gilt der volle Preis.</li>" +
+    "<li><strong>Restgeld</strong> am Spielende bringt keine Punkte.</li>" +
     "</ul>";
 
   el("budgetInhalt").innerHTML = html;

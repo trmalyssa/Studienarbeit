@@ -77,7 +77,7 @@ export const MASSNAHMEN = [
   {
     id: "strandreinigung", saeule: "oeko", bereich: "strand",
     name: "Maschinelle Strandreinigung",
-    beschreibung: "Eine Maschine siebt täglich den Sand und holt Müll heraus. Die Gemeinde zahlt Betrieb und Wartung.",
+    beschreibung: "Eine Maschine siebt täglich den Sand und holt Müll heraus, aber auch Tang und Kleintiere. Betrieb und Wartung kosten laufend.",
     kosten: 3000, laufendeKosten: 350,
     akzeptanz: 0,
     wirkungen: [{ ab: 1, wirkung: { reinigung: 0.6, artenvielfalt: -3, tourismus: 2 } }],

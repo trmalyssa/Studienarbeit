@@ -22,7 +22,7 @@ export function infopunktOeffnen(id) {
     (p.quelle ? '<p class="fakt-quelle info-quelle"><span class="fakt-quelle-label">Quelle</span>' + quelleLink(p.quelle) + "</p>" : "");
   el("infoNotiz").textContent = pflicht
     ? "Dieser Fakt kommt im Quiz am Ende der Runde vor."
-    : p.bonus ? "Bonuswissen: Dazu gibt es keine Quizfrage."
+    : p.bonus ? "Zusatzwissen: Dazu gibt es keine Quizfrage."
     : "Merk dir das: Dazu kommt eine Frage im Abschlussquiz.";
   popupOeffnen("popupInfo", function () {
     const z = zustand;

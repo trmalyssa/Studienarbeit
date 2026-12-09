@@ -105,10 +105,10 @@ function robbeStand(s) {
   let satz;
   if (!hinten.length && muellReicht) {
     titel = "Alles auf Kurs";
-    satz = "Alle sechs Kennzahlen liegen da, wo sie jetzt sein sollten. Halte die Richtung.";
+    satz = "Alle sechs Kennzahlen bringen gerade volle Punkte. Halte die Richtung.";
   } else if (!hinten.length) {
     titel = "Auf Kurs, aber nicht beim Müll";
-    satz = "Alle Kennzahlen liegen da, wo sie jetzt sein sollten. Beim Strandmüll reicht das Beschlossene aber nicht.";
+    satz = "Alle Kennzahlen bringen gerade volle Punkte. Beim Strandmüll reicht das Beschlossene aber nicht.";
   } else if (schwaechste.wert >= 75) {
     titel = "Fast auf Kurs";
     satz = "Das meiste läuft nach Plan. Knapp hinterher hängst du hier:";
@@ -147,7 +147,7 @@ function robbeStand(s) {
   html += '<p class="robbe-prognose">Prognose Strandmüll: Mit allem, was du bisher beschlossen hast, pendelt er sich bei ' +
     "etwa <strong>" + zahl(gleichgewicht) + " Teilen</strong> ein" +
     (gleichgewicht < MUELL_SCHWELLE ? ". Das reicht für das Ziel."
-      : muellReicht ? ", mit einer Aufräumaktion in jeder Runde bei etwa " + zahl(mitAktion) + ". Das reicht für das Ziel."
+      : muellReicht ? ", mit einer Aufräumaktion in jeder Zielrunde bei etwa " + zahl(mitAktion) + ". Das reicht für das Ziel."
       : ". Auch mit Aufräumaktionen bleibt er über " + MUELL_SCHWELLE + ": Der Eintrag muss weiter sinken.") + "</p>";
   return { titel: titel, html: html };
 }
