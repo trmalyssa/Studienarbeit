@@ -2,10 +2,12 @@
 // POP-UP: Kegelrobbe mit Zwischenstand
 // ==========================================================
 
-import { KENNZAHL_NAMEN, ROBBE_RUNDEN, SAEULEN } from "../../daten/regeln.js";
-import { kennzahlPunkte, kursGrad, kursSoll } from "../../modell/bewertung.js";
+import { KENNZAHL_NAMEN, MUELL_SCHWELLE, ROBBE_RUNDEN, SAEULEN } from "../../daten/regeln.js";
+import { kennzahlPunkte, kursGrad, kursSoll, zielFenster } from "../../modell/bewertung.js";
+import { muellGleichgewicht } from "../../modell/simulation.js";
 import { zustand } from "../../modell/zustand.js";
 import { el, zahl } from "../../werkzeuge.js";
+import { wertVon, ZIELWERTE } from "../zielwerte.js";
 import { markerAnzeigen } from "../marker.js";
 import { namenListe } from "../massnahmen.js";
 import { popupOeffnen, popupSchliessen } from "./popup.js";
@@ -15,44 +17,60 @@ export function robbeDa(z) {
   return !z.beendet && ROBBE_RUNDEN.indexOf(z.runde) >= 0;
 }
 
-// Kegelrobbe im Stil der Karte: flache Farben, dunkle Kontur, schaut seitlich aus dem Wasser (Kopf rechts, zur Karte hin).
-// Typische Merkmale: lange Schnauze ohne Stirnabsatz (daher der „kegelförmige“ Kopf), graues Fell mit dunklen
-// Flecken, keine Ohrmuscheln, Schnurrhaare. Damit sie freundlich wirkt: großer runder Kopf, große Augen mit
-// Lichtpunkten, rosa Wangen, ein Lächeln und eine winkende Vorderflosse.
+// Kegelrobbe im Stil der Karte: weiche Formen, dunkle Kontur, liegt im flachen Wasser und hebt den Kopf (Kopf rechts,
+// zur Karte hin). Typische Merkmale: lange gerade Schnauze (daher der „kegelförmige“ Kopf), graues Fell mit dunklen
+// Flecken, keine Ohrmuscheln, Schnurrhaare. Damit sie freundlich wirkt: großer runder Kopf, großes Auge mit
+// Lichtpunkten, rosa Wange, ein Lächeln und eine winkende Vorderflosse. Die Größe steht in style.css (.robbe-figur).
 export function robbeSvg() {
   const tinte = "#12304A";
-  const fell = "#8C99A2";
-  const dunkel = "#66737C";
-  const hell = "#D3DADE";
-  return '<svg class="robbe-figur" viewBox="0 0 34 28" aria-hidden="true" focusable="false">' +
-    // Kopf und Körper in einem Umriss: Rücken, Hinterkopf, Stirn, Schnauze, Kinn, Kehle
-    '<path d="M6.5 26 C6.2 21 7 15.5 9.4 11.8 C11 8.2 13.6 4.6 18 4 C21.8 3.5 24.8 5.4 26.4 7.8 ' +
-    'C27.6 9.2 29 10 29.6 11.2 C30.2 12.5 29.3 13.8 27.8 14 C25.8 14.3 23.8 14.3 22.2 14.6 ' +
-    'C21.2 17.4 21 21.4 21.4 26 Z" fill="' + fell + '" stroke="' + tinte + '" stroke-width="1.4" stroke-linejoin="round"/>' +
-    // Schatten am Rücken, helle Kehle und helle Schnauze
-    '<path d="M9.8 12 C7.6 15.6 6.9 21 7.1 26 H9.2 C9 21 9.6 16.4 11.6 12.8 Z" fill="' + dunkel + '" opacity="0.45"/>' +
-    '<path d="M21.8 15 C20.4 18 20 22 20.2 26 H17.2 C17.2 21.4 18.2 17.4 20.4 14.8 Z" fill="' + hell + '"/>' +
-    '<ellipse cx="26.6" cy="11.8" rx="2.9" ry="1.9" fill="' + hell + '"/>' +
+  const dunkel = "#5F6E78";
+  const hell = "#E4E9EC";
+  const kontur = ' stroke="' + tinte + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
+  return '<svg class="robbe-figur" viewBox="0 0 120 96" aria-hidden="true" focusable="false">' +
+    "<defs>" +
+    '<linearGradient id="robbeFell" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#A3AFB7"/><stop offset="1" stop-color="#7E8C96"/></linearGradient>' +
+    '<linearGradient id="robbeWasser" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#E6F4FA" stop-opacity="0.75"/><stop offset="1" stop-color="#E6F4FA" stop-opacity="0"/></linearGradient>' +
+    '<radialGradient id="robbeGlanz" cx="0.35" cy="0.3" r="0.6">' +
+    '<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>' +
+    "</defs>" +
+    // weicher Schatten im Wasser
+    '<ellipse cx="58" cy="76" rx="50" ry="7" fill="#0B2238" opacity="0.18"/>' +
+    // Hinterflossen, leicht angehoben
+    '<path d="M31 63 C24 61 16 57 11 51 C9 48 11.5 45.5 15 47.5 L20 50.5 C18 46.5 17.5 42.5 19 39.5 C20.5 37 23.5 37.5 25 40.5 ' +
+    'C28 46.5 32 53 36 58 Z" fill="' + dunkel + '"' + kontur + "/>" +
+    // Körper und Kopf in einem Umriss: Rücken, Nacken, Hinterkopf, Stirn, lange Schnauze, Kinn, Kehle
+    '<path d="M24 74 C20 60 30 51 46 48 C58 46 64 40 68 32 C72 20 82 12 94 12 C104 12 110 18 112 25 ' +
+    'C113 29 117 31 117 35 C117 39 113 41 107 41 C101 41 97 43 95 48 C92 55 92 64 94 74 Z" fill="url(#robbeFell)"' + kontur + "/>" +
+    // helle Kehle und helle Schnauze, Glanz auf dem Kopf
+    '<path d="M95 48 C91.5 55 91 64 93 74 H87 C86 64 89 55 95 48 Z" fill="' + hell + '"/>' +
+    '<ellipse cx="108.5" cy="35.5" rx="7.5" ry="5" fill="' + hell + '"/>' +
+    '<ellipse cx="88" cy="24" rx="16" ry="12" fill="url(#robbeGlanz)"/>' +
     // weiche Flecken im Fell
-    '<g fill="' + dunkel + '" opacity="0.55">' +
-    '<ellipse cx="11.2" cy="14.4" rx="1.2" ry="0.8"/><ellipse cx="9.6" cy="19" rx="1" ry="1.3"/>' +
-    '<ellipse cx="13.6" cy="21" rx="1.3" ry="0.9"/><ellipse cx="15.2" cy="8.6" rx="0.9" ry="0.6"/></g>' +
-    // großes Auge mit zwei Lichtpunkten, rosa Wange
-    '<circle cx="21.2" cy="8.6" r="1.8" fill="' + tinte + '"/>' +
-    '<circle cx="20.6" cy="7.9" r="0.65" fill="#FFFFFF"/><circle cx="21.9" cy="9.4" r="0.3" fill="#FFFFFF"/>' +
-    '<ellipse cx="23.4" cy="11.6" rx="1.3" ry="0.8" fill="#F2A39B" opacity="0.75"/>' +
+    '<g fill="' + dunkel + '" opacity="0.5">' +
+    '<ellipse cx="44" cy="56" rx="3.4" ry="2.2"/><ellipse cx="56" cy="51" rx="2.6" ry="1.8"/>' +
+    '<ellipse cx="36" cy="64" rx="2.4" ry="3"/><ellipse cx="66" cy="44" rx="2" ry="1.4"/>' +
+    '<ellipse cx="78" cy="20" rx="2.2" ry="1.5"/><ellipse cx="52" cy="62" rx="2" ry="1.4"/></g>' +
+    // Vorderflosse winkt
+    '<path d="M82 62 C85 53 92 46 99 45 C104 45 103 51 98 56 C94 60 88 64 82 62 Z" fill="' + dunkel + '"' + kontur + "/>" +
+    '<path d="M93 50 L96 47.5 M95.5 53 L99 50.5" stroke="' + tinte + '" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>' +
+    // Auge mit zwei Lichtpunkten, rosa Wange
+    '<circle cx="96" cy="25" r="5.4" fill="' + tinte + '"/>' +
+    '<circle cx="94.2" cy="23" r="2" fill="#FFFFFF"/><circle cx="98" cy="27.6" r="0.9" fill="#FFFFFF"/>' +
+    '<ellipse cx="100.5" cy="33.5" rx="3.4" ry="2" fill="#F2A39B" opacity="0.8"/>' +
     // Nase, Lächeln, Schnurrhaare
-    '<ellipse cx="28.9" cy="11" rx="0.95" ry="0.7" fill="' + tinte + '"/>' +
-    '<path d="M25.4 13 Q26.6 14 27.9 13" fill="none" stroke="' + tinte + '" stroke-width="0.55" stroke-linecap="round"/>' +
-    '<g fill="' + tinte + '" opacity="0.6"><circle cx="26" cy="11.4" r="0.22"/><circle cx="26.9" cy="11.9" r="0.22"/>' +
-    '<circle cx="26.1" cy="12.3" r="0.22"/></g>' +
-    '<path d="M27.6 12.1 L31.6 11.3 M27.8 12.7 L31.4 13.4" stroke="' + tinte + '" stroke-width="0.35" stroke-linecap="round" opacity="0.6"/>' +
-    // winkende Vorderflosse
-    '<path d="M20.4 21.6 C21.4 19.2 23 17.2 24.6 16.8 C25.6 16.8 25.4 18.6 23.8 20.4 C22.8 21.6 21.6 22.2 20.4 21.6 Z" fill="' +
-    dunkel + '" stroke="' + tinte + '" stroke-width="0.9" stroke-linejoin="round"/>' +
-    // Wasserlinie
-    '<path d="M1 24.5 Q5 22.5 9 24.5 T17 24.5 T25 24.5 T33 24.5 V28 H1 Z" fill="#FFFFFF" fill-opacity="0.35"/>' +
-    '<path d="M1 24.5 Q5 22.5 9 24.5 T17 24.5 T25 24.5 T33 24.5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>' +
+    '<ellipse cx="114" cy="33" rx="2.6" ry="2" fill="' + tinte + '"/>' +
+    '<path d="M104 38.6 Q107.6 41.4 111.2 38.4" fill="none" stroke="' + tinte + '" stroke-width="1.5" stroke-linecap="round"/>' +
+    '<g fill="' + tinte + '" opacity="0.55"><circle cx="106" cy="34.6" r="0.6"/><circle cx="108.4" cy="35.8" r="0.6"/>' +
+    '<circle cx="106.4" cy="37" r="0.6"/></g>' +
+    '<path d="M110 35.6 L119 33.6 M110.4 37.4 L119 39" stroke="' + tinte + '" stroke-width="0.9" stroke-linecap="round" opacity="0.55"/>' +
+    // Wasser vor dem Körper: Wellenlinie mit Schaum
+    '<path d="M4 72 Q11 68 18 72 T32 72 T46 72 T60 72 T74 72 T88 72 T102 72 T116 72 C119 82 100 92 60 92 C20 92 1 82 4 72 Z" ' +
+    'fill="url(#robbeWasser)"/>' +
+    '<path d="M4 72 Q11 68 18 72 T32 72 T46 72 T60 72 T74 72 T88 72 T102 72 T116 72" fill="none" stroke="#FFFFFF" ' +
+    'stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M18 82 Q24 79.5 30 82 M72 84 Q78 81.5 84 84" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.6" stroke-linecap="round"/>' +
     "</svg>";
 }
 
@@ -77,11 +95,17 @@ function robbeStand(s) {
   const saeulen = SAEULEN.map(function (sa) { return { name: sa.name, wert: Math.round(s.saeulen[sa.id]) }; })
     .sort(function (a, b) { return a.wert - b.wert; });
   const schwaechste = saeulen[0];
+  // Der Strandmüll sinkt anfangs von selbst. Ob das Beschlossene für das Ziel reicht, zeigt erst das Gleichgewicht.
+  const gleichgewicht = muellGleichgewicht(zustand);
+  const muellReicht = gleichgewicht < MUELL_SCHWELLE;
   let titel;
   let satz;
-  if (!hinten.length) {
+  if (!hinten.length && muellReicht) {
     titel = "Alles auf Kurs";
     satz = "Alle sechs Kennzahlen liegen da, wo sie jetzt sein sollten. Halte die Richtung.";
+  } else if (!hinten.length) {
+    titel = "Auf Kurs, aber nicht beim Müll";
+    satz = "Alle Kennzahlen liegen da, wo sie jetzt sein sollten. Beim Strandmüll reicht das Beschlossene aber nicht.";
   } else if (schwaechste.wert >= 75) {
     titel = "Fast auf Kurs";
     satz = "Das meiste läuft nach Plan. Knapp hinterher hängst du hier:";
@@ -103,6 +127,19 @@ function robbeStand(s) {
       html += '<p class="klein">Im Plan: ' + namenListe(imPlan.map(function (k) { return k.name; })) + ".</p>";
     }
   }
+  // Letzte Meldung vor den Zielrunden: Was fehlt noch zum Ziel? (Kurs und Mindestwert sind nicht dasselbe)
+  if (zustand.runde === zielFenster().von - 1) {
+    // Strandmüll zählt im Schnitt der Zielrunden; die Prognose oben sagt, ob das Beschlossene dafür reicht
+    const fehlt = ZIELWERTE.filter(function (k) { return !k.erfuellt(wertVon(zustand, k.id)); });
+    html += '<p class="robbe-ziel"><strong>Ab Runde ' + zielFenster().von + " zählt das Ziel.</strong> " + (fehlt.length
+      ? "Noch nicht im Ziel: " + namenListe(fehlt.map(function (k) {
+          return k.name + " " + wertVon(zustand, k.id) + k.einheit + " (" + k.zielText + ")";
+        })) + ". Maßnahmen wirken oft erst nach ein bis zwei Runden: jetzt handeln."
+      : "Alle Werte liegen im Ziel. Halte sie dort.") + "</p>";
+  }
+  html += '<p class="robbe-prognose">Prognose Strandmüll: Mit allem, was du bisher beschlossen hast, pendelt er sich bei ' +
+    "etwa <strong>" + zahl(gleichgewicht) + " Teilen</strong> ein. " +
+    (muellReicht ? "Das reicht für das Ziel." : "Für das Ziel müssen es unter " + MUELL_SCHWELLE + " sein.") + "</p>";
   html += '<p class="klein">Säulen auf Kurs: ' + saeulen.slice().reverse().map(function (sa) {
     return sa.name + " " + sa.wert + " von 100";
   }).join(", ") + ".</p>";

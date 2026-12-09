@@ -2,11 +2,11 @@
 // POP-UP: Einführung
 // ==========================================================
 
-import { AKZEPTANZ_MINDEST, AMPEL, KENNZAHLEN, MUELL_SCHWELLE } from "../../daten/regeln.js";
+import { FLUGHAFEN_AKTIV, MUELL_SCHWELLE } from "../../daten/regeln.js";
 import { zielFenster } from "../../modell/bewertung.js";
 import { spielerName, zustand } from "../../modell/zustand.js";
 import { begrenzen, el, escapeHtml, zahl } from "../../werkzeuge.js";
-import { akzeptanzFarbe, ampelFarbe, muellProzent } from "../anzeige.js";
+import { wertVon, ZIELWERTE } from "../zielwerte.js";
 import { seekarteSvg } from "../karte/seekarte.js";
 import { popupOeffnen, popupSchliessen } from "./popup.js";
 
@@ -22,22 +22,22 @@ function einfuehrungSeiten() {
       titel: "Willkommen, " + escapeHtml(spielerName) + "!",
       html:
         "<p>Du bist <strong>Küstenmanager:in</strong> einer Region an der Nordsee, direkt am Wattenmeer.</p>" +
-        "<p>Der Strand und das Meer sind hier stark mit Müll belastet. Außerdem setzen Abwasser, Fischerei und der Lärm des " +
-        "Flughafens den Tieren zu.</p>"
+        "<p>Der Strand und das Meer sind hier stark mit Müll belastet. Außerdem setzen Abwasser" +
+        (FLUGHAFEN_AKTIV ? ", Fischerei und der wachsende Flugverkehr" : " und Fischerei") + " den Tieren zu.</p>"
     },
     {
       titel: "Dein Ziel: eine nachhaltige Küstenregion!",
       html:
-        "<p>Erreiche das <strong>Nachhaltigkeitsziel</strong>: Meer, Tiere und Strand in gutem Zustand, ohne dass " +
-        "Wirtschaft, Tourismus oder der Rückhalt der Bevölkerung wegbrechen. Halte es in den Runden " + zielFenster().von +
-        " bis " + zielFenster().bis + " stabil.</p>" + zielBalkenHtml() +
-        "<p>Um das zu erreichen, setzt du jede Runde gezielte Maßnahmen um. Aber Vorsicht: Jede Entscheidung verändert " +
-        "das Gefüge vor Ort, und nicht jede Maßnahme wird bei allen gut ankommen.</p>",
+        "<p>Bring alle sechs Werte über ihre Marke und halte sie dort in <strong>Runde " + zielFenster().von +
+        " bis " + zielFenster().bis + "</strong>.</p>" + zielBalkenHtml() +
+        "<p>Jede Maßnahme hilft einem Wert und kostet an anderer Stelle. Wähle mit Bedacht.</p>",
       start: zielBalkenAnimieren
     },
     {
       titel: "Befreie die Küste von Müll",
-      html: '<div class="seekarte minikarte" role="img" aria-label="Die Karte deiner Region: Erst liegt überall Müll, ' +
+      html: "<p>Zu Spielbeginn liegen rund 250 Müllteile auf 100 m Strand. In Runde 10 bis 12 sollen es im Schnitt " +
+        "unter " + MUELL_SCHWELLE + " sein.</p>" +
+        '<div class="seekarte minikarte" role="img" aria-label="Die Karte deiner Region: Erst liegt überall Müll, ' +
         'dann wird sie sauber, bis nur noch drei Teile übrig sind.">' +
         eigeneIds(seekarteSvg(zustand, { x: MINIKARTE[0], y: MINIKARTE[1], b: MINIKARTE[2], h: MINIKARTE[3] }), "mini-") +
         "</div>",
@@ -71,25 +71,21 @@ export function einfuehrungWeiter() {
   }
 }
 
-// Status-Balken wie im Fenster „Zustand der Region“, dazu Akzeptanz und Strandmüll.
-// ist = Startwert, soll = Mindestwert des Nachhaltigkeitsziels (Strandmüll: knapp unter dem Schwellenwert);
-// liegt ein Wert schon darüber, bleibt er stehen.
+// Die sechs Balken wie im Fenster „Zustand der Region“: ist = Startwert, soll = Mindestwert des Ziels
+// (Strandmüll: knapp unter dem Schwellenwert); liegt ein Wert schon darüber, bleibt er stehen.
 function zielBalkenZeilen() {
-  const z = zustand;
-  return KENNZAHLEN.map(function (k) {
-    return { name: k.name, ist: z.kennzahlen[k.id], soll: Math.max(z.kennzahlen[k.id], k.mindest), marke: k.mindest,
-      einheit: " %", breite: function (x) { return x; }, farbe: function (x) { return ampelFarbe(x, k.mindest); } };
-  }).concat([
-    { name: "Akzeptanz", ist: z.akzeptanz, soll: Math.max(z.akzeptanz, AKZEPTANZ_MINDEST), marke: AKZEPTANZ_MINDEST,
-      einheit: " %", breite: function (x) { return x; }, farbe: akzeptanzFarbe },
-    { name: "Strandmüll", ist: z.strandmuell, soll: MUELL_SCHWELLE - 2, marke: muellProzent(MUELL_SCHWELLE),
-      einheit: " Teile", breite: muellProzent, farbe: function (x) { return x < MUELL_SCHWELLE ? AMPEL.gruen : AMPEL.rot; } }
-  ]);
+  return ZIELWERTE.map(function (k) {
+    const ist = wertVon(zustand, k.id);
+    const soll = k.id === "strandmuell" ? MUELL_SCHWELLE - 2 : Math.max(ist, k.marke);
+    return { name: k.name, ziel: k.zielText, ist: ist, soll: soll, marke: k.marke, einheit: k.einheit,
+      breite: k.breite, farbe: k.farbe };
+  });
 }
 
 function zielBalkenHtml() {
   return '<div class="kennzahlen-liste ziel-balken">' + zielBalkenZeilen().map(function (k) {
-    return '<div class="kennzahl"><div class="kennzahl-kopf"><span class="kennzahl-name">' + k.name + "</span>" +
+    return '<div class="kennzahl"><div class="kennzahl-kopf"><span class="kennzahl-name">' + k.name +
+      ' <span class="kennzahl-ziel">Ziel: ' + k.ziel + "</span></span>" +
       '<span class="kennzahl-wert"><strong>' + zahl(k.ist) + k.einheit + "</strong></span></div>" +
       '<div class="balken"><div class="balken-fuellung" style="width:' + k.breite(k.ist) + "%;background-color:" + k.farbe(k.ist) + '"></div>' +
       '<div class="balken-ziel" style="left:' + k.marke + '%"></div></div></div>';

@@ -45,13 +45,13 @@ export const MASSNAHMEN = [
     id: "kontrollen", saeule: "oeko", bereich: "strand",
     name: "Strandkontrollen und Bußgelder",
     beschreibung: "Streifen des Ordnungsamts kontrollieren den Strand und verhängen Bußgelder fürs Liegenlassen von Müll.",
-    kosten: 3000, laufendeKosten: 300, einschraenkend: true,
+    kosten: 3000, laufendeKosten: 150, einschraenkend: true,
     akzeptanz: -8,
-    wirkungen: [{ ab: 1, wirkung: { eintragStrand: 0.5, tourismus: -3, akzeptanz: -3 } }],
+    wirkungen: [{ ab: 1, wirkung: { eintragStrand: 0.5, tourismus: -1, akzeptanz: -3 } }],
     teaser: "Strafen schrecken ab. Doch wie reagieren Einheimische und Gäste auf ständige Kontrollen?",
     erklaerung: function (r) {
       return "Ab Runde " + (r + 1) + " halbieren die Kontrollen den Müll von Strandbesuchern. Dafür kosten " +
-        "die Streifen jede Runde 300 €, die Akzeptanz ist gesunken, und der Strand wirkt auf manche " +
+        "die Streifen jede Runde 150 €, die Akzeptanz ist gesunken, und der Strand wirkt auf manche " +
         "Gäste weniger einladend. Der Ärger über die Kontrollen bleibt: Der Richtwert der Akzeptanz " +
         "liegt dauerhaft um 3 Punkte niedriger.";
     }
@@ -62,7 +62,7 @@ export const MASSNAHMEN = [
     beschreibung: "Abschnitte des Strandes werden während der Brutzeit für Spaziergänger und Hunde gesperrt.",
     kosten: 2000, einschraenkend: true,
     akzeptanz: -3,
-    wirkungen: [{ ab: 0, wirkung: { artenvielfalt: 6, tourismus: -2, akzeptanz: -2 } }],
+    wirkungen: [{ ab: 1, wirkung: { artenvielfalt: 6, tourismus: -2, akzeptanz: -2 } }],
     teaser: "Seltene Vögel brüten mitten im Sand. Wo legen sich dann die Gäste hin?",
     erklaerung: function () {
       return "Vögel wie der Sandregenpfeifer legen ihre Eier gut getarnt in eine Mulde im Sand. In den " +
@@ -92,12 +92,12 @@ export const MASSNAHMEN = [
     id: "netzrueckgabe", saeule: "oeko", bereich: "meer",
     name: "Netz-Rückgabestation im Hafen",
     beschreibung: "Fischer geben alte und beschädigte Netze im Hafen kostenlos ab. Die Netze werden recycelt.",
-    kosten: 2500, laufendeKosten: 150,
+    kosten: 3000, laufendeKosten: 150,
     akzeptanz: 2,
-    wirkungen: [{ ab: 1, wirkung: { eintragMeer: 0.4, druckFischerei: -3 } }],
+    wirkungen: [{ ab: 1, wirkung: { eintragMeer: 0.55, druckFischerei: -2 } }],
     teaser: "Ein großer Teil des Meeresmülls stammt nicht vom Strand. Woher kommt er dann?",
     erklaerung: function (r) {
-      return "Ab Runde " + (r + 1) + " gehen 60 % weniger Netze und Leinen über Bord. Das senkt den Eintrag " +
+      return "Ab Runde " + (r + 1) + " gehen 45 % weniger Netze und Leinen über Bord. Das senkt den Eintrag " +
         "aus Fischerei und Schifffahrt und schützt Tiere vor Geisternetzen. Die Station kostet " +
         "150 € pro Runde.";
     }
@@ -114,7 +114,8 @@ export const MASSNAHMEN = [
     ],
     teaser: "Die Tierwelt bekommt einen Rückzugsort. Doch wer verzichtet auf Einnahmen, und wie schnell erholt sich die Natur?",
     erklaerung: function (r) {
-      return "Ab Runde " + (r + 1) + " sinkt die Belastung durch Fischerei, und die Fischerei verliert " +
+      return "Ab Runde " + (r + 1) + " sinkt die Belastung durch Fischerei, von See kommt 20 % weniger Müll, " +
+        "und die Fischerei verliert " +
         "dauerhaft Einnahmen. Im Schutzgebiet können sich die Bestände erholen. Das braucht Zeit: Die " +
         "Artenvielfalt steigt Runde für Runde, höchstens 5 Punkte pro Runde. Als Ausgleich zahlt der " +
         "EU-Meeresschutzfonds jede Runde 700 €. Fischerei und Betriebe tragen die Auflagen nur " +
@@ -210,13 +211,13 @@ export const MASSNAHMEN = [
     wirkungen: [
       { ab: 1, wirkung: { druckWasser: -8, eintragLand: 0.8 } },
       { ab: 1, dauer: 3, wirkung: { wirtschaft: -6, akzeptanz: -3 } },
-      { ab: 4, wirkung: { wirtschaft: 2 } }
+      { ab: 3, wirkung: { wirtschaft: 2 } }
     ],
     teaser: "Sauberes Wasser kostet die Industrie neue Anlagen. Wie verkraftet die Wirtschaft das, und wer profitiert?",
     erklaerung: function (r) {
       return "Ab Runde " + (r + 1) + " gelangen deutlich weniger Nähr- und Schadstoffe ins Meer, eine der " +
-        "größten Belastungen der Meeresgesundheit. Die Nachrüstung bremst die Wirtschaft drei Runden " +
-        "lang und kostet Rückhalt bei den betroffenen Betrieben. Ab Runde " + (r + 4) +
+        "größten Belastungen der Meeresgesundheit, und vom Land kommt 20 % weniger Müll. Die Nachrüstung bremst die Wirtschaft drei Runden " +
+        "lang und kostet Rückhalt bei den betroffenen Betrieben. Ab Runde " + (r + 3) +
         " profitieren die modernisierten Betriebe leicht.";
     }
   },
@@ -224,7 +225,7 @@ export const MASSNAHMEN = [
     id: "biokraftstoff", saeule: "oeko", bereich: "land",
     name: "Biokraftstoff für den Flughafen",
     beschreibung: "Der Flughafen mischt dem Kerosin nachhaltigen Flugkraftstoff aus Altspeiseöl und Reststoffen bei. Die Region zahlt den Aufpreis.",
-    kosten: 2500, laufendeKosten: 250,
+    kosten: 2000, laufendeKosten: 150,
     akzeptanz: 1,
     wirkungen: [{ ab: 1, wirkung: { druckFlug: -2 } }],
     teaser: "Kraftstoff aus Reststoffen statt aus Erdöl. Schadet Fliegen dem Klima dann nicht mehr?",
@@ -233,7 +234,7 @@ export const MASSNAHMEN = [
         "Lebensweg verursacht er etwa 70 bis über 90 % weniger Treibhausgase als Kerosin, er ist aber knapp und " +
         "teuer: 2024 machte er weltweit nur rund 0,3 % des Flugkraftstoffs aus. Kondensstreifen und Stickoxide, die " +
         "zusammen stärker wärmen als das CO2 selbst, entstehen weiter. Eine Region allein rettet das Klima nicht; die " +
-        "Maßnahme steht für ihren Beitrag. Der Aufpreis kostet 250 € pro Runde.";
+        "Maßnahme steht für ihren Beitrag. Der Aufpreis kostet 150 € pro Runde.";
     }
   },
   {
@@ -270,13 +271,13 @@ export const MASSNAHMEN = [
     id: "flugverkehr", saeule: "oekonomie",
     name: "Flugverkehr ausbauen",
     beschreibung: "Der Regionalflughafen bekommt neue Direktflüge aus den Großstädten und längere Öffnungszeiten.",
-    kosten: 4000,
+    kosten: 3000,
     akzeptanz: -2,
-    wirkungen: [{ ab: 1, wirkung: { tourismus: 6, wirtschaft: 3, druckFlug: 3, akzeptanz: -3, artenvielfalt: -2 } }],
+    wirkungen: [{ ab: 1, wirkung: { tourismus: 6, wirtschaft: 3, druckFlug: 2, akzeptanz: -3, artenvielfalt: -2, einnahmen: 400 } }],
     teaser: "Direktflüge bringen Gäste in wenigen Stunden an die Küste. Was bringen die Flugzeuge außer Gästen mit?",
     erklaerung: function (r) {
-      return "Ab Runde " + (r + 1) + " landen mehr Flugzeuge: Tourismus und Wirtschaft wachsen, deine Einnahmen " +
-        "steigen, und mehr Gäste hinterlassen mehr Müll am Strand. Die Flugzeuge belasten das Klima, und ihr Lärm " +
+      return "Ab Runde " + (r + 1) + " landen mehr Flugzeuge: Tourismus und Wirtschaft wachsen, und Landeentgelte " +
+        "bringen 400 € pro Runde in die Kasse. Die Flugzeuge belasten das Klima und damit das Meer, und ihr Lärm " +
         "stört Anwohner, Seehunde und Rastvögel: Der Richtwert der Akzeptanz liegt dauerhaft um 3 Punkte " +
         "niedriger, der der Artenvielfalt um 2.";
     }
@@ -329,7 +330,7 @@ export const MASSNAHMEN = [
     id: "windpark", saeule: "oekonomie",
     name: "Offshore-Windpark genehmigen",
     beschreibung: "Vor der Küste entsteht ein Windpark. Der Hafen wird zum Stützpunkt für Bau und Wartung.",
-    kosten: 4500,
+    kosten: 3500,
     akzeptanz: -3,
     wirkungen: [
       { ab: 0, dauer: 2, wirkung: { artenvielfalt: -4 } },
@@ -346,13 +347,14 @@ export const MASSNAHMEN = [
     id: "fischmarkt", saeule: "oekonomie",
     name: "Regionale Fischvermarktung",
     beschreibung: "Fischer verkaufen ihren Fang direkt an Restaurants und auf einem Markt im Hafen, zu besseren Preisen.",
-    kosten: 2000,
+    kosten: 2000, laufendeKosten: 150,
     akzeptanz: 2,
     wirkungen: [{ ab: 1, wirkung: { wirtschaft: 3, druckFischerei: -2 } }],
     teaser: "Wer seinen Fisch direkt und teurer verkauft, muss vielleicht weniger fangen. Kaufen die Kunden mit?",
     erklaerung: function (r) {
       return "Ab Runde " + (r + 1) + " verdienen die Fischer pro Kilo mehr. Die Wirtschaft wächst leicht, und " +
-        "weil sich kleinere Fänge lohnen, sinkt die Belastung durch Fischerei etwas.";
+        "weil sich kleinere Fänge lohnen, sinkt die Belastung durch Fischerei etwas. Markthalle und Kühlung " +
+        "kosten 150 € pro Runde.";
     }
   },
   {
@@ -379,10 +381,10 @@ export const MASSNAHMEN = [
     beschreibung: "Übernachtungsgäste zahlen eine Abgabe, die direkt in die Gemeindekasse fließt.",
     kosten: 1200, einschraenkend: true,
     akzeptanz: -5,
-    wirkungen: [{ ab: 1, wirkung: { tourismus: -3, einnahmen: 500, akzeptanz: -3 } }],
+    wirkungen: [{ ab: 1, wirkung: { tourismus: -3, einnahmen: 900, akzeptanz: -3 } }],
     teaser: "Wer die Küste nutzt, könnte sie auch mitbezahlen. Doch wie viel Abgabe nehmen Gäste und Einheimische hin?",
     erklaerung: function (r) {
-      return "Ab Runde " + (r + 1) + " fließen jede Runde zusätzlich 500 € in deine Kasse. Dafür buchen etwas " +
+      return "Ab Runde " + (r + 1) + " fließen jede Runde zusätzlich 900 € in deine Kasse. Dafür buchen etwas " +
         "weniger Gäste, und viele Betriebe und Anwohner lehnen die Abgabe ab. Das Verursacherprinzip bringt " +
         "Geld für den Meeresschutz, kostet aber dauerhaft Rückhalt: Der Richtwert der Akzeptanz " +
         "liegt um 3 Punkte niedriger.";
@@ -489,12 +491,13 @@ export const MASSNAHMEN = [
     beschreibung: "Fischer, Forschung und Naturschutz erfassen gemeinsam Fangdaten und vereinbaren freiwillige Schonzeiten.",
     kosten: 2500,
     akzeptanz: 4,
-    wirkungen: [{ ab: 1, wirkung: { druckFischerei: -2, wirtschaft: 1 } }],
+    wirkungen: [{ ab: 1, wirkung: { druckFischerei: -2, wirtschaft: -1 } }],
     teaser: "Fischer kennen das Meer am besten. Was passiert, wenn sie mitentscheiden dürfen, statt nur Auflagen zu bekommen?",
     erklaerung: function (r) {
       return "Die Akzeptanz steigt sofort um 4 Punkte. Ab Runde " + (r + 1) + " sinkt die Belastung durch " +
         "Fischerei dauerhaft etwas, weil sich die Beteiligten an Absprachen halten, die sie selbst " +
-        "mitgestaltet haben. Beteiligung ersetzt keine Schutzgebiete, macht sie aber leichter durchsetzbar.";
+        "mitgestaltet haben. In den Schonzeiten fangen die Betriebe weniger: Die Wirtschaft sinkt leicht. " +
+        "Beteiligung ersetzt keine Schutzgebiete, macht sie aber leichter durchsetzbar.";
     }
   }
 ];

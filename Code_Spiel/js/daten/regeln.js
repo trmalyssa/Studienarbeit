@@ -3,15 +3,15 @@
 // ==========================================================
 // Alle Stellschrauben für das Balancing an einer Stelle.
 
-import { euro } from "../werkzeuge.js";
 
 export const RUNDEN = 12;              // Spieldauer
 export const ZIEL_RUNDEN = 3;          // das Ziel muss in den letzten 3 Runden (10 bis 12) gleichzeitig erfüllt sein
                                 // (alle Texte im Spiel leiten sich aus diesem Wert ab: siehe zielFenster())
 export const STARTBUDGET = 8000;
 export const GRUNDEINKOMMEN = 1200;    // fester Anteil pro Runde
-export const EINKOMMEN_FAKTOR = 0.65;  // Anteil aus Tourismus × Wirtschaft (je in %); bewusst knapp, damit auch
-                                // späte Runden Entscheidungen verlangen (vorher 0,9: bis zu 39.000 € blieben übrig)
+export const EINKOMMEN_FAKTOR = 0.65;  // Anteil aus Tourismus × Wirtschaft (je in %); knapp in Runde 2 bis 7.
+                                // Weniger Geld träfe vor allem schwächere Spieler (geprüft), deshalb fordern
+                                // die späten Runden über KLIMA_TREND statt über das Budget
 export const KOSTEN_FAKTOR = 1.5;      // Preisniveau aller Maßnahmen (Knappheit des Budgets)
 
 // Kennzahlen nähern sich ihrem Richtwert: pro Runde wird dieser Anteil der
@@ -21,7 +21,7 @@ export const MAX_AENDERUNG = 5;
 // Die Akzeptanz reagiert träger, Sofortwirkungen von Maßnahmen klingen langsam ab
 export const AKZEPTANZ_ANNAEHERUNG = 0.3;
 export const AKZEPTANZ_MAX_AENDERUNG = 4;
-export const AKZEPTANZ_SPERRE = 40;    // einschränkende Maßnahmen erst ab dieser Akzeptanz
+export const AKZEPTANZ_SPERRE = 50;    // einschränkende Maßnahmen erst ab dieser Akzeptanz
 // Gegenspieler des Tourismus: Ab dieser Gästezahl fühlen sich Einheimische
 // überrannt. Jeder Punkt darüber senkt den Richtwert der Akzeptanz um UEBERLAUFEN.
 export const TOURISMUS_GRENZE = 72;
@@ -38,10 +38,21 @@ export const MUELL_ABTRAG = 0.5;       // Anteil des Bestands, den Wellen, Wind 
 export const EINTRAG_GRUND = { strand: 15, meer: 12.5, land: 15.5 };
 export const TOURISMUS_BEZUG = 60;
 
+// Regionalflughafen: Mit false verschwindet er ganz aus dem Spiel (Karte, Maßnahmen, Anliegen, Quiz, Texte).
+// Seine Maßnahmen ersetzt im Angebotsplan die zweite Angabe von flug(…), seine Belastung zählt zur Erwärmung.
+export const FLUGHAFEN_AKTIV = true;
+function flug(id, ersatz) {
+  return FLUGHAFEN_AKTIV ? id : ersatz;
+}
+
 // Belastungen der Meeresgesundheit (Punkte, die vom Höchstwert 100 abgehen).
 // Die Erwärmung hat zwei Anteile: klima (Industrie und Energie, der Windpark senkt ihn) und flug (der
 // Regionalflughafen). Sie sind getrennt, weil ein Windpark keine Flugzeuge sauberer macht.
-export const DRUCK_START = { wasser: 7, fischerei: 6, klima: 2, flug: 1 };
+export const DRUCK_START = { wasser: 7, fischerei: 6, klima: FLUGHAFEN_AKTIV ? 2 : 3, flug: FLUGHAFEN_AKTIV ? 1 : 0 };
+// Die Erwärmung wächst von selbst: ab Runde 4 jede Runde um 0,5 Punkte (Runde 12: +4,5). Wer nur früh
+// handelt und dann aufhört, fällt dadurch am Ende wieder unter das Ziel. Mit Flughafen stammt die Hälfte davon
+// aus dem wachsenden Flugverkehr (Biokraftstoff senkt diesen Teil), siehe belastungenBerechnen.
+export const KLIMA_TREND = { ab: 4, proRunde: 0.5 };
 // Gegenspieler der Ökologie: Wachstum belastet das Meer. Für jeden Punkt über diesen Grenzen
 // kommt Belastung durch Abwasser, Schiffsverkehr und Küstenbebauung dazu.
 export const WACHSTUM_GRENZE = { tourismus: 60, wirtschaft: 58 };
@@ -88,19 +99,46 @@ export const REGIONEN_FOLGE = ["strand", "meer", "land"];
 // - Ökologie folgt dem Bereich der Runde (Strand → Meer → Land), jede Maßnahme kommt zwei- bis dreimal.
 // - Ökonomie mischt in jeder Runde Wachstum (mit Nebenwirkungen) und grünere Wege.
 // - Soziales wechselt im Takt von sechs Runden, jede Maßnahme kommt sechsmal.
+// - flug(Flughafen-Maßnahme, Ersatz): Ohne Flughafen steht der Ersatz im Angebot (siehe FLUGHAFEN_AKTIV).
+// - Den Ausbau des Flugverkehrs gibt es erst ab Level 2 (Runde 5, 7 und 9): Er ist ein echter Zielkonflikt
+//   (mehr Gäste und Landeentgelte, aber Meer und Artenvielfalt leiden) und soll keine Anfängerfalle sein.
 export const ANGEBOT_PLAN = [
-  /* 1 Strand */ { oeko: ["schilder", "kontrollen", "brutschutz"],        oekonomie: ["kreuzfahrt", "quoten", "fischmarkt"],      sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
-  /* 2 Meer   */ { oeko: ["netzrueckgabe", "schutzgebiet", "flugrouten"], oekonomie: ["flugverkehr", "gewerbe", "oekotourismus"], sozial: ["buergerdialog", "umweltbildung", "schallschutz"] },
-  /* 3 Land   */ { oeko: ["pfand", "muellfaenger", "abwasser"],           oekonomie: ["quoten", "windpark", "fischmarkt"],        sozial: ["umweltbildung", "schallschutz", "umstiegshilfe"] },
-  /* 4 Strand */ { oeko: ["schilder", "kontrollen", "strandreinigung"],   oekonomie: ["kreuzfahrt", "gewerbe", "hotels"],         sozial: ["schallschutz", "umstiegshilfe", "fischerkooperation"] },
-  /* 5 Meer   */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"], oekonomie: ["flugverkehr", "oekotourismus", "kurtaxe"], sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
-  /* 6 Land   */ { oeko: ["muellfaenger", "abwasser", "aue"],             oekonomie: ["co2ausgleich", "windpark", "fischmarkt"],  sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] },
-  /* 7 Strand */ { oeko: ["kontrollen", "brutschutz", "strandreinigung"], oekonomie: ["quoten", "hotels", "kurtaxe"],             sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
-  /* 8 Meer   */ { oeko: ["netzrueckgabe", "flugrouten", "hafenabfall"],  oekonomie: ["kreuzfahrt", "co2ausgleich", "oekotourismus"], sozial: ["buergerdialog", "umweltbildung", "schallschutz"] },
-  /* 9 Land   */ { oeko: ["pfand", "abwasser", "biokraftstoff"],          oekonomie: ["flugverkehr", "gewerbe", "windpark"],      sozial: ["umweltbildung", "schallschutz", "umstiegshilfe"] },
-  /* 10 Strand*/ { oeko: ["schilder", "brutschutz", "strandreinigung"],   oekonomie: ["quoten", "fischmarkt", "kurtaxe"],         sozial: ["schallschutz", "umstiegshilfe", "fischerkooperation"] },
-  /* 11 Meer  */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"], oekonomie: ["co2ausgleich", "hotels", "oekotourismus"], sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
-  /* 12 Land  */ { oeko: ["muellfaenger", "biokraftstoff", "aue"],        oekonomie: ["kreuzfahrt", "flugverkehr", "gewerbe"],    sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] }
+  /* 1 Strand */ { oeko: ["schilder", "kontrollen", "brutschutz"],
+                   oekonomie: ["kreuzfahrt", "quoten", "fischmarkt"],
+                   sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
+  /* 2 Meer   */ { oeko: ["netzrueckgabe", "schutzgebiet", flug("flugrouten", "selektivfang")],
+                   oekonomie: ["kreuzfahrt", "gewerbe", "oekotourismus"],
+                   sozial: ["buergerdialog", "umweltbildung", flug("schallschutz", "fischerkooperation")] },
+  /* 3 Land   */ { oeko: ["pfand", "muellfaenger", "abwasser"],
+                   oekonomie: ["quoten", "windpark", "fischmarkt"],
+                   sozial: ["umweltbildung", flug("schallschutz", "buergerdialog"), "umstiegshilfe"] },
+  /* 4 Strand */ { oeko: ["schilder", "kontrollen", "strandreinigung"],
+                   oekonomie: ["kreuzfahrt", "gewerbe", "hotels"],
+                   sozial: ["umweltbildung", "umstiegshilfe", flug("schallschutz", "fischerkooperation")] },
+  /* 5 Meer   */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"],
+                   oekonomie: [flug("flugverkehr", "gewerbe"), "oekotourismus", "kurtaxe"],
+                   sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
+  /* 6 Land   */ { oeko: ["muellfaenger", "abwasser", "aue"],
+                   oekonomie: [flug("co2ausgleich", "quoten"), "windpark", "fischmarkt"],
+                   sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] },
+  /* 7 Strand */ { oeko: ["kontrollen", "brutschutz", "strandreinigung"],
+                   oekonomie: [flug("flugverkehr", "quoten"), "hotels", "kurtaxe"],
+                   sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
+  /* 8 Meer   */ { oeko: ["netzrueckgabe", flug("flugrouten", "schutzgebiet"), "hafenabfall"],
+                   oekonomie: ["kreuzfahrt", flug("co2ausgleich", "fischmarkt"), "oekotourismus"],
+                   sozial: ["buergerdialog", "umweltbildung", flug("schallschutz", "aufraeumen")] },
+  /* 9 Land   */ { oeko: ["pfand", flug("biokraftstoff", "abwasser"), "aue"],
+                   oekonomie: [flug("flugverkehr", "kreuzfahrt"), "gewerbe", "windpark"],
+                   sozial: ["umweltbildung", flug("schallschutz", "fischerkooperation"), "umstiegshilfe"] },
+  /* 10 Strand*/ { oeko: ["schilder", "brutschutz", "strandreinigung"],
+                   oekonomie: ["quoten", "fischmarkt", "kurtaxe"],
+                   sozial: ["aufraeumen", "umstiegshilfe", flug("schallschutz", "fischerkooperation")] },
+  /* 11 Meer  */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"],
+                   oekonomie: ["quoten", "hotels", "oekotourismus"],
+                   sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
+  /* 12 Land  */ { oeko: ["muellfaenger", flug("biokraftstoff", "pfand"), "aue"],
+                   oekonomie: ["kreuzfahrt", flug("flugverkehr", "fischmarkt"), "gewerbe"],
+                   sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] }
 ];
 
 // Darstellung der Bereiche: eigene Farbe und eigenes Symbol, damit sofort klar ist,
@@ -115,13 +153,11 @@ export const BEREICH_STIL = {
 // In Runde 1 erklärt sie in einer Sprechblase, was als Nächstes zu tun ist.
 // Sie liegt links unten in der Ecke des sichtbaren Meeres (siehe robbeOrt).
 export const ROBBE_RUNDEN = [3, 6, 9];
-export const ROBBE_RAND = { links: 48, unten: 10 };    // Abstand des Fußpunkts zur Ecke in Bildschirmpunkten
+export const ROBBE_RAND = { links: 80, unten: 4 };     // Abstand des Fußpunkts zur Ecke in Bildschirmpunkten
 
 // Wissen: Anteil am Endergebnis
 export const WISSEN_ANTEIL = 0.2;        // Endergebnis = 80 % Nachhaltigkeit + 20 % Wissen
 
-// Anhörung: „Verstanden“ ist im Anliegen MINDEST_LESEZEIT Sekunden gesperrt (Countdown im Knopf)
-export const MINDEST_LESEZEIT = 3;       // Sekunden
 
 export const BEREICHE = [
   { id: "strand", name: "Strand" },
@@ -140,8 +176,9 @@ export const QUELLEN = [
 // (Früher hieß das Ziel „guter Umweltzustand“. Dieser Begriff der EU-Meeresstrategie-Rahmenrichtlinie ist aber
 // rein ökologisch definiert; das Ziel des Spiels umfasst auch Wirtschaft, Tourismus und Akzeptanz. Für den
 // Strandmüll gilt weiter der EU-Schwellenwert des guten Umweltzustands.)
-// Die Werte sind so gesetzt, dass mehrere unterschiedliche Wege das Ziel erreichen (geprüft mit
-// tools/ziel-suche.js, nicht im Repository); höhere Werte machten es auf allen Wegen unerreichbar.
+// Die Werte sind so gesetzt, dass viele unterschiedliche Wege das Ziel erreichen (Beam-Search über alle
+// Entscheidungen, mit Flughafen: der beste Weg erreicht 99,4 Punkte; unter 1.000 Zielwegen sind 607 verschiedene
+// Maßnahmen-Mengen).
 export const GUTER_ZUSTAND = { meeresgesundheit: 75, artenvielfalt: 75, wirtschaft: 55, tourismus: 50, akzeptanz: 55 };
 export const AKZEPTANZ_MINDEST = GUTER_ZUSTAND.akzeptanz;
 
@@ -177,9 +214,9 @@ export const SAEULEN_SCHWAECHSTE = 0.6;
 // Es muss mindestens ein Weg geben, der in allen 12 Runden auf Kurs liegt (≈ 100 Punkte).
 // Die Sollwerte für Tourismus (ab 58) und Akzeptanz (ab 62) liegen näher an den Startwerten (60 und 70) als
 // früher (52 und 56): Sonst waren Ökonomie und Soziales fast immer „auf Kurs“, und nur die Ökologie
-// entschied über den Score. Geprüft mit 3.000 Zufallsspielen: Ökonomie ist jetzt in rund 11 %, Soziales in
-// rund 18 % der Runden die schwächste Säule (vorher 4 % und 8 %); der beste gefundene Weg erreicht 99,8 Punkte
-// und das Nachhaltigkeitsziel.
+// entschied über den Score. Geprüft mit 1.500 Spielen einer überlegten Strategie (Quellen zuerst, Anliegen
+// folgen), mit Flughafen: Ø 82 Punkte, Ziel in 16 %; Ökologie, Ökonomie und Soziales sind in 46 %, 25 % und 28 %
+// der Runden die schwächste Säule. Zufällige Spiele erreichen Ø 52 (Ziel 0,2 %), „immer nichts tun“ 26 Punkte.
 export const KURS = {
   meeresgesundheit: [[0, 52],[1, 53],[2, 55],[3, 57],[4, 60],[5, 64],[6, 68],[7, 70],[8, 72],[9, 74],[10, 75]],
   artenvielfalt:    [[0, 52],[2, 52],[3, 53],[4, 57],[5, 61],[6, 65],[7, 69],[8, 72],[9, 74],[10, 75]],
@@ -198,8 +235,9 @@ export const KENNZAHL_NAMEN = {
   akzeptanz:        "Akzeptanz"
 };
 
-// Mindestbedingungen für das Nachhaltigkeitsziel.
-// s = Momentaufnahme einer Runde (siehe momentaufnahme)
+// Mindestbedingungen für das Nachhaltigkeitsziel in den Zielrunden.
+// s = Momentaufnahme einer Runde (siehe momentaufnahme). Der Strandmüll zählt im Schnitt der Zielrunden
+// (pruefenGesamt), weil er von Runde zu Runde stark schwankt; die übrigen Werte in jeder Zielrunde.
 function mindestZiel(id, name, mindest) {
   return { id: id, text: name + " mind. " + mindest + " %",
     pruefen: function (s) { return s[id] >= mindest; },
@@ -208,15 +246,15 @@ function mindestZiel(id, name, mindest) {
 export const ZIELE = [
   mindestZiel("meeresgesundheit", "Meeresgesundheit", GUTER_ZUSTAND.meeresgesundheit),
   mindestZiel("artenvielfalt", "Artenvielfalt", GUTER_ZUSTAND.artenvielfalt),
-  { id: "strandmuell", text: "Strandmüll unter " + MUELL_SCHWELLE + " Teilen pro 100 m",
+  { id: "strandmuell", text: "Strandmüll im Schnitt unter " + MUELL_SCHWELLE + " Teilen pro 100 m",
     pruefen: function (s) { return s.strandmuell < MUELL_SCHWELLE; },
+    pruefenGesamt: function (liste) {
+      return liste.reduce(function (summe, s) { return summe + s.strandmuell; }, 0) / liste.length < MUELL_SCHWELLE;
+    },
     wert: function (s) { return s.strandmuell + " Teile"; } },
   mindestZiel("wirtschaft", "Wirtschaft", GUTER_ZUSTAND.wirtschaft),
   mindestZiel("tourismus", "Tourismus", GUTER_ZUSTAND.tourismus),
-  mindestZiel("akzeptanz", "Akzeptanz", GUTER_ZUSTAND.akzeptanz),
-  { id: "budget", text: "Budget nicht im Minus",
-    pruefen: function (s) { return s.budget >= 0; },
-    wert: function (s) { return euro(s.budget); } }
+  mindestZiel("akzeptanz", "Akzeptanz", GUTER_ZUSTAND.akzeptanz)
 ];
 
 // Ampelfarben der Balken: grün = Mindestwert erreicht, gelb = knapp darunter, rot = weit entfernt

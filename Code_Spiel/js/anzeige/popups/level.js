@@ -2,7 +2,7 @@
 // POP-UP: Levelwechsel
 // ==========================================================
 
-import { LEVEL } from "../../daten/regeln.js";
+import { LEVEL, MUELL_SCHWELLE } from "../../daten/regeln.js";
 import { zielFenster } from "../../modell/bewertung.js";
 import { el } from "../../werkzeuge.js";
 import { popupOeffnen } from "./popup.js";
@@ -14,14 +14,12 @@ export function levelZeigen(level) {
   const punkte = [];
   if (preis > 0) {
     punkte.push("<strong>Preise +" + preis + " %:</strong> Der Einarbeitungs-Rabatt von " +
-      Math.round((1 - vorher.kostenFaktor) * 100) + " % entfällt. Alle Maßnahmen kosten ab jetzt den vollen Preis.");
+      Math.round((1 - vorher.kostenFaktor) * 100) + " % entfällt.");
   }
-  punkte.push("<strong>Gewicht im Score:</strong> Jede Runde zählt jetzt " +
-    (level.gewicht === 1 ? "voll" : level.gewicht === 1.5 ? "eineinhalbfach" : level.gewicht + "-fach") +
-    " (vorher " + (vorher.gewicht === 0.5 ? "halb" : vorher.gewicht === 1 ? "voll" : vorher.gewicht + "-fach") + ").");
+  punkte.push("<strong>Wertung:</strong> Jede Runde zählt jetzt " +
+    (level.gewicht === 1 ? "voll" : level.gewicht === 1.5 ? "eineinhalbfach" : level.gewicht + "-fach") + ".");
   if (level.von === zielFenster().von) {
-    punkte.push("<strong>Ziel:</strong> In den Runden " + zielFenster().von + " bis " + zielFenster().bis +
-      " müssen alle Mindestwerte des Nachhaltigkeitsziels gleichzeitig erfüllt sein.");
+    punkte.push("<strong>Ziel:</strong> Ab jetzt zählt es. Fünf Werte bleiben über ihrer Marke, Strandmüll im Schnitt unter " + MUELL_SCHWELLE + " Teilen.");
   }
   el("levelTitel").textContent = "Level " + level.nr + ": " + level.name + " (Runde " + level.von + " bis " + level.bis + ")";
   el("levelInhalt").innerHTML = '<ul class="liste-kompakt level-liste">' +

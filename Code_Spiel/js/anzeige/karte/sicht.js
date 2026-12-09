@@ -76,7 +76,7 @@ export function robbeOrt() {
 export function robbeFlaeche() {
   const mass = el("seekarte").clientWidth / kartenSicht.b || 1;
   const ort = robbeOrt();
-  return [ort.x / 100 * KARTE_B - 42 / mass, ort.y / 100 * KARTE_H - 80 / mass, 84 / mass, 80 / mass];
+  return [ort.x / 100 * KARTE_B - 80 / mass, ort.y / 100 * KARTE_H - 135 / mass, 160 / mass, 135 / mass];
 }
 
 // Feste Zufallszahl zu einer Stelle: Verzierungen am Rand bleiben beim Ändern der Fenstergröße liegen

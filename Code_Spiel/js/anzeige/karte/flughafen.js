@@ -3,6 +3,7 @@
 // ==========================================================
 
 import { istUmgesetzt } from "../../daten/massnahmen.js";
+import { FLUGHAFEN_AKTIV } from "../../daten/regeln.js";
 import { quaderSvg } from "./gebaeude.js";
 import { animStil } from "./sicht.js";
 
@@ -12,6 +13,7 @@ import { animStil } from "./sicht.js";
 // und FLUGHAFEN.groesse setzen alles auf die Karte. Die Startbahn liegt waagerecht wie die Vorderseiten der Gebäude.
 // „Flugverkehr ausbauen“: mehr Flugzeuge auf dem Vorfeld und doppelt so viele Starts.
 // „Biokraftstoff für den Flughafen“: grüner Tank neben dem Terminal.
+// Ohne Flughafen (FLUGHAFEN_AKTIV = false) zeichnen alle Funktionen nichts, und die Fläche ist leer.
 const FLUGHAFEN = {
   ort: { x: 708, y: -78 },           // linke obere Ecke im Kartenmaß
   groesse: 1.7,                      // eigene Einheiten → Kartenmaß
@@ -25,6 +27,7 @@ const FLUGHAFEN = {
 
 // Fläche im Kartenmaß (x, y, Breite, Höhe): bleibt frei von Müll, Gras, Bäumen und Tieren
 export function flughafenFlaeche() {
+  if (!FLUGHAFEN_AKTIV) return [0, 0, 0, 0];
   const f = FLUGHAFEN;
   return [f.ort.x, f.ort.y, f.breite * f.groesse, f.hoehe * f.groesse];
 }
@@ -48,6 +51,7 @@ function flugzeugSvg(x, y, winkel, groesse) {
 
 // Boden: Grasstreifen, Startbahn mit Markierungen, Rollweg und Vorfeld. Liegt unter Rauch und Gebäuden.
 export function flughafenBodenSvg() {
+  if (!FLUGHAFEN_AKTIV) return "";
   const b = FLUGHAFEN.bahn;
   const v = FLUGHAFEN.vorfeld;
   const oben = b.y - b.breite / 2;
@@ -72,6 +76,7 @@ export function flughafenBodenSvg() {
 
 // Abgestellte Flugzeuge, Tower, Terminal und Tank als ein Eintrag für die Gebäudeliste der Karte
 export function flughafenGebaeude(z) {
+  if (!FLUGHAFEN_AKTIV) return { unten: 0, svg: "" };
   const f = FLUGHAFEN;
   const v = f.vorfeld;
   const flugzeuge = istUmgesetzt(z, "flugverkehr") ? [60, 76, 92] : [76];
@@ -111,6 +116,7 @@ function tankSvg(x, unten) {
 // wird es größer (näher am Betrachter) und blasser. Mit ausgebautem Flugverkehr startet doppelt so oft eine Maschine.
 // Rollen und Steigen in eigenen Einheiten ab dem Startpunkt; der Steigwinkel steht in style.css (ka-abflug).
 export function abflugSvg(z) {
+  if (!FLUGHAFEN_AKTIV) return "";
   const b = FLUGHAFEN.bahn;
   const start = b.x1 - 6;
   const dauer = istUmgesetzt(z, "flugverkehr") ? 10 : 20;

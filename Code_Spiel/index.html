@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=29">
+  <link rel="stylesheet" href="style.css?v=32">
 </head>
 <body>
 
@@ -37,29 +37,6 @@
       </span>
     </div>
 
-    <div class="kopf-wert">
-      <span class="kopf-label">Akzeptanz</span>
-      <span class="kopf-zahl">
-        <span class="akz-balken" title="Unter 40 % sind einschränkende Maßnahmen gesperrt">
-          <span id="akzeptanzBalken" class="akz-fuellung"></span>
-          <span class="akz-sperre"></span>
-        </span>
-        <strong id="anzeigeAkzeptanz"></strong>
-      </span>
-    </div>
-
-    <div class="kopf-wert">
-      <span class="kopf-label">Strandmüll <span class="kopf-label-zusatz">Teile / 100 m</span></span>
-      <span class="kopf-zahl">
-        <span class="muell-mini" title="Grüne Marke: EU-Schwellenwert von 20 Teilen pro 100 m">
-          <span id="muellFuellung" class="muell-mini-fuellung"></span>
-          <span id="muellSchwelle" class="muell-mini-schwelle"></span>
-        </span>
-        <strong id="anzeigeMuell"></strong>
-        <button id="muellInfoKnopf" class="info-knopf" type="button" aria-label="Neuen Müll pro Runde und Müllbilanz anzeigen">i</button>
-      </span>
-    </div>
-
     <button id="beendenKnopf" class="kopf-knopf" type="button">Spiel beenden</button>
   </header>
 
@@ -83,7 +60,7 @@
       </button>
       <div id="zustandInhalt" class="zustand-inhalt">
         <div id="kennzahlenListe" class="kennzahlen-liste"></div>
-        <p class="kennzahl-legende"><span class="ziel-strich" aria-hidden="true"></span>Mindestwert für das Nachhaltigkeitsziel</p>
+        <p id="zielStand" class="ziel-stand"></p>
       </div>
       <!-- eingeklappt: nur Kurzwerte -->
       <div id="kennzahlenKurz" class="kennzahlen-kurz" hidden></div>
@@ -298,13 +275,12 @@
     </div>
   </div>
 
-  <!-- ===== Pop-up: Rundenbericht (weiter erst, wenn bis zum Ende gescrollt wurde) ===== -->
+  <!-- ===== Pop-up: Rundenbericht ===== -->
   <div class="overlay versteckt" id="popupBericht" role="dialog" aria-modal="true" aria-labelledby="berichtTitel">
     <div class="popup popup-breit">
       <div class="popup-kopf"><h2 id="berichtTitel"></h2></div>
       <div class="popup-inhalt" id="berichtInhalt" tabindex="0" aria-label="Inhalt des Rundenberichts"></div>
-      <div class="popup-fuss popup-fuss-verteilt">
-        <p id="berichtScrollHinweis" class="klein fuss-notiz">Scrolle bis zum Ende des Berichts, um weiterzuspielen.</p>
+      <div class="popup-fuss">
         <button id="berichtWeiter" class="knopf-primaer" type="button" data-fokus>Weiter</button>
       </div>
     </div>
@@ -324,7 +300,7 @@
     </div>
   </div>
 
-  <!-- ===== Pop-up: Anliegen einer Person (öffnet sich nur einmal, „Verstanden“ nach 3 s Countdown) ===== -->
+  <!-- ===== Pop-up: Anliegen einer Person (öffnet sich nur einmal) ===== -->
   <div class="overlay versteckt" id="popupAnliegen" role="dialog" aria-modal="true" aria-labelledby="anliegenName">
     <div class="popup popup-anliegen" tabindex="-1">
       <div class="popup-kopf anliegen-kopf">
@@ -338,7 +314,6 @@
         <p id="anliegenText" class="anliegen-text"></p>
         <p id="anliegenPassend" class="anliegen-passend"></p>
       </div>
-      <!-- Lesezeit: „Verstanden“ ist MINDEST_LESEZEIT Sekunden gesperrt und zählt im Knopf herunter (js/anzeige/popups/anliegen.js) -->
       <div class="popup-fuss">
         <button id="anliegenOk" class="knopf-primaer" type="button" data-fokus>Verstanden</button>
       </div>
@@ -462,6 +437,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=31"></script>
+  <script type="module" src="js/main.js?v=34"></script>
 </body>
 </html>

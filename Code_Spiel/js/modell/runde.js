@@ -30,10 +30,14 @@ export function bereichName(id) {
   return BEREICHE.find(function (b) { return b.id === id; }).name;
 }
 
-// Maßnahmen, die laut ANGEBOT_PLAN in einer Runde für eine Säule vorgesehen sind (ohne Prüfung auf „umgesetzt“)
+// Maßnahmen, die laut ANGEBOT_PLAN in einer Runde für eine Säule vorgesehen sind (ohne Prüfung auf „umgesetzt“).
+// Eine Maßnahme, bei der auch nur eine Wirkung erst nach der letzten Runde einsetzen würde, steht nicht zur Wahl:
+// Man bezahlte für etwas, das im Spiel nicht mehr ankommt. In Runde 12 bleiben so nur Maßnahmen mit Sofortwirkung.
 export function planDerRunde(saeule, runde) {
   const zeile = ANGEBOT_PLAN[runde - 1];
-  return zeile ? zeile[saeule].map(massnahmeFinden).filter(Boolean) : [];
+  return zeile ? zeile[saeule].map(massnahmeFinden).filter(function (m) {
+    return m && m.wirkungen.every(function (w) { return runde + w.ab <= RUNDEN; });
+  }) : [];
 }
 
 // Angebot einer Säule in einer Runde: der feste Plan ohne bereits umgesetzte Maßnahmen
@@ -74,7 +78,7 @@ export function entscheidungenOffen(z) {
 }
 
 // Wählt für jede Region dieser Runde das wichtigste Anliegen.
-// Runde 1: alle drei Regionen, danach nur die Region der Runde.
+// Runde 1: alle drei Regionen, danach nur die Region der Runde und nur, wenn die Person etwas Neues sagt.
 export function anliegenErstellen(z) {
   const regionen = z.runde === 1 ? REGIONEN_FOLGE.slice() : [regionDerRunde(z.runde)];
   const w = aktiveWirkung(z, z.runde);
@@ -83,11 +87,12 @@ export function anliegenErstellen(z) {
       return a.wenn(z, w) && (!a.wunsch || wunschImAngebot(z, a.wunsch));
     });
     const neu = passend.filter(function (a) { return z.gesagt.indexOf(region + ":" + a.id) < 0; });
-    const auswahl = (neu.length ? neu : passend).slice().sort(function (a, b) { return b.prio - a.prio; })[0];
+    if (!neu.length) return null;
+    const auswahl = neu.slice().sort(function (a, b) { return b.prio - a.prio; })[0];
     z.gesagt.push(region + ":" + auswahl.id);
     const wunsch = auswahl.wunsch || (auswahl.passt && wunschImAngebot(z, auswahl.passt) ? auswahl.passt : null);
     return { region: region, text: auswahl.text, wunsch: wunsch, gelesen: false };
-  });
+  }).filter(Boolean);
 }
 
 // Steht die gewünschte Maßnahme in dieser Runde zur Wahl (und ist noch nicht umgesetzt)?

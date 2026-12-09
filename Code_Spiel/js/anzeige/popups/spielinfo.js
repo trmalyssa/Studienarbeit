@@ -30,8 +30,8 @@ function bewertungHtml() {
     "</tbody></table>";
 
   html += "<h3>Nachhaltigkeitsscore: den Kurs halten</h3>" +
-    "<p>Jede Kennzahl hat in jeder Runde einen <strong>Sollwert</strong>. Wie weit du davon entfernt bist, zeigen " +
-    "der Rundenbericht und die Kegelrobbe in den Runden " + namenListe(ROBBE_RUNDEN.map(String)) + ". " +
+    "<p>Jede Kennzahl hat in jeder Runde einen <strong>Sollwert</strong>. Wie weit du davon entfernt bist, zeigt " +
+    "die Kegelrobbe in den Runden " + namenListe(ROBBE_RUNDEN.map(String)) + ". " +
     "Bei Meer, Arten und Strandmüll steigt der Sollkurs anfangs flach, weil Maßnahmen verzögert wirken, und endet bei " +
     "den Mindestwerten des Nachhaltigkeitsziels. Bei Tourismus und Akzeptanz liegt er von Anfang an etwas darüber: " +
     "Eine Region, die nur knapp an der Grenze wirtschaftet oder ihre Bevölkerung verliert, ist nicht auf Kurs. " +

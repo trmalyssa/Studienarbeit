@@ -11,14 +11,64 @@ import {
   angebot, bereichName, entscheidungenOffen, geplanteKosten, massnahmeStatus, naechstesAngebot,
   offeneAnliegen, pflichtInfosOffen, planDerRunde, regionDerRunde, rundeBereit
 } from "../modell/runde.js";
-import { aufschlagBerechnen, kostenBerechnen } from "../modell/simulation.js";
+import { aufschlagBerechnen, einnahmenBerechnen, kostenBerechnen } from "../modell/simulation.js";
 import { zustand } from "../modell/zustand.js";
 import { el, elementBauen, euro } from "../werkzeuge.js";
 
 // ---------- Entscheidungsfenster ----------
 // Jede Maßnahme ist eine Karte im Reiter ihrer Säule (Ökologie, Ökonomie, Soziales):
-// Ein Klick klappt sie auf und zeigt Beschreibung, Leitfrage und die Bedeutung der Etiketten;
-// gewählt wird erst mit dem Knopf in der aufgeklappten Karte. Es ist immer höchstens eine Karte offen.
+// Der Kopf zeigt Name, Kosten und die Wirkungsrichtung (welcher Wert steigt oder sinkt, ab wann), aber keine
+// genauen Zahlen. Ein Klick klappt die Karte auf (Beschreibung und Knopf „Maßnahme wählen“).
+// Es ist immer höchstens eine Karte offen.
+
+// Wirkung auf die Zielwerte: Kurzname, Richtung (+1 steigt, −1 sinkt), stark (zwei Pfeile) und ob das dem Ziel hilft
+const DRUCK_AUF_MEER = ["druckWasser", "druckFischerei", "druckKlima", "druckFlug"];
+const KURZ = { meeresgesundheit: "Meer", artenvielfalt: "Arten", strandmuell: "Müll", wirtschaft: "Wirtschaft",
+  tourismus: "Tourismus", akzeptanz: "Akzeptanz", einnahmen: "Einnahmen" };
+
+function wirkungsPfeile(m) {
+  const liste = [];
+  const dazu = function (ziel, richtung, stark, ab, dauer) {
+    const gut = ziel === "strandmuell" ? richtung < 0 : richtung > 0;
+    liste.push({ ziel: ziel, richtung: richtung, stark: stark, gut: gut, ab: ab, dauer: dauer });
+  };
+  if (m.reinigung) dazu("strandmuell", -1, m.reinigung >= 0.5, 0);
+  if (m.akzeptanz) dazu("akzeptanz", Math.sign(m.akzeptanz), Math.abs(m.akzeptanz) >= 5, 0);
+  (m.wirkungen || []).forEach(function (w) {
+    Object.keys(w.wirkung).forEach(function (k) {
+      const v = w.wirkung[k];
+      if (k.indexOf("eintrag") === 0) dazu("strandmuell", v < 1 ? -1 : 1, Math.abs(1 - v) >= 0.4, w.ab, w.dauer);
+      else if (k === "reinigung") dazu("strandmuell", -1, v >= 0.5, w.ab, w.dauer);
+      else if (k === "einnahmen") dazu("einnahmen", Math.sign(v), v >= 800, w.ab, w.dauer);
+      else if (DRUCK_AUF_MEER.indexOf(k) >= 0) {
+        dazu("meeresgesundheit", -Math.sign(v), Math.abs(v) >= 3, w.ab, w.dauer);
+        if (k === "druckFischerei") dazu("artenvielfalt", -Math.sign(v), Math.abs(v) >= 6, w.ab, w.dauer);
+      } else if (KURZ[k]) dazu(k, Math.sign(v), Math.abs(v) >= 5, w.ab, w.dauer);
+    });
+  });
+  // gleiche Kennzahl in gleicher Richtung nur einmal: frühester Beginn, stark wenn ein Teil stark ist,
+  // dauerhaft wenn ein Teil dauerhaft ist
+  const zusammen = [];
+  liste.forEach(function (p) {
+    const q = zusammen.find(function (x) { return x.ziel === p.ziel && x.richtung === p.richtung; });
+    if (!q) { zusammen.push(p); return; }
+    q.stark = q.stark || p.stark;
+    q.ab = Math.min(q.ab, p.ab);
+    q.dauer = q.dauer && p.dauer ? Math.max(q.dauer, p.dauer) : undefined;
+  });
+  return zusammen;
+}
+
+function wirkungHtml(m, runde) {
+  return wirkungsPfeile(m).map(function (p) {
+    const pfeil = (p.richtung > 0 ? "↑" : "↓").repeat(p.stark ? 2 : 1);
+    const zeit = (p.ab ? " ab R" + (runde + p.ab) : "") + (p.dauer ? ", " + p.dauer + " R." : "");
+    const titel = KURZ[p.ziel] + (p.richtung > 0 ? " steigt" : " sinkt") + (p.stark ? " deutlich" : "") +
+      (p.ab ? " ab Runde " + (runde + p.ab) : " sofort") + (p.dauer ? " für " + p.dauer + " Runden" : "");
+    return '<span class="wirkung ' + (p.gut ? "wirkung-gut" : "wirkung-schlecht") + '" title="' + titel + '">' +
+      KURZ[p.ziel] + " " + pfeil + zeit + "</span>";
+  }).join("");
+}
 
 // Symbol eines Bereichs (gleiche Linienführung wie die Seekarte, Farbe über currentColor)
 function bereichSymbolSvg(region) {
@@ -47,9 +97,9 @@ function bereichSymbolSvg(region) {
 // ---------- Maßnahmen-Fenster ----------
 // Liegt rechts unten über der Karte und lässt sich auf- und zuklappen. Drei Reiter (Ökologie, Ökonomie,
 // Soziales) mit Symbol und Haken, sobald entschieden ist. Die Ökologie-Maßnahmen gelten jede Runde für einen
-// Bereich; das steht als Etikett im Reiter Ökologie. Mit „Runde beenden“ klappt das Fenster zu. Ab Runde 2 ist
-// es zu Beginn jeder Runde offen; in Runde 1 klappt es von selbst auf, sobald die Pflicht-Infopunkte gelesen
-// sind. Nach jeder Wahl springt es zum nächsten Reiter, in dem noch nichts entschieden ist.
+// Bereich; das steht als Etikett im Reiter Ökologie. Mit „Runde beenden“ klappt das Fenster zu und bleibt zu
+// Beginn jeder Runde geschlossen, damit die Karte frei ist: Wer entscheiden will, öffnet es selbst. Nach jeder
+// Wahl springt es zum nächsten Reiter, in dem noch nichts entschieden ist.
 export const massnahmenFenster = { spiel: null, runde: 0, offen: true, reiter: "oeko" };
 
 const SAEULEN_SYMBOLE = {
@@ -73,6 +123,7 @@ export function massnahmenFensterSetzen(offen) {
   el("massnahmenInhalt").hidden = !offen;
   el("massnahmenKlappe").setAttribute("aria-expanded", offen ? "true" : "false");
   el("entscheidungen").classList.toggle("zu", !offen);
+  if (zustand) rundenKnopfAnzeigen();      // Hinweis und Leuchten hängen davon ab, ob das Fenster offen ist
 }
 
 function reiterWaehlen(id) {
@@ -102,13 +153,12 @@ export function massnahmenAnzeigen() {
   const runde = Math.min(z.runde, RUNDEN);
   const region = regionDerRunde(runde);
 
-  // neue Runde oder neues Spiel: Reiter Ökologie. In Runde 1 zugeklappt (es öffnet sich, sobald die
-  // Pflicht-Infopunkte gelesen sind), ab Runde 2 gleich offen.
+  // neue Runde oder neues Spiel: Reiter Ökologie, Fenster zu
   if (massnahmenFenster.spiel !== z || massnahmenFenster.runde !== z.runde) {
     massnahmenFenster.spiel = z;
     massnahmenFenster.runde = z.runde;
     massnahmenFenster.reiter = "oeko";
-    massnahmenFensterSetzen(!z.beendet && z.runde > 1);
+    massnahmenFensterSetzen(false);
   }
 
   const reiterLeiste = el("saeulenReiter");
@@ -145,7 +195,7 @@ export function massnahmenAnzeigen() {
     gruppe.hidden = !aktiv;
     const kopf = elementBauen("div", "saeule-kopf");
     if (s.id === "oeko" && !z.beendet) kopf.innerHTML = bereichEtikettHtml(region);
-    kopf.appendChild(elementBauen("p", "saeule-untertitel", s.untertitel));
+    else kopf.appendChild(elementBauen("p", "saeule-untertitel", s.untertitel));
     gruppe.appendChild(kopf);
 
     const stapel = elementBauen("div", "saeule-optionen");
@@ -159,8 +209,9 @@ export function massnahmenAnzeigen() {
       stapel.appendChild(elementBauen("p", "gruppe-notiz", "Bereits umgesetzt: " +
         erledigt.map(function (m) { return m.name; }).join(", ") + "."));
     }
-    if (!optionen.length) {
-      stapel.appendChild(elementBauen("p", "gruppe-notiz", "Alle Maßnahmen dieser Runde sind bereits umgesetzt."));
+    if (!optionen.length && !erledigt.length) {
+      stapel.appendChild(elementBauen("p", "gruppe-notiz",
+        "Hier steht nichts mehr zur Wahl: Neue Maßnahmen würden erst nach Spielende wirken."));
     }
     stapel.appendChild(zurueckKarte(s));
     gruppe.appendChild(stapel);
@@ -180,9 +231,7 @@ function zeitMerkmal(z, m, status, gewaehlt) {
     return { text: "letzte Gelegenheit", art: "zeit",
       erklaerung: "Letzte Gelegenheit: Nach dieser Runde steht die Maßnahme bis zum Spielende nicht mehr zur Wahl." };
   }
-  if (wieder > z.runde + 1) {
-    return { text: "nächste Chance: Runde " + wieder, art: "zeit" };
-  }
+  if (wieder > z.runde + 1) return { text: "nächste Chance: Runde " + wieder };
   return null;
 }
 
@@ -207,8 +256,9 @@ function karteBauen(k) {
       '<span class="massnahme-kosten">' + k.kosten + "</span>" +
       '<span class="massnahme-pfeil" aria-hidden="true"></span>' +
     "</span>" +
-    (k.merkmale.length ? '<span class="massnahme-merkmale">' + k.merkmale.map(function (t) {
-      return '<span class="merkmal' + (t.art ? " merkmal-" + t.art : "") + '">' + t.text + "</span>";
+    (k.wirkung || k.merkmale.length ? '<span class="massnahme-merkmale">' + (k.wirkung || "") + k.merkmale.map(function (t) {
+      return '<span class="merkmal' + (t.art ? " merkmal-" + t.art : "") + '"' +
+        (t.erklaerung ? ' title="' + t.erklaerung + '"' : "") + ">" + t.text + "</span>";
     }).join("") + "</span>" : "") +
     (k.gewaehlt ? '<span class="massnahme-gewaehlt">Ausgewählt</span>'
       : k.grund ? '<span class="massnahme-status">' + k.grund + "</span>" : "");
@@ -219,13 +269,7 @@ function karteBauen(k) {
   detail.id = detailId;
   detail.hidden = !offen;
   if (offen) {
-    const erklaerungen = k.merkmale.filter(function (t) { return t.erklaerung; });
-    detail.innerHTML =
-      '<p class="massnahme-text">' + k.text + "</p>" +
-      (k.frage ? '<p class="massnahme-frage">' + k.frage + "</p>" : "") +
-      (erklaerungen.length ? '<ul class="merkmal-erklaerung">' + erklaerungen.map(function (t) {
-        return "<li>" + t.erklaerung + "</li>";
-      }).join("") + "</ul>" : "");
+    detail.innerHTML = '<p class="massnahme-text">' + k.text + "</p>";
     const aktion = elementBauen("div", "massnahme-aktion");
     const waehlen = document.createElement("button");
     waehlen.type = "button";
@@ -251,11 +295,11 @@ function massnahmeKarte(m) {
 
   const merkmale = [];
   if (m.laufendeKosten) {
-    merkmale.push({ text: "+" + euro(m.laufendeKosten) + " pro Runde",
+    merkmale.push({ text: "Folgekosten " + euro(m.laufendeKosten) + "/Runde", art: "kosten",
       erklaerung: "Folgekosten: Nach der Umsetzung kostet die Maßnahme jede Runde " + euro(m.laufendeKosten) + "." });
   }
   if (m.wiederholbar) {
-    merkmale.push({ text: "wiederholbar",
+    merkmale.push({ text: m.kostenAnstieg ? "wiederholbar, jedes Mal teurer" : "wiederholbar",
       erklaerung: "Wiederholbar: Du kannst die Maßnahme mehrmals umsetzen." +
         (m.kostenAnstieg ? " Jede weitere Umsetzung kostet zurzeit " + euro(aufschlagBerechnen(z, m)) + " mehr." : "") });
   }
@@ -278,7 +322,7 @@ function massnahmeKarte(m) {
     moeglich: status.moeglich,
     grund: status.grund,
     text: m.beschreibung,
-    frage: m.teaser,
+    wirkung: wirkungHtml(m, z.runde),
     waehlenText: "Maßnahme wählen",
     aktion: function () { massnahmeWaehlen(m.id); }
   });
@@ -300,7 +344,7 @@ function zurueckKarte(s) {
   knopf.innerHTML =
     '<span class="massnahme-kopf">' +
       '<span class="massnahme-name">Nichts tun' +
-        '<span class="massnahme-zusatz">Budget sparen. Laufende Wirkungen und Folgekosten gelten weiter.</span></span>' +
+        '<span class="massnahme-zusatz">Budget sparen.</span></span>' +
       '<span class="massnahme-kosten">' + euro(0) + "</span>" +
     "</span>" +
     (gewaehlt ? '<span class="massnahme-gewaehlt">Ausgewählt (erneut klicken zum Aufheben)</span>' : "");
@@ -337,8 +381,9 @@ function uebersichtAnzeigen() {
   stand.innerHTML = entschieden + " von " + SAEULEN.length + '<span class="stand-zusatz"> entschieden</span>';
   stand.classList.toggle("komplett", entschieden === SAEULEN.length);
   feld.innerHTML =
-    '<span class="uebersicht-kosten">Kosten <strong>' + euro(kosten) + "</strong> · danach <strong" +
-      (z.budget - kosten < 0 ? ' class="im-minus"' : "") + ">" + euro(z.budget - kosten) + "</strong></span>";
+    '<span class="uebersicht-kosten">Kosten <strong>' + euro(kosten) + "</strong> · Rest <strong" +
+      (z.budget - kosten < 0 ? ' class="im-minus"' : "") + ">" + euro(z.budget - kosten) + "</strong>" +
+      ' · Einnahmen ca. <strong>+' + euro(Math.max(0, einnahmenBerechnen(z).summe)) + "</strong></span>";
 }
 
 export function rundenKnopfAnzeigen() {
@@ -347,8 +392,11 @@ export function rundenKnopfAnzeigen() {
   knopf.disabled = !rundeBereit(z);
   knopf.textContent = z.beendet ? "Spiel beendet"
     : z.runde === RUNDEN ? "Letzte Runde beenden" : "Runde " + z.runde + " beenden";
-  // Über dem Knopf steht, was noch fehlt (nur bei gesperrtem Knopf)
-  el("rundenHinweisZeile").textContent = !z.beendet && knopf.disabled ? rundenHinweis(z) : "";
+  // Über dem Knopf steht, was noch fehlt (nur bei gesperrtem Knopf; in Runde 1 sagt es die Kegelrobbe)
+  el("rundenHinweisZeile").textContent = !z.beendet && knopf.disabled && z.runde > 1 ? rundenHinweis(z) : "";
+  // Zugeklapptes Fenster leuchtet, sobald entschieden werden kann
+  el("entscheidungen").classList.toggle("einladen", !z.beendet && !massnahmenFenster.offen &&
+    !pflichtInfosOffen(z).length && entscheidungenOffen(z).length > 0);
   robbeSprechblaseAktualisieren();
   personenHervorheben();
 }
@@ -368,20 +416,21 @@ function rundenHinweis(z) {
   const offen = offeneAnliegen(z);
   const saeulenOffen = entscheidungenOffen(z);
   if (pflicht.length) {
-    return "Lies zuerst die Infopunkte zu " + namenListe(pflicht.map(function (p) { return bereichName(p.region); })) +
-      ". Klicke dazu auf die blauen i-Zeichen in der Karte.";
+    return "Klicke auf die blauen i-Zeichen und lies die Infopunkte zu " +
+      namenListe(pflicht.map(function (p) { return bereichName(p.region); })) + ".";
   }
   if (offen.length) {
-    const namen = offen.map(function (a) { return PERSONEN[a.region].name; });
-    return "Noch offen: Hör dir an, was " + namenListe(namen) +
-      (offen.length > 1 ? " zu sagen haben. Klicke dazu auf die Sprechblasen" : " zu sagen hat. Klicke dazu auf die Sprechblase") +
-      " in der Karte. Erst dann kannst du die Runde beenden.";
+    return "Klicke auf die Sprechblase" + (offen.length > 1 ? "n" : "") + " und hör dir an, was " +
+      namenListe(offen.map(function (a) { return PERSONEN[a.region].name; })) + (offen.length > 1 ? " sagen." : " sagt.");
+  }
+  if (saeulenOffen.length && !massnahmenFenster.offen) {
+    return "Öffne rechts unten „Maßnahmen der Runde“ und entscheide dich in " +
+      namenListe(saeulenOffen.map(function (s) { return s.name; })) + ".";
   }
   if (saeulenOffen.length) {
-    return "Noch offen: " + namenListe(saeulenOffen.map(function (s) { return s.name; })) +
-      ". Wähle jeweils eine Maßnahme oder „Nichts tun“.";
+    return "Noch offen: " + namenListe(saeulenOffen.map(function (s) { return s.name; })) + ".";
   }
-  return quizFuerRunde(z.runde).length ? "Alles entschieden. Zum Rundenende wartet ein kurzes Quiz." : "Alles entschieden.";
+  return "Alles entschieden. Beende die Runde" + (quizFuerRunde(z.runde).length ? ", danach kommt ein kurzes Quiz." : ".");
 }
 
 // Sprechblase der Kegelrobbe in Runde 1 (sie gibt es nur dann, siehe markerAnzeigen)

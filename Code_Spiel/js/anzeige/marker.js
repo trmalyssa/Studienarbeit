@@ -3,11 +3,12 @@
 // ==========================================================
 
 import { PERSONEN } from "../daten/personen.js";
+import { ROBBE_RUNDEN } from "../daten/regeln.js";
 import { bereichName, infopunktGelesen, pflichtInfosOffen, sichtbareInfopunkte } from "../modell/runde.js";
 import { zustand } from "../modell/zustand.js";
 import { el, elementBauen } from "../werkzeuge.js";
 import { kartenPosition, robbeOrt } from "./karte/sicht.js";
-import { personenHervorheben, robbeSprechblaseAktualisieren } from "./massnahmen.js";
+import { namenListe, personenHervorheben, robbeSprechblaseAktualisieren } from "./massnahmen.js";
 import { anliegenOeffnen } from "./popups/anliegen.js";
 import { infopunktOeffnen } from "./popups/infopunkt.js";
 import { robbeDa, robbeOeffnen, robbeSvg } from "./popups/robbe.js";
@@ -132,10 +133,16 @@ export function markerAnzeigen() {
       '<span class="person-blase" aria-hidden="true">' + (gelesen ? "✓" : "!") + "</span>" + robbeSvg() +
       '<span class="person-name" aria-hidden="true">Kegelrobbe</span>',
       robbeOeffnen));
+  } else if (!z.beendet) {
+    const robbe = elementBauen("div", "person robbe ruhig");
+    platzieren(robbe, robbeOrt());
+    robbe.title = "Die Kegelrobbe meldet sich in Runde " + namenListe(ROBBE_RUNDEN.map(String)) + " mit deinem Zwischenstand.";
+    robbe.innerHTML = robbeSvg() + '<span class="person-name" aria-hidden="true">Kegelrobbe</span>';
+    ebene.appendChild(robbe);
   }
 
   // Personen erst, wenn die Pflicht-Infopunkte gelesen sind
-  if (pflichtInfosOffen(z).length) return;
+  if (pflichtInfosOffen(z).length) { markerFreistellen(); return; }
   z.anliegen.forEach(function (a, index) {
     const p = PERSONEN[a.region];
     const wer = p.name + " (" + bereichName(a.region) + ")";
@@ -148,4 +155,17 @@ export function markerAnzeigen() {
     ebene.appendChild(knopf);
   });
   personenHervorheben();
+  markerFreistellen();
+}
+
+// Liegt ein Infopunkt oder eine Person unter dem Fenster „Zustand der Region“, rückt sie rechts daneben.
+// Läuft nach jedem Zeichnen der Marker und nach dem Auf- und Zuklappen des Fensters.
+export function markerFreistellen() {
+  const fenster = el("kennzahlen").getBoundingClientRect();
+  el("personen").querySelectorAll(".marker, .person:not(.robbe)").forEach(function (m) {
+    m.style.marginLeft = "";
+    const r = m.getBoundingClientRect();
+    const verdeckt = r.left < fenster.right + 6 && r.right > fenster.left && r.top < fenster.bottom && r.bottom > fenster.top;
+    if (verdeckt) m.style.marginLeft = Math.ceil(fenster.right + 6 - r.left) + "px";
+  });
 }
