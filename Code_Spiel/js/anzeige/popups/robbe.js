@@ -2,6 +2,7 @@
 // POP-UP: Kegelrobbe mit Zwischenstand
 // ==========================================================
 
+import { massnahmeFinden } from "../../daten/massnahmen.js";
 import { KENNZAHL_NAMEN, MUELL_SCHWELLE, ROBBE_RUNDEN, SAEULEN } from "../../daten/regeln.js";
 import { kennzahlPunkte, kursGrad, kursSoll, zielFenster } from "../../modell/bewertung.js";
 import { aktiveWirkung, eintragBerechnen, muellGleichgewicht, richtwerteBerechnen } from "../../modell/simulation.js";
@@ -97,7 +98,9 @@ function robbeStand(s) {
   const schwaechste = saeulen[0];
   // Der Strandmüll sinkt anfangs von selbst. Ob das Beschlossene für das Ziel reicht, zeigt erst das Gleichgewicht.
   const gleichgewicht = muellGleichgewicht(zustand);
-  const muellReicht = gleichgewicht < MUELL_SCHWELLE;
+  // Die Aufräumaktion zählt im Schnitt der Zielrunden mit: Urteil mit einer Aktion in jeder Runde
+  const mitAktion = muellGleichgewicht(zustand, massnahmeFinden("aufraeumen").reinigung);
+  const muellReicht = mitAktion < MUELL_SCHWELLE;
   let titel;
   let satz;
   if (!hinten.length && muellReicht) {
@@ -142,8 +145,10 @@ function robbeStand(s) {
       : "Alle Werte außer dem Strandmüll liegen im Ziel. Halte sie dort.") + "</p>";
   }
   html += '<p class="robbe-prognose">Prognose Strandmüll: Mit allem, was du bisher beschlossen hast, pendelt er sich bei ' +
-    "etwa <strong>" + zahl(gleichgewicht) + " Teilen</strong> ein. " +
-    (muellReicht ? "Das reicht für das Ziel." : "Für das Ziel müssen es unter " + MUELL_SCHWELLE + " sein.") + "</p>";
+    "etwa <strong>" + zahl(gleichgewicht) + " Teilen</strong> ein" +
+    (gleichgewicht < MUELL_SCHWELLE ? ". Das reicht für das Ziel."
+      : muellReicht ? ", mit einer Aufräumaktion in jeder Runde bei etwa " + zahl(mitAktion) + ". Das reicht für das Ziel."
+      : ". Auch mit Aufräumaktionen bleibt er über " + MUELL_SCHWELLE + ": Der Eintrag muss weiter sinken.") + "</p>";
   return { titel: titel, html: html };
 }
 

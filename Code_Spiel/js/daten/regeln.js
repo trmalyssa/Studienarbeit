@@ -99,8 +99,9 @@ export const REGIONEN_FOLGE = ["strand", "meer", "land"];
 // - Ökologie folgt dem Bereich der Runde (Strand → Meer → Land), jede Maßnahme kommt zwei- bis viermal
 //   (ohne Flughafen: Schutzgebiet und Pfand viermal, damit man sie nach einem Fehlstart noch nachholen kann).
 //   Pfand in Runde 6 macht den Weg über die Müllquellen gangbar: Auch ganz ohne Aufräumaktion bleibt das Ziel
-//   erreichbar (bester Weg 97 Punkte, 668 Zielwege). Ohne Pfand in Runde 6 waren es nur 95 Punkte und 106 Wege.
-// - Ökonomie mischt in jeder Runde Wachstum (mit Nebenwirkungen) und grünere Wege.
+//   erreichbar (bester Weg 97 Punkte, 933 Zielwege). Ohne Pfand in Runde 6 waren es nur 95 Punkte und 106 Wege.
+// - Ökonomie mischt in jeder Runde Wachstum (mit Nebenwirkungen) und grünere Wege. In Runde 11 stehen nur Karten,
+//   die man meist noch nicht hat (Hotels und Siegel wären dort fast immer schon umgesetzt und fielen heraus).
 // - Soziales kommt sechs- bis achtmal (ohne Flughafen ersetzen Aufräumaktion, Bürgerdialog und Kooperation
 //   den Schallschutz).
 // - Was in Runde 12 beschlossen wird, wirkt nur noch sofort (Akzeptanz, Aufräumaktion): Die übrigen Wirkungen
@@ -140,7 +141,7 @@ export const ANGEBOT_PLAN = [
                    oekonomie: ["quoten", "fischmarkt", "kurtaxe"],
                    sozial: ["aufraeumen", "umstiegshilfe", flug("schallschutz", "fischerkooperation")] },
   /* 11 Meer  */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"],
-                   oekonomie: ["quoten", "hotels", "oekotourismus"],
+                   oekonomie: ["quoten", "fischmarkt", "gewerbe"],
                    sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
   /* 12 Land  */ { oeko: ["muellfaenger", flug("biokraftstoff", "pfand"), "aue"],
                    oekonomie: ["kreuzfahrt", flug("flugverkehr", "fischmarkt"), "gewerbe"],
@@ -183,7 +184,7 @@ export const QUELLEN = [
 // rein ökologisch definiert; das Ziel des Spiels umfasst auch Wirtschaft, Tourismus und Akzeptanz. Für den
 // Strandmüll gilt weiter der EU-Schwellenwert des guten Umweltzustands.)
 // Die Werte sind so gesetzt, dass viele unterschiedliche Wege das Ziel erreichen (Beam-Search über alle
-// Entscheidungen, ohne Flughafen: der beste Weg erreicht 100 Punkte; unter 997 Zielwegen sind 677 verschiedene
+// Entscheidungen, ohne Flughafen: der beste Weg erreicht 100 Punkte; unter 1.000 Zielwegen sind 699 verschiedene
 // Maßnahmen-Mengen).
 export const GUTER_ZUSTAND = { meeresgesundheit: 75, artenvielfalt: 75, wirtschaft: 55, tourismus: 50, akzeptanz: 55 };
 export const AKZEPTANZ_MINDEST = GUTER_ZUSTAND.akzeptanz;
@@ -223,7 +224,7 @@ export const SAEULEN_SCHWAECHSTE = 0.6;
 // früher (52 und 56): Sonst waren Ökonomie und Soziales fast immer „auf Kurs“, und nur die Ökologie
 // entschied über den Score. Geprüft mit 1.500 Spielen einer überlegten Strategie (Quellen zuerst, Anliegen
 // folgen), ohne Flughafen: Ø 81 Punkte, Ziel in 21 %; Ökologie, Ökonomie und Soziales sind in 35 %, 29 % und 37 %
-// der Runden die schwächste Säule. Zufällige Spiele erreichen Ø 56 (Ziel 0,8 %), „immer nichts tun“ 26 Punkte.
+// der Runden die schwächste Säule. Zufällige Spiele erreichen Ø 56 (Ziel unter 1 %), „immer nichts tun“ 26 Punkte.
 // Artenvielfalt in Runde 1: Soll 50 (= Startwert), damit Runde 1 volle Punkte erlauben kann.
 // Kein Fehlstart ist eine Sackgasse: Auch nach dem Kreuzfahrtanleger in Runde 1 bleibt das Ziel erreichbar (96 Punkte).
 // (Mit Flughafen, Stand vor dieser Abstimmung: Ø 82 Punkte, Ziel in 16 %, Zufall Ø 52.)

@@ -25,7 +25,8 @@ import { euro } from "../werkzeuge.js";
 //                            = Verschiebung des Richtwerts (+/− Punkte)
 //                            reinigung = Anteil des Strandmülls, der JEDE Runde entfernt wird
 //                            einnahmen = zusätzliches Geld pro Runde (€)
-// teaser          VOR der Entscheidung: nur anteasern, keine Zahlen
+// teaser          VOR der Entscheidung: nur anteasern, keine Zahlen (derzeit nicht angezeigt: Die Karten
+//                 zeigen bewusst nur die kurze Beschreibung)
 // erklaerung(r, aufschlag)  NACH der Entscheidung: Wirkungskette erklären (r = Runde, aufschlag = Preisaufschlag
 //                 der nächsten Umsetzung bei wiederholbaren Maßnahmen)
 export const MASSNAHMEN = [
@@ -219,7 +220,7 @@ export const MASSNAHMEN = [
     erklaerung: function (r) {
       return "Ab Runde " + (r + 1) + " gelangen deutlich weniger Nähr- und Schadstoffe ins Meer, eine der " +
         "größten Belastungen der Meeresgesundheit, und vom Land kommt 20 % weniger Müll. Die Nachrüstung bremst die Wirtschaft drei Runden " +
-        "lang und kostet Rückhalt bei den betroffenen Betrieben. Ab Runde " + (r + 3) +
+        "lang und kostet Rückhalt bei den betroffenen Betrieben. Ab Runde " + (r + 4) +
         " profitieren die modernisierten Betriebe leicht.";
     }
   },
@@ -482,7 +483,7 @@ export const MASSNAHMEN = [
     wirkungen: [{ ab: 1, dauer: 4, wirkung: { wirtschaft: 4, akzeptanz: 2 } }],
     teaser: "Strenge Auflagen treffen vor allem die, die vom Meer leben. Was bekommen sie, wenn sie mitziehen sollen?",
     erklaerung: function (r) {
-      return "Von Runde " + (r + 1) + " bis " + (r + 4) + " federt die Hilfe wirtschaftliche Härten ab: Der " +
+      return "Ab Runde " + (r + 1) + " federt die Hilfe vier Runden lang wirtschaftliche Härten ab: Der " +
         "Richtwert der Wirtschaft steigt um 4 Punkte, der der Akzeptanz um 2. Einen Dauereffekt gibt es " +
         "nicht, danach müssen die Betriebe tragfähig sein. Ein gerechter Übergang gehört zur Nachhaltigkeit: " +
         "Wer die Last trägt, soll nicht allein gelassen werden.";
@@ -499,9 +500,10 @@ export const MASSNAHMEN = [
     erklaerung: function (r) {
       return "Die Akzeptanz steigt sofort um 4 Punkte, ihr Richtwert dauerhaft um 2. Ab Runde " + (r + 1) +
         " sinkt die Belastung durch Fischerei etwas, weil sich die Beteiligten an Absprachen halten, die sie " +
-        "selbst mitgestaltet haben. In den ersten beiden Runden fangen die Betriebe wegen der Schonzeiten " +
+        "selbst mitgestaltet haben. In den beiden Runden danach fangen die Betriebe wegen der Schonzeiten " +
         "weniger, die Wirtschaft sinkt so lange. Beteiligung ersetzt keine Schutzgebiete, macht sie aber " +
-        "leichter durchsetzbar: Ein späteres Schutzgebiet kostet sofort nur 3 statt 8 Punkte Akzeptanz.";
+        "leichter durchsetzbar: Ein Schutzgebiet, das du in einer späteren Runde ausweist, kostet sofort nur " +
+        "3 statt 8 Punkte Akzeptanz.";
     }
   }
 ];

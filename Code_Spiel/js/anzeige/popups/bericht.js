@@ -127,7 +127,7 @@ function geldHtml(bericht) {
   let rows = zeile("Maßnahmen dieser Runde", bericht.ausgaben ? "−" + euro(bericht.ausgaben) : euro(0));
   rows += zeile("Grundeinkommen der Region", "+" + euro(ein.grund));
   rows += zeile("Steuern und Abgaben aus Tourismus und Wirtschaft", "+" + euro(ein.anteil));
-  if (ein.zusatz) rows += zeile("Zusätzliche Abgaben (z. B. Kurtaxe)", "+" + euro(ein.zusatz));
+  if (ein.zusatz) rows += zeile("Zusätzliche Einnahmen (Kurtaxe, Liegegebühren)", "+" + euro(ein.zusatz));
   ein.programme.forEach(function (f) { rows += zeile("Förderung: " + f.name, "+" + euro(f.betrag)); });
   if (ein.laufend.summe) rows += zeile("Laufende Kosten (" + ein.laufend.liste.map(function (l) { return l.name; }).join(", ") + ")",
     "−" + euro(ein.laufend.summe));

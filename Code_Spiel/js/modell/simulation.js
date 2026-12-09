@@ -178,9 +178,10 @@ export function einnahmenBerechnen(z) {
 
 // Prognose: Bei welchem Bestand pendelt sich der Strandmüll ein, wenn alles bisher Beschlossene wirkt und
 // nichts dazukommt? Im Gleichgewicht gilt B = B · (1 − Reinigung) · (1 − Abtrag) + Eintrag.
-export function muellGleichgewicht(z) {
+// aktion: Anteil, den eine Aufräumaktion zusätzlich jede Runde entfernt (weglassen = keine Aktion)
+export function muellGleichgewicht(z, aktion) {
   const w = aktiveWirkung(z, RUNDEN);
-  const rest = (1 - begrenzen(w.reinigung, 0, 0.9)) * (1 - MUELL_ABTRAG);
+  const rest = (1 - (aktion || 0)) * (1 - begrenzen(w.reinigung, 0, 0.9)) * (1 - MUELL_ABTRAG);
   return Math.round(eintragBerechnen(z, w).gesamt / (1 - rest));
 }
 

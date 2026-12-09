@@ -34,7 +34,7 @@ function zielHtml(ziel) {
   return '<ul class="ergebnis-ziel">' + ziel.details.filter(function (d) { return !d.erfuellt; }).map(function (d) {
     // Strandmüll zählt im Schnitt der Zielrunden: Den Schnitt nennen, nicht einzelne Runden.
     if (d.schnitt !== null) {
-      return "<li>" + d.ziel.text + ": im Schnitt " + d.schnitt.toFixed(1).replace(".", ",") + " Teile</li>";
+      return "<li>" + d.ziel.text + ": " + zahl(d.schnitt, 1) + " Teile</li>";
     }
     return "<li>" + d.ziel.text + ": " + d.verfehlt.map(function (v) {
       return "Runde " + v.runde + " (" + v.wert + ")";

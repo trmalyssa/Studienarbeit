@@ -23,7 +23,7 @@ export function budgetZeigen() {
     k.wirtschaft + "</span></td><td>" + euro(ein.anteil) + "</td></tr>";
   if (ein.zusatz) {
     html += "<tr><td>Zusätzliche Abgaben<br>" +
-      '<span class="klein">z. B. Kurtaxe: fester Betrag pro Runde</span></td><td>' + euro(ein.zusatz) + "</td></tr>";
+      '<span class="klein">Kurtaxe und Liegegebühren: fester Betrag pro Runde</span></td><td>' + euro(ein.zusatz) + "</td></tr>";
   }
   FOERDERPROGRAMME.forEach(function (f) {
     const erfuellt = f.pruefen(z);

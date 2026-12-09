@@ -35,7 +35,8 @@ function einfuehrungSeiten() {
     },
     {
       titel: "Befreie die Küste von Müll",
-      html: "<p>Zu Spielbeginn liegen rund 250 Müllteile auf 100 m Strand. In Runde 10 bis 12 sollen es im Schnitt " +
+      html: "<p>Zu Spielbeginn liegen rund 250 Müllteile auf 100 m Strand. In Runde " + zielFenster().von + " bis " +
+        zielFenster().bis + " sollen es im Schnitt " +
         "unter " + MUELL_SCHWELLE + " sein.</p>" +
         '<div class="seekarte minikarte" role="img" aria-label="Die Karte deiner Region: Erst liegt überall Müll, ' +
         'dann wird sie sauber, bis nur noch drei Teile übrig sind.">' +
