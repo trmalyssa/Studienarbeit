@@ -30,7 +30,7 @@ function einfuehrungSeiten() {
       html:
         "<p>Bring alle sechs Werte über ihre Marke und halte sie dort in <strong>Runde " + zielFenster().von +
         " bis " + zielFenster().bis + "</strong>.</p>" + zielBalkenHtml() +
-        "<p>Jede Maßnahme hilft einem Wert und kostet an anderer Stelle. Wähle mit Bedacht.</p>",
+        "<p>Die meisten Maßnahmen wirken erst ab der nächsten Runde, und viele kosten an anderer Stelle. Wähle mit Bedacht.</p>",
       start: zielBalkenAnimieren
     },
     {

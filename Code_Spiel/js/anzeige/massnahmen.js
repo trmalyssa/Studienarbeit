@@ -248,7 +248,7 @@ function massnahmeKarte(m) {
     gewaehlt: gewaehlt,
     moeglich: status.moeglich,
     grund: status.grund,
-    text: m.beschreibung,
+    text: m.beschreibung + (m.wiederholbar ? " Jede Wiederholung kostet mehr." : ""),
     waehlenText: "Maßnahme wählen",
     aktion: function () { massnahmeWaehlen(m.id); }
   });

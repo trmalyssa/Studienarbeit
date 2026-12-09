@@ -32,10 +32,13 @@ function zielHtml(ziel) {
     return '<p class="ergebnis-ziel">In Runde ' + f.von + " bis " + f.bis + " hast du das Ziel gehalten.</p>";
   }
   return '<ul class="ergebnis-ziel">' + ziel.details.filter(function (d) { return !d.erfuellt; }).map(function (d) {
-    const runden = d.verfehlt.map(function (v) { return v.runde; });
-    const letzte = d.verfehlt[d.verfehlt.length - 1];
-    return "<li>" + d.ziel.text + ": in Runde " + runden.join(", ") + " nicht erfüllt" +
-      (letzte ? " (zuletzt " + letzte.wert + ")" : "") + "</li>";
+    // Strandmüll zählt im Schnitt der Zielrunden: Den Schnitt nennen, nicht einzelne Runden.
+    if (d.schnitt !== null) {
+      return "<li>" + d.ziel.text + ": im Schnitt " + d.schnitt.toFixed(1).replace(".", ",") + " Teile</li>";
+    }
+    return "<li>" + d.ziel.text + ": " + d.verfehlt.map(function (v) {
+      return "Runde " + v.runde + " (" + v.wert + ")";
+    }).join(", ") + "</li>";
   }).join("") + "</ul>";
 }
 const REIHEN = [

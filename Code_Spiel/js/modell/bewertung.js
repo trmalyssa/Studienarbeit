@@ -267,9 +267,12 @@ export function zielAuswertung(z) {
   const details = ZIELE.map(function (ziel) {
     const verfehlt = pruefrunden.filter(function (s) { return !ziel.pruefen(s); });
     const ok = ziel.pruefenGesamt ? ziel.pruefenGesamt(pruefrunden) : !verfehlt.length;
+    const schnitt = ziel.pruefenGesamt && pruefrunden.length
+      ? pruefrunden.reduce(function (a, s) { return a + s[ziel.id]; }, 0) / pruefrunden.length : null;
     return {
       ziel: ziel,
       erfuellt: pruefrunden.length === ZIEL_RUNDEN && ok,
+      schnitt: schnitt,
       verfehlt: verfehlt.map(function (s) { return { runde: s.runde, wert: ziel.wert(s) }; })
     };
   });
