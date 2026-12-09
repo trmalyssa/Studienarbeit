@@ -347,14 +347,14 @@ export const MASSNAHMEN = [
     id: "fischmarkt", saeule: "oekonomie",
     name: "Regionale Fischvermarktung",
     beschreibung: "Fischer verkaufen ihren Fang direkt an Restaurants und auf einem Markt im Hafen, zu besseren Preisen.",
-    kosten: 2000, laufendeKosten: 150,
+    kosten: 2000,
     akzeptanz: 2,
-    wirkungen: [{ ab: 1, wirkung: { wirtschaft: 3, druckFischerei: -2 } }],
+    wirkungen: [{ ab: 1, wirkung: { wirtschaft: 3, druckFischerei: -2, tourismus: -1 } }],
     teaser: "Wer seinen Fisch direkt und teurer verkauft, muss vielleicht weniger fangen. Kaufen die Kunden mit?",
     erklaerung: function (r) {
       return "Ab Runde " + (r + 1) + " verdienen die Fischer pro Kilo mehr. Die Wirtschaft wächst leicht, und " +
-        "weil sich kleinere Fänge lohnen, sinkt die Belastung durch Fischerei etwas. Markthalle und Kühlung " +
-        "kosten 150 € pro Runde.";
+        "weil sich kleinere Fänge lohnen, sinkt die Belastung durch Fischerei etwas. Dafür wird Fisch in den " +
+        "Restaurants teurer, was den Tourismus leicht dämpft.";
     }
   },
   {
@@ -491,12 +491,13 @@ export const MASSNAHMEN = [
     beschreibung: "Fischer, Forschung und Naturschutz erfassen gemeinsam Fangdaten und vereinbaren freiwillige Schonzeiten.",
     kosten: 2500,
     akzeptanz: 4,
-    wirkungen: [{ ab: 1, wirkung: { druckFischerei: -2, wirtschaft: -1 } }],
+    wirkungen: [{ ab: 1, wirkung: { druckFischerei: -2 } }, { ab: 1, dauer: 2, wirkung: { wirtschaft: -2 } }],
     teaser: "Fischer kennen das Meer am besten. Was passiert, wenn sie mitentscheiden dürfen, statt nur Auflagen zu bekommen?",
     erklaerung: function (r) {
       return "Die Akzeptanz steigt sofort um 4 Punkte. Ab Runde " + (r + 1) + " sinkt die Belastung durch " +
         "Fischerei dauerhaft etwas, weil sich die Beteiligten an Absprachen halten, die sie selbst " +
-        "mitgestaltet haben. In den Schonzeiten fangen die Betriebe weniger: Die Wirtschaft sinkt leicht. " +
+        "mitgestaltet haben. In den ersten beiden Runden fangen die Betriebe wegen der Schonzeiten weniger, " +
+        "die Wirtschaft sinkt so lange. " +
         "Beteiligung ersetzt keine Schutzgebiete, macht sie aber leichter durchsetzbar.";
     }
   }
