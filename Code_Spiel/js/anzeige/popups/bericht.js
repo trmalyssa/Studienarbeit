@@ -4,13 +4,14 @@
 
 import { massnahmeFinden } from "../../daten/massnahmen.js";
 import {
-  FLUGHAFEN_AKTIV, KENNZAHLEN, KLIMA_TREND, MUELL_SCHWELLE
+  FLUGHAFEN_AKTIV, KENNZAHLEN, KLIMA_TREND, MUELL_SCHWELLE, RUNDEN
 } from "../../daten/regeln.js";
 import { hinterDemKurs, zielFenster, zielZwischenstand } from "../../modell/bewertung.js";
-import { muellZielVerloren } from "../../modell/runde.js";
+import { muellZielVerloren, vorausrechnen } from "../../modell/runde.js";
 import { zustand } from "../../modell/zustand.js";
 import { begrenzen, el, euro, vorzeichen, zahl } from "../../werkzeuge.js";
-import { muellProzent, zielwert } from "../zielwerte.js";
+import { namenListe } from "../massnahmen.js";
+import { muellProzent, zielwert, ZIELWERTE } from "../zielwerte.js";
 import { popupOeffnen } from "./popup.js";
 
 // ---------- Rundenbericht: erklärt NACH der Entscheidung ----------
@@ -34,10 +35,13 @@ export function berichtZeigen(bericht) {
   html += wirkungenHtml(bericht);
 
   // Veränderungen: Balken wie im Spiel, die von „vorher“ nach „jetzt“ wandern
-  html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' + zielStandHtml() + rundenwertungHtml(bericht.nachher) +
+  const zielStand = zielStandHtml();
+  html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' +
+    (zielStand || zielVorschauHtml(bericht)) + rundenwertungHtml(bericht.nachher) +
     veraenderungHtml(bericht) +
     '<p class="vb-legende"><span><span class="ziel-strich" aria-hidden="true"></span>Mindestwert</span>' +
-    '<span><span class="vb-richtwert-zeichen" aria-hidden="true"></span>Richtwert: dorthin bewegt sich der Wert</span>' +
+    (bericht.runde < RUNDEN
+      ? '<span><span class="vb-richtwert-zeichen" aria-hidden="true"></span>Richtwert: dorthin bewegt sich der Wert</span>' : "") +
     '<span><span class="vb-vorher-zeichen" aria-hidden="true"></span>Stand vorher</span></p></section>';
 
   // Geld dieser Runde: Ausgaben, Einnahmen, Förderungen, laufende Kosten
@@ -120,6 +124,21 @@ function zielStandHtml() {
   return gruende.length ? '<p class="ziel-verfehlt">Ziel verfehlt. ' + gruende.join("; ") + ".</p>" : "";
 }
 
+// Vor den noch offenen Zielrunden: Welcher Wert läge ohne weitere Beschlüsse unter seiner Marke? (Vorausrechnung
+// mit allem Beschlossenen, Klimatrend und auslaufenden Wirkungen; der Strandmüll steht im Müll-Fenster.)
+function zielVorschauHtml(bericht) {
+  const f = zielFenster();
+  if (bericht.runde < f.von - 1 || bericht.runde >= f.bis) return "";
+  const ohne = vorausrechnen(zustand).verlauf.filter(function (x) { return x.runde >= f.von && x.runde > bericht.runde; });
+  const risiken = ZIELWERTE.filter(function (k) { return k.id !== "strandmuell"; }).map(function (k) {
+    const s = ohne.find(function (x) { return !k.erfuellt(x[k.id]); });
+    return s ? k.name + " in Runde " + s.runde + " bei " + s[k.id] + k.einheit + " (" + k.zielText + ")" : null;
+  }).filter(Boolean);
+  return risiken.length
+    ? '<p class="ziel-warnung">Achtung: Ohne weitere Beschlüsse ' + (risiken.length > 1 ? "lägen " : "läge ") +
+      namenListe(risiken) + ".</p>" : "";
+}
+
 // Geld einer Runde: Was ging raus, was kam rein?
 function geldHtml(bericht) {
   const ein = bericht.einnahmen;
@@ -189,14 +208,16 @@ function veraenderungHtml(bericht) {
     const k = zielwert(id);
     return { id: id, name: k.name, marke: k.marke, markeTitel: "Ziel: " + k.zielText, farbe: k.farbe };
   });
+  // Nach der letzten Runde gibt es keinen Richtwert mehr, auf den sich die Werte zubewegen
+  const mitRichtwert = bericht.runde < RUNDEN;
   reihen.forEach(function (k) {
     const richtwert = begrenzen(rw[k.id], 0, 100);
     html += vbZeileHtml({
       name: k.name, einheit: " %", besser: true,
       schritte: [v[k.id], n[k.id]].map(function (x) { return { v: x, w: begrenzen(x, 0, 100), f: k.farbe(x) }; }),
       marken: '<div class="balken-ziel" style="left:' + k.marke + '%" title="' + k.markeTitel + '"></div>' +
-        '<div class="vb-richtwert" style="left:' + richtwert + '%" title="Richtwert ' + rw[k.id] + ' %"></div>',
-      strebt: rw[k.id]
+        (mitRichtwert ? '<div class="vb-richtwert" style="left:' + richtwert + '%" title="Richtwert ' + rw[k.id] + ' %"></div>' : ""),
+      strebt: mitRichtwert ? rw[k.id] : undefined
     });
   });
 

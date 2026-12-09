@@ -917,6 +917,7 @@ button {
 }
 
 .ziel-verfehlt { font-weight: 600; color: var(--rot); }
+.ziel-warnung { font-weight: 600; color: #8A5A00; }
 
 .robbe-ziel {
   margin-top: 10px;
