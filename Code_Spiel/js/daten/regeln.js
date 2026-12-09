@@ -97,7 +97,9 @@ export const REGIONEN_FOLGE = ["strand", "meer", "land"];
 // (außer wiederholbaren) fallen aus dem Angebot heraus.
 // Regeln beim Zusammenstellen:
 // - Ökologie folgt dem Bereich der Runde (Strand → Meer → Land), jede Maßnahme kommt zwei- bis viermal
-//   (ohne Flughafen: Schutzgebiet und Müllfänger viermal, damit man sie nach einem Fehlstart noch nachholen kann).
+//   (ohne Flughafen: Schutzgebiet und Pfand viermal, damit man sie nach einem Fehlstart noch nachholen kann).
+//   Pfand in Runde 6 macht den Weg über die Müllquellen gangbar: Auch ganz ohne Aufräumaktion bleibt das Ziel
+//   erreichbar (bester Weg 97 Punkte, 668 Zielwege). Ohne Pfand in Runde 6 waren es nur 95 Punkte und 106 Wege.
 // - Ökonomie mischt in jeder Runde Wachstum (mit Nebenwirkungen) und grünere Wege.
 // - Soziales kommt sechs- bis achtmal (ohne Flughafen ersetzen Aufräumaktion, Bürgerdialog und Kooperation
 //   den Schallschutz).
@@ -122,7 +124,7 @@ export const ANGEBOT_PLAN = [
   /* 5 Meer   */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"],
                    oekonomie: [flug("flugverkehr", "gewerbe"), "oekotourismus", "kurtaxe"],
                    sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
-  /* 6 Land   */ { oeko: ["muellfaenger", "abwasser", "aue"],
+  /* 6 Land   */ { oeko: ["pfand", "abwasser", "aue"],
                    oekonomie: [flug("co2ausgleich", "quoten"), "windpark", "fischmarkt"],
                    sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] },
   /* 7 Strand */ { oeko: ["kontrollen", "brutschutz", "strandreinigung"],
@@ -157,7 +159,7 @@ export const BEREICH_STIL = {
 // In Runde 1 erklärt sie in einer Sprechblase, was als Nächstes zu tun ist.
 // Sie liegt links unten in der Ecke des sichtbaren Meeres (siehe robbeOrt).
 export const ROBBE_RUNDEN = [3, 6, 9];
-export const ROBBE_RAND = { links: 80, unten: 4 };     // Abstand des Fußpunkts zur Ecke in Bildschirmpunkten
+export const ROBBE_RAND = { links: 80, unten: 10 };     // Abstand des Fußpunkts zur Ecke in Bildschirmpunkten
 
 // Wissen: Anteil am Endergebnis
 export const WISSEN_ANTEIL = 0.2;        // Endergebnis = 80 % Nachhaltigkeit + 20 % Wissen
@@ -181,7 +183,7 @@ export const QUELLEN = [
 // rein ökologisch definiert; das Ziel des Spiels umfasst auch Wirtschaft, Tourismus und Akzeptanz. Für den
 // Strandmüll gilt weiter der EU-Schwellenwert des guten Umweltzustands.)
 // Die Werte sind so gesetzt, dass viele unterschiedliche Wege das Ziel erreichen (Beam-Search über alle
-// Entscheidungen, ohne Flughafen: der beste Weg erreicht 99,8 Punkte; unter 1.000 Zielwegen sind 596 verschiedene
+// Entscheidungen, ohne Flughafen: der beste Weg erreicht 100 Punkte; unter 997 Zielwegen sind 677 verschiedene
 // Maßnahmen-Mengen).
 export const GUTER_ZUSTAND = { meeresgesundheit: 75, artenvielfalt: 75, wirtschaft: 55, tourismus: 50, akzeptanz: 55 };
 export const AKZEPTANZ_MINDEST = GUTER_ZUSTAND.akzeptanz;
@@ -220,13 +222,14 @@ export const SAEULEN_SCHWAECHSTE = 0.6;
 // Die Sollwerte für Tourismus (ab 58) und Akzeptanz (ab 62) liegen näher an den Startwerten (60 und 70) als
 // früher (52 und 56): Sonst waren Ökonomie und Soziales fast immer „auf Kurs“, und nur die Ökologie
 // entschied über den Score. Geprüft mit 1.500 Spielen einer überlegten Strategie (Quellen zuerst, Anliegen
-// folgen), ohne Flughafen: Ø 81 Punkte, Ziel in 15 %; Ökologie, Ökonomie und Soziales sind in 38 %, 29 % und 32 %
-// der Runden die schwächste Säule. Zufällige Spiele erreichen Ø 56 (Ziel 0,9 %), „immer nichts tun“ 26 Punkte.
+// folgen), ohne Flughafen: Ø 81 Punkte, Ziel in 21 %; Ökologie, Ökonomie und Soziales sind in 35 %, 29 % und 37 %
+// der Runden die schwächste Säule. Zufällige Spiele erreichen Ø 56 (Ziel 0,8 %), „immer nichts tun“ 26 Punkte.
+// Artenvielfalt in Runde 1: Soll 50 (= Startwert), damit Runde 1 volle Punkte erlauben kann.
 // Kein Fehlstart ist eine Sackgasse: Auch nach dem Kreuzfahrtanleger in Runde 1 bleibt das Ziel erreichbar (96 Punkte).
 // (Mit Flughafen, Stand vor dieser Abstimmung: Ø 82 Punkte, Ziel in 16 %, Zufall Ø 52.)
 export const KURS = {
   meeresgesundheit: [[0, 52],[1, 53],[2, 55],[3, 57],[4, 60],[5, 64],[6, 68],[7, 70],[8, 72],[9, 74],[10, 75]],
-  artenvielfalt:    [[0, 52],[2, 52],[3, 53],[4, 57],[5, 61],[6, 65],[7, 69],[8, 72],[9, 74],[10, 75]],
+  artenvielfalt:    [[0, 50],[1, 50],[2, 52],[3, 53],[4, 57],[5, 61],[6, 65],[7, 69],[8, 72],[9, 74],[10, 75]],
   strandmuell:      [[0, 250],[1, 175],[2, 135],[3, 105],[4, 85],[5, 60],[6, 48],[7, 42],[8, 36],[9, 26],[10, 19]],   // Teile pro 100 m: weniger ist besser
   wirtschaft:       [[0, 50],[3, 51],[6, 54],[9, 56]],
   tourismus:        [[0, 58],[6, 60],[9, 62]],

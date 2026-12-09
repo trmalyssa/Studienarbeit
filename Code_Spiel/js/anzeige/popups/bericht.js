@@ -6,7 +6,7 @@ import { massnahmeFinden } from "../../daten/massnahmen.js";
 import {
   FLUGHAFEN_AKTIV, KENNZAHLEN, KLIMA_TREND, MUELL_SCHWELLE
 } from "../../daten/regeln.js";
-import { hinterDemKurs } from "../../modell/bewertung.js";
+import { hinterDemKurs, zielFenster, zielZwischenstand } from "../../modell/bewertung.js";
 import { zustand } from "../../modell/zustand.js";
 import { begrenzen, el, euro, vorzeichen, zahl } from "../../werkzeuge.js";
 import { muellProzent, zielwert } from "../zielwerte.js";
@@ -33,7 +33,7 @@ export function berichtZeigen(bericht) {
   html += wirkungenHtml(bericht);
 
   // Veränderungen: Balken wie im Spiel, die von „vorher“ nach „jetzt“ wandern
-  html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' + rundenwertungHtml(bericht.nachher) +
+  html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' + zielStandHtml() + rundenwertungHtml(bericht.nachher) +
     veraenderungHtml(bericht) +
     '<p class="vb-legende"><span><span class="ziel-strich" aria-hidden="true"></span>Mindestwert</span>' +
     '<span><span class="vb-richtwert-zeichen" aria-hidden="true"></span>Richtwert: dorthin bewegt sich der Wert</span>' +
@@ -96,10 +96,26 @@ function wirkungenHtml(bericht) {
 function rundenwertungHtml(s) {
   const hinten = hinterDemKurs(s);
   return '<p class="rundenwertung">Rundenwertung <strong>' + zahl(s.score, 1) + " von 100</strong>" + (hinten.length
-    ? " · hinter dem Kurs: " + hinten.map(function (k) {
-        return k.name + " " + zahl(k.wert) + k.einheit + " (" + (k.hoeher ? "Soll " : "Soll höchstens ") + zahl(k.soll) + k.einheit + ")";
+    ? " · Abzug bei: " + hinten.map(function (k) {
+        return k.name + " " + zahl(k.wert) + k.einheit + " (volle Punkte " + (k.hoeher ? "ab " : "bis ") + zahl(k.soll) + k.einheit + ")";
       }).join(", ")
-    : " · alle Werte auf Kurs") + "</p>";
+    : " · volle Punkte") + "</p>";
+}
+
+// In den Zielrunden: Ist das Ziel schon verfehlt? Die Rundenwertung allein sagt das nicht
+// (volle Punkte gibt es auch, wenn eine frühere Zielrunde eine Bedingung verfehlt hat).
+function zielStandHtml() {
+  const zw = zielZwischenstand(zustand);
+  if (!zw.gespielt) return "";
+  const gruende = zw.verfehlt.map(function (v) {
+    return v.ziel.text + ": in Runde " + v.runde + " nur " + v.wert;
+  });
+  const muellVerfehlt = zw.rest ? zw.muellHoechstens < 0 : zw.muellSchnitt >= MUELL_SCHWELLE;
+  if (muellVerfehlt) {
+    gruende.push("Strandmüll im Schnitt der Runden " + zielFenster().von + "–" + zielFenster().bis + " unter " +
+      MUELL_SCHWELLE + " Teilen ist nicht mehr erreichbar");
+  }
+  return gruende.length ? '<p class="ziel-verfehlt">Ziel verfehlt. ' + gruende.join("; ") + ".</p>" : "";
 }
 
 // Geld einer Runde: Was ging raus, was kam rein?
