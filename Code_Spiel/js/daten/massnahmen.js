@@ -11,6 +11,8 @@ import { euro } from "../werkzeuge.js";
 // kostenAnstieg   bei wiederholbaren Maßnahmen: Aufschlag für jede weitere Umsetzung
 // laufendeKosten  Kosten in jeder Runde ab der Umsetzung (Folgekosten)
 // wiederholbar    darf mehrfach gewählt werden
+// akzeptanzNach   { massnahme, akzeptanz }: sofortige Akzeptanz, wenn die genannte Maßnahme schon in einer
+//                 früheren Runde umgesetzt wurde (siehe sofortAkzeptanz)
 // einschraenkend  schränkt Bürger oder Betriebe ein: nur ab AKZEPTANZ_SPERRE
 // akzeptanz       sofortige Änderung der Akzeptanz
 // reinigung       Anteil des Strandmülls, der sofort entfernt wird
@@ -107,7 +109,7 @@ export const MASSNAHMEN = [
     name: "Meeresschutzgebiet ausweisen",
     beschreibung: "In einem Teil des Meeres werden Fischerei und Schiffsverkehr dauerhaft verboten.",
     kosten: 5000, einschraenkend: true,
-    akzeptanz: -8,
+    akzeptanz: -8, akzeptanzNach: { massnahme: "fischerkooperation", akzeptanz: -3 },
     wirkungen: [
       { ab: 1, wirkung: { druckFischerei: -6, eintragMeer: 0.8, wirtschaft: -3, akzeptanz: -3 } },
       { ab: 1, wirkung: { artenvielfalt: 8 } }
@@ -259,12 +261,13 @@ export const MASSNAHMEN = [
     beschreibung: "Der Hafen bekommt einen Anleger, an dem große Kreuzfahrtschiffe festmachen können.",
     kosten: 3500,
     akzeptanz: -2,
-    wirkungen: [{ ab: 1, wirkung: { tourismus: 8, wirtschaft: 4, eintragMeer: 1.3, druckWasser: 3 } }],
+    wirkungen: [{ ab: 1, wirkung: { tourismus: 4, wirtschaft: 4, eintragMeer: 1.3, druckWasser: 1, einnahmen: 300 } }],
     teaser: "Tausende Gäste an einem Tag bringen Geld in die Stadt. Was bringen die Schiffe sonst noch mit?",
     erklaerung: function (r) {
-      return "Ab Runde " + (r + 1) + " legen Kreuzfahrtschiffe an. Tourismus und Wirtschaft wachsen spürbar, " +
-        "deine Einnahmen steigen. Die Schiffe hinterlassen aber Abwasser und Abfall: Der Eintrag aus " +
-        "Schifffahrt steigt um 30 %, und das Wasser wird stärker belastet. Viele Anwohner stört der Andrang.";
+      return "Ab Runde " + (r + 1) + " legen Kreuzfahrtschiffe an. Tourismus und Wirtschaft wachsen, und die " +
+        "Liegegebühren bringen jede Runde 300 € in deine Kasse. Die Schiffe hinterlassen aber Abwasser und " +
+        "Abfall: Der Eintrag aus Schifffahrt steigt um 30 %, und das Wasser wird etwas stärker belastet. " +
+        "Viele Anwohner stört der Andrang.";
     }
   },
   {
@@ -347,14 +350,14 @@ export const MASSNAHMEN = [
     id: "fischmarkt", saeule: "oekonomie",
     name: "Regionale Fischvermarktung",
     beschreibung: "Fischer verkaufen ihren Fang direkt an Restaurants und auf einem Markt im Hafen, zu besseren Preisen.",
-    kosten: 2000,
+    kosten: 2000, laufendeKosten: 100,
     akzeptanz: 2,
-    wirkungen: [{ ab: 1, wirkung: { wirtschaft: 3, druckFischerei: -2, tourismus: -1 } }],
+    wirkungen: [{ ab: 1, wirkung: { wirtschaft: 3, druckFischerei: -2 } }],
     teaser: "Wer seinen Fisch direkt und teurer verkauft, muss vielleicht weniger fangen. Kaufen die Kunden mit?",
     erklaerung: function (r) {
       return "Ab Runde " + (r + 1) + " verdienen die Fischer pro Kilo mehr. Die Wirtschaft wächst leicht, und " +
-        "weil sich kleinere Fänge lohnen, sinkt die Belastung durch Fischerei etwas. Dafür wird Fisch in den " +
-        "Restaurants teurer, was den Tourismus leicht dämpft.";
+        "weil sich kleinere Fänge lohnen, sinkt die Belastung durch Fischerei etwas. Den Markt im Hafen " +
+        "betreibt die Gemeinde: Das kostet 100 € pro Runde.";
     }
   },
   {
@@ -491,14 +494,14 @@ export const MASSNAHMEN = [
     beschreibung: "Fischer, Forschung und Naturschutz erfassen gemeinsam Fangdaten und vereinbaren freiwillige Schonzeiten.",
     kosten: 2500,
     akzeptanz: 4,
-    wirkungen: [{ ab: 1, wirkung: { druckFischerei: -2 } }, { ab: 1, dauer: 2, wirkung: { wirtschaft: -2 } }],
+    wirkungen: [{ ab: 1, wirkung: { druckFischerei: -2, akzeptanz: 2 } }, { ab: 1, dauer: 2, wirkung: { wirtschaft: -2 } }],
     teaser: "Fischer kennen das Meer am besten. Was passiert, wenn sie mitentscheiden dürfen, statt nur Auflagen zu bekommen?",
     erklaerung: function (r) {
-      return "Die Akzeptanz steigt sofort um 4 Punkte. Ab Runde " + (r + 1) + " sinkt die Belastung durch " +
-        "Fischerei dauerhaft etwas, weil sich die Beteiligten an Absprachen halten, die sie selbst " +
-        "mitgestaltet haben. In den ersten beiden Runden fangen die Betriebe wegen der Schonzeiten weniger, " +
-        "die Wirtschaft sinkt so lange. " +
-        "Beteiligung ersetzt keine Schutzgebiete, macht sie aber leichter durchsetzbar.";
+      return "Die Akzeptanz steigt sofort um 4 Punkte, ihr Richtwert dauerhaft um 2. Ab Runde " + (r + 1) +
+        " sinkt die Belastung durch Fischerei etwas, weil sich die Beteiligten an Absprachen halten, die sie " +
+        "selbst mitgestaltet haben. In den ersten beiden Runden fangen die Betriebe wegen der Schonzeiten " +
+        "weniger, die Wirtschaft sinkt so lange. Beteiligung ersetzt keine Schutzgebiete, macht sie aber " +
+        "leichter durchsetzbar: Ein späteres Schutzgebiet kostet sofort nur 3 statt 8 Punkte Akzeptanz.";
     }
   }
 ];
@@ -569,4 +572,12 @@ export function massnahmeFinden(id) {
 
 export function istUmgesetzt(z, id) {
   return Boolean(z.umgesetzt[id] && z.umgesetzt[id].length > 0);
+}
+
+// Sofortige Akzeptanzänderung einer Maßnahme, die in Runde „runde“ beschlossen wird. Zählt nur, was in einer
+// früheren Runde umgesetzt wurde (z. B. Schutzgebiet nach einer Kooperation mit der Küstenfischerei).
+export function sofortAkzeptanz(z, m, runde) {
+  const n = m.akzeptanzNach;
+  const vorher = n && (z.umgesetzt[n.massnahme] || []).some(function (r) { return r < runde; });
+  return vorher ? n.akzeptanz : (m.akzeptanz || 0);
 }

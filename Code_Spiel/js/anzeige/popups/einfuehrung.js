@@ -71,7 +71,7 @@ export function einfuehrungWeiter() {
   }
 }
 
-// Die sechs Balken wie im Fenster „Zustand der Region“: ist = Startwert, soll = Mindestwert des Ziels
+// Die sechs Zielbalken: ist = Startwert, soll = Mindestwert des Ziels
 // (Strandmüll: knapp unter dem Schwellenwert); liegt ein Wert schon darüber, bleibt er stehen.
 function zielBalkenZeilen() {
   return ZIELWERTE.map(function (k) {

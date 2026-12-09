@@ -3,7 +3,7 @@
 // ==========================================================
 
 import {
-  AKZEPTANZ_MINDEST, AKZEPTANZ_SPERRE, AMPEL, KENNZAHLEN, MUELL_ABTRAG, MUELL_SCHWELLE, QUELLEN, RUNDEN
+  AKZEPTANZ_MINDEST, AKZEPTANZ_SPERRE, KENNZAHLEN, MUELL_ABTRAG, MUELL_SCHWELLE, QUELLEN, RUNDEN
 } from "../daten/regeln.js";
 import { zielFenster, zielZwischenstand } from "../modell/bewertung.js";
 import { aktuellesLevel, muellGleichgewicht } from "../modell/simulation.js";
@@ -13,13 +13,7 @@ import { seekarteAnzeigen } from "./karte/seekarte.js";
 import { markerAnzeigen, markerFreistellen } from "./marker.js";
 import { massnahmenAnzeigen, rundenKnopfAnzeigen } from "./massnahmen.js";
 import { popupOeffnen } from "./popups/popup.js";
-import { ampelFarbe, muellProzent } from "./zielwerte.js";
-
-// Akzeptanz: rot unterhalb der Sperre für einschränkende Maßnahmen
-function akzeptanzFarbe(wert) {
-  if (wert >= AKZEPTANZ_MINDEST) return AMPEL.gruen;
-  return wert >= AKZEPTANZ_SPERRE ? AMPEL.gelb : AMPEL.rot;
-}
+import { ampelFarbe, muellProzent, zielwert } from "./zielwerte.js";
 
 function trendHtml(diff, hoeherIstBesser) {
   if (!diff) return "";
@@ -67,9 +61,10 @@ function kopfleisteAnzeigen() {
   el("anzeigeAkzeptanz").textContent = z.akzeptanz + " %";
   const balken = el("akzeptanzBalken");
   balken.style.width = z.akzeptanz + "%";
-  balken.style.backgroundColor = akzeptanzFarbe(z.akzeptanz);
+  balken.style.backgroundColor = zielwert("akzeptanz").farbe(z.akzeptanz);
   el("akzeptanzSperre").style.left = AKZEPTANZ_SPERRE + "%";
-  el("akzeptanzSperre").parentNode.title = "Unter " + AKZEPTANZ_SPERRE + " % sind einschränkende Maßnahmen gesperrt";
+  el("akzeptanzSperre").parentNode.title = "Ziel: mind. " + AKZEPTANZ_MINDEST + " %. Unter " + AKZEPTANZ_SPERRE +
+    " % sind einschränkende Maßnahmen gesperrt.";
 }
 
 // Strandmüll in der Kopfleiste: Zahl und Balken mit Markierung beim EU-Schwellenwert.

@@ -2,7 +2,7 @@
 // RUNDE: Angebot, Anliegen, Infopunkte, Status der Maßnahmen, Rundenabschluss
 // ==========================================================
 
-import { istUmgesetzt, massnahmeFinden } from "../daten/massnahmen.js";
+import { istUmgesetzt, massnahmeFinden, sofortAkzeptanz } from "../daten/massnahmen.js";
 import { AUSSAGEN } from "../daten/personen.js";
 import {
   AKZEPTANZ_ANNAEHERUNG, AKZEPTANZ_MAX_AENDERUNG, AKZEPTANZ_SPERRE, ANGEBOT_PLAN,
@@ -178,7 +178,8 @@ export function rundeAbschliessen(z, auswahl) {
     const kosten = kostenBerechnen(z, m);
     z.budget -= kosten;
     bericht.ausgaben += kosten;
-    z.akzeptanz = begrenzen(z.akzeptanz + (m.akzeptanz || 0), 0, 100);
+    const akzeptanz = sofortAkzeptanz(z, m, r);
+    z.akzeptanz = begrenzen(z.akzeptanz + akzeptanz, 0, 100);
     aktion = Math.max(aktion, m.reinigung || 0);
     m.wirkungen.forEach(function (e) {
       const start = r + e.ab;
@@ -190,7 +191,8 @@ export function rundeAbschliessen(z, auswahl) {
     });
     if (!z.umgesetzt[m.id]) z.umgesetzt[m.id] = [];
     z.umgesetzt[m.id].push(r);
-    bericht.entscheidungen.push({ saeule: s, massnahme: m, kosten: kosten, erklaerung: m.erklaerung(r, aufschlagBerechnen(z, m)) });
+    bericht.entscheidungen.push({ saeule: s, massnahme: m, kosten: kosten, akzeptanz: akzeptanz,
+      erklaerung: m.erklaerung(r, aufschlagBerechnen(z, m)) });
   });
 
   // 2. Wirkungen dieser Runde (inklusive der eben verbuchten). Mehrere Wirkungen derselben Maßnahme

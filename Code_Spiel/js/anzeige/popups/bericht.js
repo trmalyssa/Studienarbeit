@@ -58,7 +58,7 @@ function wirkungenHtml(bericht) {
   let html = "";
   // Sofortwirkungen der Beschlüsse dieser Runde (Akzeptanz, Reinigung), damit jeder Sprung eine Ursache hat
   const sofort = bericht.entscheidungen.filter(function (e) {
-    return e.massnahme && (e.massnahme.akzeptanz || e.massnahme.reinigung);
+    return e.massnahme && (e.akzeptanz || e.massnahme.reinigung);
   });
   // Klimatrend: einmal ansagen, in der Runde, in der er beginnt (sonst sinkt der Richtwert ohne sichtbare Ursache)
   const klima = bericht.runde === KLIMA_TREND.ab;
@@ -72,7 +72,7 @@ function wirkungenHtml(bericht) {
     sofort.forEach(function (e) {
       const m = e.massnahme;
       html += "<li><strong>Sofort: " + m.name + ".</strong> " + [
-        m.akzeptanz ? "Akzeptanz " + vorzeichen(m.akzeptanz) : "",
+        e.akzeptanz ? "Akzeptanz " + vorzeichen(e.akzeptanz) : "",
         m.reinigung ? Math.round(m.reinigung * 100) + " % des Strandmülls eingesammelt" : ""
       ].filter(Boolean).join(", ") + ".</li>";
     });

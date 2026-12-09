@@ -96,9 +96,13 @@ export const REGIONEN_FOLGE = ["strand", "meer", "land"];
 // immer, und man kann auf eine Maßnahme sparen. Bereits umgesetzte Maßnahmen
 // (außer wiederholbaren) fallen aus dem Angebot heraus.
 // Regeln beim Zusammenstellen:
-// - Ökologie folgt dem Bereich der Runde (Strand → Meer → Land), jede Maßnahme kommt zwei- bis dreimal.
+// - Ökologie folgt dem Bereich der Runde (Strand → Meer → Land), jede Maßnahme kommt zwei- bis viermal
+//   (ohne Flughafen: Schutzgebiet und Müllfänger viermal, damit man sie nach einem Fehlstart noch nachholen kann).
 // - Ökonomie mischt in jeder Runde Wachstum (mit Nebenwirkungen) und grünere Wege.
-// - Soziales wechselt im Takt von sechs Runden, jede Maßnahme kommt sechsmal.
+// - Soziales kommt sechs- bis achtmal (ohne Flughafen ersetzen Aufräumaktion, Bürgerdialog und Kooperation
+//   den Schallschutz).
+// - Was in Runde 12 beschlossen wird, wirkt nur noch sofort (Akzeptanz, Aufräumaktion): Die übrigen Wirkungen
+//   setzen erst nach dem Spielende ein.
 // - flug(Flughafen-Maßnahme, Ersatz): Ohne Flughafen steht der Ersatz im Angebot (siehe FLUGHAFEN_AKTIV).
 // - Den Ausbau des Flugverkehrs gibt es erst ab Level 2 (Runde 5, 7 und 9): Er ist ein echter Zielkonflikt
 //   (mehr Gäste und Landeentgelte, aber Meer und Artenvielfalt leiden) und soll keine Anfängerfalle sein.
@@ -127,7 +131,7 @@ export const ANGEBOT_PLAN = [
   /* 8 Meer   */ { oeko: ["netzrueckgabe", flug("flugrouten", "schutzgebiet"), "hafenabfall"],
                    oekonomie: ["kreuzfahrt", flug("co2ausgleich", "fischmarkt"), "oekotourismus"],
                    sozial: ["buergerdialog", "umweltbildung", flug("schallschutz", "aufraeumen")] },
-  /* 9 Land   */ { oeko: ["pfand", flug("biokraftstoff", "abwasser"), "aue"],
+  /* 9 Land   */ { oeko: ["pfand", flug("biokraftstoff", "muellfaenger"), "aue"],
                    oekonomie: [flug("flugverkehr", "kreuzfahrt"), "gewerbe", "windpark"],
                    sozial: ["umweltbildung", flug("schallschutz", "fischerkooperation"), "umstiegshilfe"] },
   /* 10 Strand*/ { oeko: ["schilder", "brutschutz", "strandreinigung"],
@@ -177,12 +181,13 @@ export const QUELLEN = [
 // rein ökologisch definiert; das Ziel des Spiels umfasst auch Wirtschaft, Tourismus und Akzeptanz. Für den
 // Strandmüll gilt weiter der EU-Schwellenwert des guten Umweltzustands.)
 // Die Werte sind so gesetzt, dass viele unterschiedliche Wege das Ziel erreichen (Beam-Search über alle
-// Entscheidungen, ohne Flughafen: der beste Weg erreicht 99,8 Punkte; unter 1.000 Zielwegen sind 602 verschiedene
+// Entscheidungen, ohne Flughafen: der beste Weg erreicht 99,8 Punkte; unter 1.000 Zielwegen sind 596 verschiedene
 // Maßnahmen-Mengen).
 export const GUTER_ZUSTAND = { meeresgesundheit: 75, artenvielfalt: 75, wirtschaft: 55, tourismus: 50, akzeptanz: 55 };
 export const AKZEPTANZ_MINDEST = GUTER_ZUSTAND.akzeptanz;
 
-// Balken im Fenster „Zustand der Region“ (Akzeptanz steht im Kopfbalken)
+// Balken im Fenster „Zustand der Region“ (Akzeptanz steht im Kopfbalken). Achtung: Die Liste steuert auch die
+// Simulation (runde.js bewegt genau diese Kennzahlen auf ihre Richtwerte zu); die Akzeptanz hat dort eigene Regeln.
 export const KENNZAHLEN = [
   { id: "meeresgesundheit", name: "Meeresgesundheit", kurz: "Meer",       mindest: GUTER_ZUSTAND.meeresgesundheit },
   { id: "artenvielfalt",    name: "Artenvielfalt",    kurz: "Arten",      mindest: GUTER_ZUSTAND.artenvielfalt },
@@ -215,8 +220,9 @@ export const SAEULEN_SCHWAECHSTE = 0.6;
 // Die Sollwerte für Tourismus (ab 58) und Akzeptanz (ab 62) liegen näher an den Startwerten (60 und 70) als
 // früher (52 und 56): Sonst waren Ökonomie und Soziales fast immer „auf Kurs“, und nur die Ökologie
 // entschied über den Score. Geprüft mit 1.500 Spielen einer überlegten Strategie (Quellen zuerst, Anliegen
-// folgen), ohne Flughafen: Ø 80 Punkte, Ziel in 14 %; Ökologie, Ökonomie und Soziales sind in 36 %, 28 % und 37 %
-// der Runden die schwächste Säule. Zufällige Spiele erreichen Ø 54 (Ziel 0,5 %), „immer nichts tun“ 26 Punkte.
+// folgen), ohne Flughafen: Ø 81 Punkte, Ziel in 15 %; Ökologie, Ökonomie und Soziales sind in 38 %, 29 % und 32 %
+// der Runden die schwächste Säule. Zufällige Spiele erreichen Ø 56 (Ziel 0,9 %), „immer nichts tun“ 26 Punkte.
+// Kein Fehlstart ist eine Sackgasse: Auch nach dem Kreuzfahrtanleger in Runde 1 bleibt das Ziel erreichbar (96 Punkte).
 // (Mit Flughafen, Stand vor dieser Abstimmung: Ø 82 Punkte, Ziel in 16 %, Zufall Ø 52.)
 export const KURS = {
   meeresgesundheit: [[0, 52],[1, 53],[2, 55],[3, 57],[4, 60],[5, 64],[6, 68],[7, 70],[8, 72],[9, 74],[10, 75]],

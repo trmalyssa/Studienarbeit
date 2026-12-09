@@ -3228,7 +3228,6 @@ details[open] > summary .bericht-pfeil { transform: rotate(180deg); }
   .vb-zeile { grid-template-columns: minmax(0, 1fr) auto; }
   .vb-zeile .vb-werte { grid-column: 2; }
   .vb-zeile .vb-balken { grid-column: 1 / -1; grid-row: 2; margin-top: 6px; }
-  .vb-zeile .vb-fuss { grid-column: 1 / -1; grid-row: 3; }
   .bericht-erklaerung { margin-left: 0; }
   .diagramm-paar,
   #auswertungInhalt .profil-liste { grid-template-columns: minmax(0, 1fr); }

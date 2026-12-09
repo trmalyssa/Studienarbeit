@@ -2,7 +2,7 @@
 // BEWERTUNG: Sollkurs, Säulenindizes, Scores und Ziel
 // ==========================================================
 
-import { massnahmeFinden } from "../daten/massnahmen.js";
+import { massnahmeFinden, sofortAkzeptanz } from "../daten/massnahmen.js";
 import {
   KENNZAHL_NAMEN, KURS, KURS_TOLERANZ, MUELL_SCHWELLE, RUNDEN, SAEULEN, SAEULEN_KENNZAHLEN, SAEULEN_SCHWAECHSTE,
   WISSEN_ANTEIL, ZIEL_RUNDEN, ZIELE
@@ -151,8 +151,9 @@ function ursachen(z, runde, saeuleId, ids) {
   });
   if (saeuleId === "sozial") {
     massnahmenInRunde(z, runde).forEach(function (m) {
-      if ((m.akzeptanz || 0) >= 0) return;
-      const text = "Akzeptanz sofort " + vorzeichen(m.akzeptanz);
+      const akzeptanz = sofortAkzeptanz(z, m, runde);
+      if (akzeptanz >= 0) return;
+      const text = "Akzeptanz sofort " + vorzeichen(akzeptanz);
       const vorhanden = liste.find(function (u) { return u.massnahme === m.id && u.beschlossen === runde; });
       if (vorhanden) {
         vorhanden.text = text + ", " + vorhanden.text;
