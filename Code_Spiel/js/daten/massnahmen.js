@@ -3,6 +3,7 @@
 // ==========================================================
 // Dazu zwei Abfragen auf diese Daten: massnahmeFinden und istUmgesetzt.
 
+import { RUNDEN } from "./regeln.js";
 import { euro } from "../werkzeuge.js";
 
 // saeule          oeko | oekonomie | sozial
@@ -214,7 +215,7 @@ export const MASSNAHMEN = [
     wirkungen: [
       { ab: 1, wirkung: { druckWasser: -8, eintragLand: 0.8 } },
       { ab: 1, dauer: 3, wirkung: { wirtschaft: -6, akzeptanz: -3 } },
-      { ab: 3, wirkung: { wirtschaft: 2 } }
+      { ab: 4, wirkung: { wirtschaft: 2 } }
     ],
     teaser: "Sauberes Wasser kostet die Industrie neue Anlagen. Wie verkraftet die Wirtschaft das, und wer profitiert?",
     erklaerung: function (r) {
@@ -483,7 +484,8 @@ export const MASSNAHMEN = [
     wirkungen: [{ ab: 1, dauer: 4, wirkung: { wirtschaft: 4, akzeptanz: 2 } }],
     teaser: "Strenge Auflagen treffen vor allem die, die vom Meer leben. Was bekommen sie, wenn sie mitziehen sollen?",
     erklaerung: function (r) {
-      return "Ab Runde " + (r + 1) + " federt die Hilfe vier Runden lang wirtschaftliche Härten ab: Der " +
+      return "Ab Runde " + (r + 1) + " federt die Hilfe " + (r + 4 > RUNDEN ? "bis zum Spielende" : "vier Runden lang") +
+        " wirtschaftliche Härten ab: Der " +
         "Richtwert der Wirtschaft steigt um 4 Punkte, der der Akzeptanz um 2. Einen Dauereffekt gibt es " +
         "nicht, danach müssen die Betriebe tragfähig sein. Ein gerechter Übergang gehört zur Nachhaltigkeit: " +
         "Wer die Last trägt, soll nicht allein gelassen werden.";

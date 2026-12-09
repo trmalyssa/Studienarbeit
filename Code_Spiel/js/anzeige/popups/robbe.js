@@ -2,10 +2,9 @@
 // POP-UP: Kegelrobbe mit Zwischenstand
 // ==========================================================
 
-import { massnahmeFinden } from "../../daten/massnahmen.js";
 import { KENNZAHL_NAMEN, MUELL_SCHWELLE, ROBBE_RUNDEN, SAEULEN } from "../../daten/regeln.js";
 import { kennzahlPunkte, kursGrad, kursSoll, zielFenster } from "../../modell/bewertung.js";
-import { aktiveWirkung, eintragBerechnen, muellGleichgewicht, richtwerteBerechnen } from "../../modell/simulation.js";
+import { vorausrechnen } from "../../modell/runde.js";
 import { zustand } from "../../modell/zustand.js";
 import { el, zahl } from "../../werkzeuge.js";
 import { wertVon, ZIELWERTE } from "../zielwerte.js";
@@ -83,7 +82,7 @@ function robbeStand(s) {
     const muell = id === "strandmuell";
     return { name: KENNZAHL_NAMEN[id], muell: muell,
       wert: muell ? zahl(Math.round(s[id])) + " Teile" : s[id] + " %",
-      soll: muell ? "bis " + zahl(Math.round(soll)) + " Teile" : "ab " + Math.round(soll) + " %",
+      soll: muell ? "bis " + zahl(Math.floor(soll)) + " Teile" : "ab " + Math.ceil(soll) + " %",
       hinten: kursGrad(id, s[id], s.runde) < 1,
       luecke: kennzahlPunkte(id, soll) - kennzahlPunkte(id, s[id]) };
   });
@@ -97,10 +96,19 @@ function robbeStand(s) {
     .sort(function (a, b) { return a.wert - b.wert; });
   const schwaechste = saeulen[0];
   // Der Strandmüll sinkt anfangs von selbst. Ob das Beschlossene für das Ziel reicht, zeigt erst das Gleichgewicht.
-  const gleichgewicht = muellGleichgewicht(zustand);
-  // Die Aufräumaktion zählt im Schnitt der Zielrunden mit: Urteil mit einer Aktion in jeder Runde
-  const mitAktion = muellGleichgewicht(zustand, massnahmeFinden("aufraeumen").reinigung);
-  const muellReicht = mitAktion < MUELL_SCHWELLE;
+  // Prognosen per Vorausrechnung der Zielrunden: ohne weitere Beschlüsse und mit einer Aufräumaktion in jeder
+  // Zielrunde (sie zählt im Schnitt mit). Klimatrend, auslaufende Wirkungen und Tourismus sind so berücksichtigt.
+  const f = zielFenster();
+  const zielrunden = function (k) { return k.verlauf.filter(function (x) { return x.runde >= f.von; }); };
+  const muellSchnitt = function (liste) {
+    return liste.reduce(function (a, x) { return a + x.strandmuell; }, 0) / liste.length;
+  };
+  const ohne = zielrunden(vorausrechnen(zustand));
+  const ohneMuell = muellSchnitt(ohne);
+  const mitAktion = muellSchnitt(zielrunden(vorausrechnen(zustand, function (k) {
+    return k.runde >= f.von ? { sozial: "aufraeumen" } : {};
+  })));
+  const muellReicht = Math.min(ohneMuell, mitAktion) < MUELL_SCHWELLE;
   let titel;
   let satz;
   if (!hinten.length && muellReicht) {
@@ -134,21 +142,19 @@ function robbeStand(s) {
   if (zustand.runde === zielFenster().von - 1) {
     // Strandmüll zählt im Schnitt der Zielrunden: Ob das Beschlossene dafür reicht, sagt allein die Prognose unten
     const fehlt = ZIELWERTE.filter(function (k) { return k.id !== "strandmuell" && !k.erfuellt(wertVon(zustand, k.id)); });
-    // Liegt der Richtwert schon über der Marke, steigt der Wert ohne weitere Beschlüsse ins Ziel
-    const w = aktiveWirkung(zustand, zustand.runde);
-    const rw = richtwerteBerechnen(zustand, w, zustand.strandmuell, eintragBerechnen(zustand, w).gesamt);
-    const vonSelbst = function (k) { return rw[k.id] >= k.marke; };
+    // „steigt von selbst“: ohne weitere Beschlüsse in allen Zielrunden im Ziel (Vorausrechnung)
+    const vonSelbst = function (k) { return ohne.every(function (x) { return k.erfuellt(x[k.id]); }); };
     html += '<p class="robbe-ziel"><strong>Ab Runde ' + zielFenster().von + " zählt das Ziel.</strong> " + (fehlt.length
       ? "Noch nicht im Ziel: " + namenListe(fehlt.map(function (k) {
           return k.name + " " + wertVon(zustand, k.id) + k.einheit + " (" + k.zielText + (vonSelbst(k) ? ", steigt von selbst" : "") + ")";
         })) + "." + (fehlt.every(vonSelbst) ? "" : " Viele Maßnahmen wirken erst nach ein bis drei Runden: jetzt handeln.")
       : "Alle Werte außer dem Strandmüll liegen im Ziel. Halte sie dort.") + "</p>";
   }
-  html += '<p class="robbe-prognose">Prognose Strandmüll: Mit allem, was du bisher beschlossen hast, pendelt er sich bei ' +
-    "etwa <strong>" + zahl(gleichgewicht) + " Teilen</strong> ein" +
-    (gleichgewicht < MUELL_SCHWELLE ? ". Das reicht für das Ziel."
-      : muellReicht ? ", mit einer Aufräumaktion in jeder Zielrunde bei etwa " + zahl(mitAktion) + ". Das reicht für das Ziel."
-      : ". Auch mit Aufräumaktionen bleibt er über " + MUELL_SCHWELLE + ": Der Eintrag muss weiter sinken.") + "</p>";
+  html += '<p class="robbe-prognose">Prognose Strandmüll: Mit allem, was du bisher beschlossen hast, läge er in Runde ' +
+    f.von + " bis " + f.bis + " im Schnitt bei etwa <strong>" + zahl(ohneMuell) + " Teilen</strong>" +
+    (ohneMuell < MUELL_SCHWELLE ? ". Das reicht für das Ziel."
+      : muellReicht ? ", mit einer Aufräumaktion in jeder dieser Runden bei etwa " + zahl(mitAktion) + ". Das reicht für das Ziel."
+      : ". Auch mit Aufräumaktionen reicht das nicht: Der Eintrag muss weiter sinken.") + "</p>";
   return { titel: titel, html: html };
 }
 

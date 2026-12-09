@@ -6,12 +6,12 @@ import { istUmgesetzt, massnahmeFinden, sofortAkzeptanz } from "../daten/massnah
 import { AUSSAGEN } from "../daten/personen.js";
 import {
   AKZEPTANZ_ANNAEHERUNG, AKZEPTANZ_MAX_AENDERUNG, AKZEPTANZ_SPERRE, ANGEBOT_PLAN,
-  ANNAEHERUNG, BEREICHE, KENNZAHLEN, MAX_AENDERUNG, MUELL_ABTRAG, REGIONEN_FOLGE, RUNDEN, SAEULEN,
+  ANNAEHERUNG, BEREICHE, KENNZAHLEN, MAX_AENDERUNG, MUELL_ABTRAG, MUELL_SCHWELLE, REGIONEN_FOLGE, RUNDEN, SAEULEN,
   ZURUECKSTELLEN
 } from "../daten/regeln.js";
 import { INFOPUNKT_PFLICHT_RUNDE, INFOPUNKTE } from "../daten/wissen.js";
 import { begrenzen } from "../werkzeuge.js";
-import { momentaufnahme } from "./bewertung.js";
+import { momentaufnahme, zielZwischenstand } from "./bewertung.js";
 import {
   aktiveWirkung, aufschlagBerechnen, einnahmenBerechnen, eintragBerechnen, kostenBerechnen, richtwerteBerechnen,
   schritt, wirkungBeschreiben
@@ -259,4 +259,24 @@ export function rundeAbschliessen(z, auswahl) {
   }
   z.anliegen = z.beendet ? [] : anliegenErstellen(z);
   return bericht;
+}
+
+// Vorausrechnung auf einer Kopie: spielt die restlichen Runden mit wahl(k) durch (ohne wahl: nichts tun).
+// Für Prognosen (Kegelrobbe, Ziel-Warnung im Bericht); der Spielzustand bleibt unverändert.
+export function vorausrechnen(z, wahl) {
+  const k = structuredClone(z);
+  while (!k.beendet) rundeAbschliessen(k, wahl ? wahl(k) : {});
+  return k;
+}
+
+// Ist der Strandmüll-Schnitt der Zielrunden nicht mehr zu schaffen? Rechnerisch (Summe schon zu hoch) oder vor
+// der letzten Zielrunde auch nicht mit einer Aufräumaktion (Vorausrechnung; andere Maßnahmen wirken dann zu spät).
+export function muellZielVerloren(z) {
+  const zw = zielZwischenstand(z);
+  if (!zw.gespielt) return false;
+  if (!zw.rest) return zw.muellSchnitt >= MUELL_SCHWELLE;
+  if (zw.muellHoechstens < 0) return true;
+  if (zw.rest > 1) return false;
+  const k = vorausrechnen(z, function () { return { sozial: "aufraeumen" }; });
+  return zielZwischenstand(k).muellSchnitt >= MUELL_SCHWELLE;
 }

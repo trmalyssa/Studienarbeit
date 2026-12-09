@@ -6,6 +6,7 @@ import {
   AKZEPTANZ_MINDEST, AKZEPTANZ_SPERRE, KENNZAHLEN, MUELL_ABTRAG, MUELL_SCHWELLE, QUELLEN, RUNDEN
 } from "../daten/regeln.js";
 import { zielFenster, zielZwischenstand } from "../modell/bewertung.js";
+import { muellZielVerloren } from "../modell/runde.js";
 import { aktuellesLevel, muellGleichgewicht } from "../modell/simulation.js";
 import { zustand } from "../modell/zustand.js";
 import { begrenzen, el, euro, zahl } from "../werkzeuge.js";
@@ -84,7 +85,7 @@ function muellZielHtml(z) {
   const f = zielFenster();
   const zw = zielZwischenstand(z);
   if (!zw.gespielt || !zw.rest) return "";
-  if (zw.muellHoechstens < 0) {
+  if (muellZielVerloren(z)) {
     return '<p class="muell-prognose ziel-verfehlt">Der Schnitt unter ' + MUELL_SCHWELLE + " Teilen in Runde " +
       f.von + "–" + f.bis + " ist nicht mehr erreichbar.</p>";
   }

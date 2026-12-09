@@ -28,7 +28,7 @@ function einfuehrungSeiten() {
     {
       titel: "Dein Ziel: eine nachhaltige Küstenregion!",
       html:
-        "<p>Bring fünf Werte über ihre Marke und den Strandmüll darunter. Halte das in <strong>Runde " +
+        "<p>Bring fünf Werte mindestens auf ihre Marke und den Strandmüll darunter. Halte das in <strong>Runde " +
         zielFenster().von + " bis " + zielFenster().bis + "</strong>.</p>" + zielBalkenHtml() +
         "<p>Die meisten Maßnahmen wirken erst ab der nächsten Runde, und viele kosten an anderer Stelle. Wähle mit Bedacht.</p>",
       start: zielBalkenAnimieren

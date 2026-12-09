@@ -7,6 +7,7 @@ import {
   FLUGHAFEN_AKTIV, KENNZAHLEN, KLIMA_TREND, MUELL_SCHWELLE
 } from "../../daten/regeln.js";
 import { hinterDemKurs, zielFenster, zielZwischenstand } from "../../modell/bewertung.js";
+import { muellZielVerloren } from "../../modell/runde.js";
 import { zustand } from "../../modell/zustand.js";
 import { begrenzen, el, euro, vorzeichen, zahl } from "../../werkzeuge.js";
 import { muellProzent, zielwert } from "../zielwerte.js";
@@ -110,10 +111,11 @@ function zielStandHtml() {
   const gruende = zw.verfehlt.map(function (v) {
     return v.ziel.text + ": in Runde " + v.runde + " nur " + v.wert;
   });
-  const muellVerfehlt = zw.rest ? zw.muellHoechstens < 0 : zw.muellSchnitt >= MUELL_SCHWELLE;
-  if (muellVerfehlt) {
-    gruende.push("Strandmüll im Schnitt der Runden " + zielFenster().von + "–" + zielFenster().bis + " unter " +
-      MUELL_SCHWELLE + " Teilen ist nicht mehr erreichbar");
+  if (muellZielVerloren(zustand)) {
+    gruende.push(zw.rest
+      ? "Strandmüll im Schnitt der Runden " + zielFenster().von + "–" + zielFenster().bis + " unter " + MUELL_SCHWELLE +
+        " Teilen ist nicht mehr erreichbar, auch nicht mit einer Aufräumaktion"
+      : "Strandmüll im Schnitt " + zahl(zw.muellSchnitt, 1) + " Teile (nötig: unter " + MUELL_SCHWELLE + ")");
   }
   return gruende.length ? '<p class="ziel-verfehlt">Ziel verfehlt. ' + gruende.join("; ") + ".</p>" : "";
 }

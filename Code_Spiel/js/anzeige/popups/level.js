@@ -19,7 +19,7 @@ export function levelZeigen(level) {
   punkte.push("<strong>Wertung:</strong> Jede Runde zählt jetzt " +
     (level.gewicht === 1 ? "voll" : level.gewicht === 1.5 ? "eineinhalbfach" : level.gewicht + "-fach") + ".");
   if (level.von === zielFenster().von) {
-    punkte.push("<strong>Ziel:</strong> Ab jetzt zählt es. Fünf Werte bleiben über ihrer Marke, Strandmüll im Schnitt unter " + MUELL_SCHWELLE + " Teilen.");
+    punkte.push("<strong>Ziel:</strong> Ab jetzt zählt es. Fünf Werte bleiben mindestens auf ihrer Marke, Strandmüll im Schnitt unter " + MUELL_SCHWELLE + " Teilen.");
   }
   el("levelTitel").textContent = "Level " + level.nr + ": " + level.name + " (Runde " + level.von + " bis " + level.bis + ")";
   el("levelInhalt").innerHTML = '<ul class="liste-kompakt level-liste">' +

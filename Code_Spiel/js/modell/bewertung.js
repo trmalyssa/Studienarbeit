@@ -103,7 +103,10 @@ function rueckstaende(s, saeuleId) {
   return Object.keys(SAEULEN_KENNZAHLEN[saeuleId]).filter(function (id) {
     return kursGrad(id, s[id], s.runde) < 1;
   }).map(function (id) {
-    return { id: id, name: KENNZAHL_NAMEN[id], wert: s[id], soll: Math.round(kursSoll(id, s.runde)),
+    // Volle Punkte gibt es ab dem (gebrochenen) Sollwert: aufrunden bzw. beim Strandmüll abrunden, sonst stünde
+    // z. B. „Wirtschaft 55 % (volle Punkte ab 55 %)“ als Abzug da, obwohl der Sollwert 55,3 ist.
+    const soll = id === "strandmuell" ? Math.floor(kursSoll(id, s.runde)) : Math.ceil(kursSoll(id, s.runde));
+    return { id: id, name: KENNZAHL_NAMEN[id], wert: s[id], soll: soll,
       einheit: id === "strandmuell" ? " Teile" : " %", hoeher: id !== "strandmuell" };
   });
 }

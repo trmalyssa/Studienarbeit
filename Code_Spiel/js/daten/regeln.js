@@ -97,7 +97,8 @@ export const REGIONEN_FOLGE = ["strand", "meer", "land"];
 // (außer wiederholbaren) fallen aus dem Angebot heraus.
 // Regeln beim Zusammenstellen:
 // - Ökologie folgt dem Bereich der Runde (Strand → Meer → Land), jede Maßnahme kommt zwei- bis viermal
-//   (ohne Flughafen: Schutzgebiet und Pfand viermal, damit man sie nach einem Fehlstart noch nachholen kann).
+//   (ohne Flughafen: Schutzgebiet viermal, Pfand dreimal wirksam – in Runde 12 entfällt es, weil es erst nach zwei
+//   Runden wirkt –, damit man sie nach einem Fehlstart noch nachholen kann).
 //   Pfand in Runde 6 macht den Weg über die Müllquellen gangbar: Auch ganz ohne Aufräumaktion bleibt das Ziel
 //   erreichbar (bester Weg 97 Punkte, 933 Zielwege). Ohne Pfand in Runde 6 waren es nur 95 Punkte und 106 Wege.
 // - Ökonomie mischt in jeder Runde Wachstum (mit Nebenwirkungen) und grünere Wege. In Runde 11 stehen nur Karten,
@@ -225,7 +226,8 @@ export const SAEULEN_SCHWAECHSTE = 0.6;
 // entschied über den Score. Geprüft mit 1.500 Spielen einer überlegten Strategie (Quellen zuerst, Anliegen
 // folgen), ohne Flughafen: Ø 81 Punkte, Ziel in 21 %; Ökologie, Ökonomie und Soziales sind in 35 %, 29 % und 37 %
 // der Runden die schwächste Säule. Zufällige Spiele erreichen Ø 56 (Ziel unter 1 %), „immer nichts tun“ 26 Punkte.
-// Artenvielfalt in Runde 1: Soll 50 (= Startwert), damit Runde 1 volle Punkte erlauben kann.
+// Artenvielfalt in Runde 1: Soll 50 (so weit sinkt sie in Runde 1 ohne Maßnahmen), damit Runde 1 volle Punkte
+// erlauben kann.
 // Kein Fehlstart ist eine Sackgasse: Auch nach dem Kreuzfahrtanleger in Runde 1 bleibt das Ziel erreichbar (96 Punkte).
 // (Mit Flughafen, Stand vor dieser Abstimmung: Ø 82 Punkte, Ziel in 16 %, Zufall Ø 52.)
 export const KURS = {
