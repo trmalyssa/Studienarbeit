@@ -25,10 +25,10 @@ function trendHtml(diff, hoeherIstBesser) {
 
 export function alleAnzeigen() {
   kopfleisteAnzeigen();
+  kennzahlenAnzeigen();     // vor der Karte: Deren Ausschnitt richtet sich nach der Höhe von „Zustand der Region“
   seekarteAnzeigen();
   markerAnzeigen();
   muellAnzeigen();
-  kennzahlenAnzeigen();
   massnahmenAnzeigen();
   rundenKnopfAnzeigen();
 }

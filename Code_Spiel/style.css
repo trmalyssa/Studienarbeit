@@ -572,9 +572,9 @@ button {
   pointer-events: none;
 }
 
-/* Breite der Figur: auf Laptops etwa 120 bis 150 Bildpunkte (Zeichnung im Format 120 × 96) */
+/* Breite der Figur: auf Laptops etwa 125 bis 156 Bildpunkte (Zeichnung im Format 144 × 92) */
 .robbe-ort {
-  --robbe-b: clamp(104px, 8.8vw, 150px);
+  --robbe-b: clamp(112px, 9.4vw, 156px);
   --figur: clamp(16px, 2.6vw, 26px);        /* Größe der „!“-Blase wie bei den Personen */
   position: absolute;
   width: var(--robbe-b);
@@ -591,9 +591,9 @@ button {
 
 .robbe-figur {
   display: block;
-  width: var(--robbe-b, clamp(104px, 8.8vw, 150px));
+  width: var(--robbe-b, clamp(112px, 9.4vw, 156px));
   height: auto;
-  aspect-ratio: 120 / 96;
+  aspect-ratio: 144 / 92;
   overflow: visible;
   transform-origin: 50% 90%;
   animation: schaukeln 3.2s ease-in-out infinite;
@@ -602,7 +602,7 @@ button {
 /* Die Vorderflosse winkt dreimal, wenn die Robbe erscheint oder zu sprechen beginnt */
 .robbe-flosse {
   transform-box: fill-box;
-  transform-origin: 85% 88%;
+  transform-origin: 88% 92%;
   animation: robbe-winken 1.1s ease-in-out 0.5s 3;
 }
 
@@ -638,8 +638,8 @@ button {
 /* Sprechblase rechts neben der Robbe, Spitze nach links zu ihrem Kopf */
 .robbe-blase {
   position: absolute;
-  bottom: calc(var(--robbe-b) * 0.42);
-  left: calc(100% + 10px);
+  bottom: calc(var(--robbe-b) * 0.44);
+  left: calc(100% + 8px);
   width: max-content;
   min-width: 240px;
   max-width: min(360px, 32vw);

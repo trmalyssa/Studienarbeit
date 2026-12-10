@@ -21,14 +21,17 @@ export function kuestenlinie(x) {
 
 // ---------- Sichtbereich ----------
 // Im Kern der Karte (0 bis 800 × 0 bis 320) liegen alle Spielinhalte; er ist das Koordinatensystem für alles.
-// Auf dem Bildschirm zeigt die Karte nur den Fokus: Fluss bis Hafen, vom Land knapp über den Hotels bis ins tiefe
-// Meer. Er füllt den Platz unter der Kopfleiste so weit wie möglich: rechts endet er vor dem Maßnahmen-Fenster
-// (dessen linke Kante bleibt beim Auf- und Zuklappen gleich, die Karte springt also nicht), links reicht er bis an
-// den Bildschirmrand. Das Fenster „Zustand der Region“ liegt dann oben links über dem Land; Infopunkte und Personen
-// darunter rückt markerFreistellen rechts daneben. Der Rest des Bildschirms zeigt Land (oben) und Meer (unten).
+// Der Fokus (Fluss bis Hafen, vom Land knapp über den Hotels bis ins Meer) ist immer ganz zu sehen: Er liegt so groß
+// wie möglich im freien Platz zwischen den Fenstern, also nie unter „Zustand der Region“ (links oben) oder dem
+// Maßnahmen-Fenster (rechts). Dafür gibt es zwei Lagen, genommen wird die mit dem größeren Maßstab:
+//   rechts neben „Zustand der Region“ (volle Höhe) oder darunter (volle Breite bis vor das Maßnahmen-Fenster).
+// Die Karte springt beim Auf- und Zuklappen nicht: Das Maßnahmen-Fenster behält seine linke Kante, und für
+// „Zustand der Region“ zählt immer die aufgeklappte Höhe. Der Rest des Bildschirms zeigt mehr Land und Meer.
 export const KARTEN_KERN = { x: 0, y: 0, b: KARTE_B, h: KARTE_H };
-export const KARTEN_FOKUS = { x: 100, y: -45, b: 710, h: 445 };
+export const KARTEN_FOKUS = { x: 92, y: -55, b: 734, h: 480 };
+const FENSTER_LUFT = 12;          // Abstand des Fokus zu den Fenstern in Bildschirmpunkten
 export let kartenSicht = KARTEN_KERN;
+let zustandHoehe = 0;             // zuletzt gemessene Höhe von „Zustand der Region“ im aufgeklappten Zustand
 
 // seekarteAnzeigen setzt den Ausschnitt nach jeder Größenänderung neu
 export function kartenSichtSetzen(sicht) {
@@ -40,15 +43,35 @@ export function sichtBerechnen() {
   const breite = karte.clientWidth;
   const hoehe = karte.clientHeight;
   if (!breite || !hoehe) return KARTEN_KERN;
-  const fenster = el("entscheidungen");
-  const ueberKarte = getComputedStyle(fenster).position === "absolute";
-  // freie Breite in Bildschirmpunkten: endet vor dem Maßnahmen-Fenster (auf schmalen Bildschirmen steht es darunter)
-  const rechts = ueberKarte ? fenster.getBoundingClientRect().left - karte.getBoundingClientRect().left - 12 : breite;
-  const mass = Math.min(rechts / KARTEN_FOKUS.b, hoehe / KARTEN_FOKUS.h);
-  // übriger Platz: waagerecht und senkrecht je zur Hälfte auf beide Seiten des Fokus
-  const x0 = (rechts - KARTEN_FOKUS.b * mass) / 2;
-  const y0 = (hoehe - KARTEN_FOKUS.h * mass) / 2;
-  return { x: KARTEN_FOKUS.x - x0 / mass, y: KARTEN_FOKUS.y - y0 / mass, b: breite / mass, h: hoehe / mass };
+  const k = karte.getBoundingClientRect();
+  // Auf schmalen Bildschirmen stehen die Fenster unter der Karte und verdecken nichts
+  const ueberKarte = function (fenster) { return getComputedStyle(fenster).position === "absolute"; };
+  const massnahmen = el("entscheidungen");
+  const zustandFenster = el("kennzahlen");
+  const rechts = ueberKarte(massnahmen) ? massnahmen.getBoundingClientRect().left - k.left - FENSTER_LUFT : breite;
+  let zRechts = 0;
+  let zUnten = 0;
+  if (ueberKarte(zustandFenster)) {
+    const z = zustandFenster.getBoundingClientRect();
+    if (!el("zustandInhalt").hidden) zustandHoehe = z.height;
+    zRechts = z.right - k.left + FENSTER_LUFT;
+    zUnten = z.top - k.top + Math.max(z.height, zustandHoehe) + FENSTER_LUFT;
+  }
+  const F = KARTEN_FOKUS;
+  const lagen = [
+    { links: zRechts, oben: 0 },        // rechts neben „Zustand der Region“
+    { links: 0, oben: zUnten }          // unter „Zustand der Region“
+  ].map(function (l) {
+    const b = rechts - l.links;
+    const h = hoehe - l.oben;
+    return { links: l.links, oben: l.oben, b: b, h: h, mass: Math.min(b / F.b, h / F.h) };
+  });
+  const lage = lagen[1].mass > lagen[0].mass ? lagen[1] : lagen[0];
+  const mass = Math.max(lage.mass, 0.1);
+  // Übriger Platz in der gewählten Lage: waagerecht und senkrecht je zur Hälfte auf beide Seiten des Fokus
+  const x0 = lage.links + (lage.b - F.b * mass) / 2;
+  const y0 = lage.oben + (lage.h - F.h * mass) / 2;
+  return { x: F.x - x0 / mass, y: F.y - y0 / mass, b: breite / mass, h: hoehe / mass };
 }
 
 // Lage eines Orts (in Prozent des Kerns) auf dem Bildschirm, in Prozent der sichtbaren Karte
