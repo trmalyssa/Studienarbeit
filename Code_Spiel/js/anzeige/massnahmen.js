@@ -5,72 +5,22 @@
 
 import { istUmgesetzt, massnahmeFinden } from "../daten/massnahmen.js";
 import { PERSONEN } from "../daten/personen.js";
-import { AKZEPTANZ_SPERRE, BEREICH_STIL, RUNDEN, SAEULEN, ZURUECKSTELLEN } from "../daten/regeln.js";
+import { BEREICH_STIL, RUNDEN, SAEULEN, ZURUECKSTELLEN } from "../daten/regeln.js";
 import { quizFuerRunde } from "../modell/quiz.js";
 import {
   angebot, bereichName, entscheidungenOffen, geplanteKosten, massnahmeStatus, naechstesAngebot,
   offeneAnliegen, pflichtInfosOffen, planDerRunde, regionDerRunde, rundeBereit
 } from "../modell/runde.js";
-import { aufschlagBerechnen, einnahmenBerechnen, kostenBerechnen } from "../modell/simulation.js";
+import { einnahmenBerechnen, kostenBerechnen } from "../modell/simulation.js";
 import { zustand } from "../modell/zustand.js";
 import { el, elementBauen, euro } from "../werkzeuge.js";
 
 // ---------- Entscheidungsfenster ----------
 // Jede Maßnahme ist eine Karte im Reiter ihrer Säule (Ökologie, Ökonomie, Soziales):
-// Der Kopf zeigt Name, Kosten und die Wirkungsrichtung (welcher Wert steigt oder sinkt, ab wann), aber keine
-// genauen Zahlen. Ein Klick klappt die Karte auf (Beschreibung und Knopf „Maßnahme wählen“).
+// Der Kopf zeigt nur Name und Kosten, dazu „Letzte Chance in dieser Runde“, wenn die Maßnahme danach nicht mehr
+// angeboten wird. Ein Klick klappt die Karte auf (kurze Beschreibung und Knopf „Maßnahme wählen“).
 // Es ist immer höchstens eine Karte offen.
 
-// Wirkung auf die Zielwerte: Kurzname, Richtung (+1 steigt, −1 sinkt), stark (zwei Pfeile) und ob das dem Ziel hilft
-const DRUCK_AUF_MEER = ["druckWasser", "druckFischerei", "druckKlima", "druckFlug"];
-const KURZ = { meeresgesundheit: "Meer", artenvielfalt: "Arten", strandmuell: "Müll", wirtschaft: "Wirtschaft",
-  tourismus: "Tourismus", akzeptanz: "Akzeptanz", einnahmen: "Einnahmen" };
-
-function wirkungsPfeile(m) {
-  const liste = [];
-  const dazu = function (ziel, richtung, stark, ab, dauer) {
-    const gut = ziel === "strandmuell" ? richtung < 0 : richtung > 0;
-    liste.push({ ziel: ziel, richtung: richtung, stark: stark, gut: gut, ab: ab, dauer: dauer });
-  };
-  if (m.reinigung) dazu("strandmuell", -1, m.reinigung >= 0.5, 0);
-  if (m.akzeptanz) dazu("akzeptanz", Math.sign(m.akzeptanz), Math.abs(m.akzeptanz) >= 5, 0);
-  (m.wirkungen || []).forEach(function (w) {
-    Object.keys(w.wirkung).forEach(function (k) {
-      const v = w.wirkung[k];
-      if (k.indexOf("eintrag") === 0) dazu("strandmuell", v < 1 ? -1 : 1, Math.abs(1 - v) >= 0.4, w.ab, w.dauer);
-      else if (k === "reinigung") dazu("strandmuell", -1, v >= 0.5, w.ab, w.dauer);
-      else if (k === "einnahmen") dazu("einnahmen", Math.sign(v), v >= 800, w.ab, w.dauer);
-      else if (DRUCK_AUF_MEER.indexOf(k) >= 0) {
-        dazu("meeresgesundheit", -Math.sign(v), Math.abs(v) >= 3, w.ab, w.dauer);
-        if (k === "druckFischerei") dazu("artenvielfalt", -Math.sign(v), Math.abs(v) >= 6, w.ab, w.dauer);
-      } else if (KURZ[k]) dazu(k, Math.sign(v), Math.abs(v) >= 5, w.ab, w.dauer);
-    });
-  });
-  // gleiche Kennzahl in gleicher Richtung nur einmal: frühester Beginn, stark wenn ein Teil stark ist,
-  // dauerhaft wenn ein Teil dauerhaft ist
-  const zusammen = [];
-  liste.forEach(function (p) {
-    const q = zusammen.find(function (x) { return x.ziel === p.ziel && x.richtung === p.richtung; });
-    if (!q) { zusammen.push(p); return; }
-    q.stark = q.stark || p.stark;
-    q.ab = Math.min(q.ab, p.ab);
-    q.dauer = q.dauer && p.dauer ? Math.max(q.dauer, p.dauer) : undefined;
-  });
-  return zusammen;
-}
-
-function wirkungHtml(m, runde) {
-  return wirkungsPfeile(m).map(function (p) {
-    const pfeil = (p.richtung > 0 ? "↑" : "↓").repeat(p.stark ? 2 : 1);
-    const zeit = (p.ab ? " ab R" + (runde + p.ab) : "") + (p.dauer ? ", " + p.dauer + " R." : "");
-    const titel = KURZ[p.ziel] + (p.richtung > 0 ? " steigt" : " sinkt") + (p.stark ? " deutlich" : "") +
-      (p.ab ? " ab Runde " + (runde + p.ab) : " sofort") + (p.dauer ? " für " + p.dauer + " Runden" : "");
-    return '<span class="wirkung ' + (p.gut ? "wirkung-gut" : "wirkung-schlecht") + '" title="' + titel + '">' +
-      KURZ[p.ziel] + " " + pfeil + zeit + "</span>";
-  }).join("");
-}
-
-// Symbol eines Bereichs (gleiche Linienführung wie die Seekarte, Farbe über currentColor)
 function bereichSymbolSvg(region) {
   const linie = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
   let inhalt;
@@ -221,18 +171,12 @@ export function massnahmenAnzeigen() {
   uebersichtAnzeigen();
 }
 
-// Etikett zur Verfügbarkeit: Muss ich mich jetzt entscheiden, oder kommt die Maßnahme wieder?
-function zeitMerkmal(z, m, status, gewaehlt) {
+// Einziges Etikett einer Karte: Nach dieser Runde steht die Maßnahme nicht mehr zur Wahl
+function letzteChance(z, m, status, gewaehlt) {
   if (z.beendet || z.runde >= RUNDEN || gewaehlt || status.art === "fertig" || status.art === "nicht-angeboten") {
     return null;
   }
-  const wieder = naechstesAngebot(z, m);
-  if (wieder === null) {
-    return { text: "letzte Gelegenheit", art: "zeit",
-      erklaerung: "Letzte Gelegenheit: Nach dieser Runde steht die Maßnahme bis zum Spielende nicht mehr zur Wahl." };
-  }
-  if (wieder > z.runde + 1) return { text: "nächste Chance: Runde " + wieder };
-  return null;
+  return naechstesAngebot(z, m) === null ? { text: "Letzte Chance in dieser Runde", art: "zeit" } : null;
 }
 
 // Gemeinsamer Aufbau jeder Karte: Kopf (Knopf zum Aufklappen) und aufklappbarer Inhalt
@@ -256,9 +200,8 @@ function karteBauen(k) {
       '<span class="massnahme-kosten">' + k.kosten + "</span>" +
       '<span class="massnahme-pfeil" aria-hidden="true"></span>' +
     "</span>" +
-    (k.wirkung || k.merkmale.length ? '<span class="massnahme-merkmale">' + (k.wirkung || "") + k.merkmale.map(function (t) {
-      return '<span class="merkmal' + (t.art ? " merkmal-" + t.art : "") + '"' +
-        (t.erklaerung ? ' title="' + t.erklaerung + '"' : "") + ">" + t.text + "</span>";
+    (k.merkmale.length ? '<span class="massnahme-merkmale">' + k.merkmale.map(function (t) {
+      return '<span class="merkmal' + (t.art ? " merkmal-" + t.art : "") + '">' + t.text + "</span>";
     }).join("") + "</span>" : "") +
     (k.gewaehlt ? '<span class="massnahme-gewaehlt">Ausgewählt</span>'
       : k.grund ? '<span class="massnahme-status">' + k.grund + "</span>" : "");
@@ -293,24 +236,8 @@ function massnahmeKarte(m) {
   const status = massnahmeStatus(z, m);
   const gewaehlt = z.auswahl[m.saeule] === m.id;
 
-  const merkmale = [];
-  if (m.laufendeKosten) {
-    merkmale.push({ text: "Folgekosten " + euro(m.laufendeKosten) + "/Runde", art: "kosten",
-      erklaerung: "Folgekosten: Nach der Umsetzung kostet die Maßnahme jede Runde " + euro(m.laufendeKosten) + "." });
-  }
-  if (m.wiederholbar) {
-    merkmale.push({ text: m.kostenAnstieg ? "wiederholbar, jedes Mal teurer" : "wiederholbar",
-      erklaerung: "Wiederholbar: Du kannst die Maßnahme mehrmals umsetzen." +
-        (m.kostenAnstieg ? " Jede weitere Umsetzung kostet zurzeit " + euro(aufschlagBerechnen(z, m)) + " mehr." : "") });
-  }
-  if (m.einschraenkend) {
-    merkmale.push({ text: "einschränkend",
-      erklaerung: "Einschränkend: Die Maßnahme setzt Regeln durch und kostet Zustimmung. Sie ist nur ab " +
-        AKZEPTANZ_SPERRE + " % Akzeptanz möglich." });
-  }
-  if (m.wiederholbar && istUmgesetzt(z, m.id)) merkmale.push({ text: z.umgesetzt[m.id].length + "× umgesetzt" });
-  const zeit = zeitMerkmal(z, m, status, gewaehlt);
-  if (zeit) merkmale.push(zeit);
+  const zeit = letzteChance(z, m, status, gewaehlt);
+  const merkmale = zeit ? [zeit] : [];
 
   return karteBauen({
     schluessel: m.id,
@@ -321,8 +248,7 @@ function massnahmeKarte(m) {
     gewaehlt: gewaehlt,
     moeglich: status.moeglich,
     grund: status.grund,
-    text: m.beschreibung,
-    wirkung: wirkungHtml(m, z.runde),
+    text: m.beschreibung + (m.wiederholbar ? " Jede Wiederholung kostet mehr." : ""),
     waehlenText: "Maßnahme wählen",
     aktion: function () { massnahmeWaehlen(m.id); }
   });

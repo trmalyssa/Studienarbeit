@@ -28,14 +28,15 @@ function einfuehrungSeiten() {
     {
       titel: "Dein Ziel: eine nachhaltige Küstenregion!",
       html:
-        "<p>Bring alle sechs Werte über ihre Marke und halte sie dort in <strong>Runde " + zielFenster().von +
-        " bis " + zielFenster().bis + "</strong>.</p>" + zielBalkenHtml() +
-        "<p>Jede Maßnahme hilft einem Wert und kostet an anderer Stelle. Wähle mit Bedacht.</p>",
+        "<p>Bring fünf Werte mindestens auf ihre Marke und den Strandmüll darunter. Halte das in <strong>Runde " +
+        zielFenster().von + " bis " + zielFenster().bis + "</strong>.</p>" + zielBalkenHtml() +
+        "<p>Die meisten Maßnahmen wirken erst ab der nächsten Runde, und viele kosten an anderer Stelle. Wähle mit Bedacht.</p>",
       start: zielBalkenAnimieren
     },
     {
       titel: "Befreie die Küste von Müll",
-      html: "<p>Zu Spielbeginn liegen rund 250 Müllteile auf 100 m Strand. In Runde 10 bis 12 sollen es im Schnitt " +
+      html: "<p>Zu Spielbeginn liegen rund 250 Müllteile auf 100 m Strand. In Runde " + zielFenster().von + " bis " +
+        zielFenster().bis + " sollen es im Schnitt " +
         "unter " + MUELL_SCHWELLE + " sein.</p>" +
         '<div class="seekarte minikarte" role="img" aria-label="Die Karte deiner Region: Erst liegt überall Müll, ' +
         'dann wird sie sauber, bis nur noch drei Teile übrig sind.">' +
@@ -71,7 +72,7 @@ export function einfuehrungWeiter() {
   }
 }
 
-// Die sechs Balken wie im Fenster „Zustand der Region“: ist = Startwert, soll = Mindestwert des Ziels
+// Die sechs Zielbalken: ist = Startwert, soll = Mindestwert des Ziels
 // (Strandmüll: knapp unter dem Schwellenwert); liegt ein Wert schon darüber, bleibt er stehen.
 function zielBalkenZeilen() {
   return ZIELWERTE.map(function (k) {

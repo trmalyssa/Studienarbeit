@@ -4,7 +4,7 @@
 
 import { KENNZAHL_NAMEN, MUELL_SCHWELLE, ROBBE_RUNDEN, SAEULEN } from "../../daten/regeln.js";
 import { kennzahlPunkte, kursGrad, kursSoll, zielFenster } from "../../modell/bewertung.js";
-import { muellGleichgewicht } from "../../modell/simulation.js";
+import { vorausrechnen } from "../../modell/runde.js";
 import { zustand } from "../../modell/zustand.js";
 import { el, zahl } from "../../werkzeuge.js";
 import { wertVon, ZIELWERTE } from "../zielwerte.js";
@@ -82,7 +82,7 @@ function robbeStand(s) {
     const muell = id === "strandmuell";
     return { name: KENNZAHL_NAMEN[id], muell: muell,
       wert: muell ? zahl(Math.round(s[id])) + " Teile" : s[id] + " %",
-      soll: muell ? "höchstens " + zahl(Math.round(soll)) + " Teile" : Math.round(soll) + " %",
+      soll: muell ? "bis " + zahl(Math.floor(soll)) + " Teile" : "ab " + Math.ceil(soll) + " %",
       hinten: kursGrad(id, s[id], s.runde) < 1,
       luecke: kennzahlPunkte(id, soll) - kennzahlPunkte(id, s[id]) };
   });
@@ -96,16 +96,27 @@ function robbeStand(s) {
     .sort(function (a, b) { return a.wert - b.wert; });
   const schwaechste = saeulen[0];
   // Der Strandmüll sinkt anfangs von selbst. Ob das Beschlossene für das Ziel reicht, zeigt erst das Gleichgewicht.
-  const gleichgewicht = muellGleichgewicht(zustand);
-  const muellReicht = gleichgewicht < MUELL_SCHWELLE;
+  // Prognosen per Vorausrechnung der Zielrunden: ohne weitere Beschlüsse und mit einer Aufräumaktion in jeder
+  // Zielrunde (sie zählt im Schnitt mit). Klimatrend, auslaufende Wirkungen und Tourismus sind so berücksichtigt.
+  const f = zielFenster();
+  const zielrunden = function (k) { return k.verlauf.filter(function (x) { return x.runde >= f.von; }); };
+  const muellSchnitt = function (liste) {
+    return liste.reduce(function (a, x) { return a + x.strandmuell; }, 0) / liste.length;
+  };
+  const ohne = zielrunden(vorausrechnen(zustand));
+  const ohneMuell = muellSchnitt(ohne);
+  const mitAktion = muellSchnitt(zielrunden(vorausrechnen(zustand, function (k) {
+    return k.runde >= f.von ? { sozial: "aufraeumen" } : {};
+  })));
+  const muellReicht = Math.min(ohneMuell, mitAktion) < MUELL_SCHWELLE;
   let titel;
   let satz;
   if (!hinten.length && muellReicht) {
     titel = "Alles auf Kurs";
-    satz = "Alle sechs Kennzahlen liegen da, wo sie jetzt sein sollten. Halte die Richtung.";
+    satz = "Alle sechs Kennzahlen bringen gerade volle Punkte. Halte die Richtung.";
   } else if (!hinten.length) {
     titel = "Auf Kurs, aber nicht beim Müll";
-    satz = "Alle Kennzahlen liegen da, wo sie jetzt sein sollten. Beim Strandmüll reicht das Beschlossene aber nicht.";
+    satz = "Alle Kennzahlen bringen gerade volle Punkte. Beim Strandmüll reicht das Beschlossene aber nicht.";
   } else if (schwaechste.wert >= 75) {
     titel = "Fast auf Kurs";
     satz = "Das meiste läuft nach Plan. Knapp hinterher hängst du hier:";
@@ -121,7 +132,7 @@ function robbeStand(s) {
   let html = '<p class="robbe-satz">' + satz + "</p>";
   if (hinten.length) {
     html += '<ul class="robbe-liste">' + hinten.slice(0, 3).map(function (k) {
-      return "<li><strong>" + k.name + "</strong> " + k.wert + '<span class="robbe-soll">jetzt nötig: ' + k.soll + "</span></li>";
+      return "<li><strong>" + k.name + "</strong> " + k.wert + '<span class="robbe-soll">volle Punkte ' + k.soll + "</span></li>";
     }).join("") + "</ul>";
     if (imPlan.length) {
       html += '<p class="klein">Im Plan: ' + namenListe(imPlan.map(function (k) { return k.name; })) + ".</p>";
@@ -129,20 +140,21 @@ function robbeStand(s) {
   }
   // Letzte Meldung vor den Zielrunden: Was fehlt noch zum Ziel? (Kurs und Mindestwert sind nicht dasselbe)
   if (zustand.runde === zielFenster().von - 1) {
-    // Strandmüll zählt im Schnitt der Zielrunden; die Prognose oben sagt, ob das Beschlossene dafür reicht
-    const fehlt = ZIELWERTE.filter(function (k) { return !k.erfuellt(wertVon(zustand, k.id)); });
+    // Strandmüll zählt im Schnitt der Zielrunden: Ob das Beschlossene dafür reicht, sagt allein die Prognose unten
+    const fehlt = ZIELWERTE.filter(function (k) { return k.id !== "strandmuell" && !k.erfuellt(wertVon(zustand, k.id)); });
+    // „steigt von selbst“: ohne weitere Beschlüsse in allen Zielrunden im Ziel (Vorausrechnung)
+    const vonSelbst = function (k) { return ohne.every(function (x) { return k.erfuellt(x[k.id]); }); };
     html += '<p class="robbe-ziel"><strong>Ab Runde ' + zielFenster().von + " zählt das Ziel.</strong> " + (fehlt.length
       ? "Noch nicht im Ziel: " + namenListe(fehlt.map(function (k) {
-          return k.name + " " + wertVon(zustand, k.id) + k.einheit + " (" + k.zielText + ")";
-        })) + ". Maßnahmen wirken oft erst nach ein bis zwei Runden: jetzt handeln."
-      : "Alle Werte liegen im Ziel. Halte sie dort.") + "</p>";
+          return k.name + " " + wertVon(zustand, k.id) + k.einheit + " (" + k.zielText + (vonSelbst(k) ? ", steigt von selbst" : "") + ")";
+        })) + "." + (fehlt.every(vonSelbst) ? "" : " Viele Maßnahmen wirken erst nach ein bis drei Runden: jetzt handeln.")
+      : "Alle Werte außer dem Strandmüll liegen im Ziel. Halte sie dort.") + "</p>";
   }
-  html += '<p class="robbe-prognose">Prognose Strandmüll: Mit allem, was du bisher beschlossen hast, pendelt er sich bei ' +
-    "etwa <strong>" + zahl(gleichgewicht) + " Teilen</strong> ein. " +
-    (muellReicht ? "Das reicht für das Ziel." : "Für das Ziel müssen es unter " + MUELL_SCHWELLE + " sein.") + "</p>";
-  html += '<p class="klein">Säulen auf Kurs: ' + saeulen.slice().reverse().map(function (sa) {
-    return sa.name + " " + sa.wert + " von 100";
-  }).join(", ") + ".</p>";
+  html += '<p class="robbe-prognose">Prognose Strandmüll: Mit allem, was du bisher beschlossen hast, läge er in Runde ' +
+    f.von + " bis " + f.bis + " im Schnitt bei etwa <strong>" + zahl(ohneMuell) + " Teilen</strong>" +
+    (ohneMuell < MUELL_SCHWELLE ? ". Das reicht für das Ziel."
+      : muellReicht ? ", mit einer Aufräumaktion in jeder dieser Runden bei etwa " + zahl(mitAktion) + ". Das reicht für das Ziel."
+      : ". Auch mit Aufräumaktionen reicht das nicht: Der Eintrag muss weiter sinken.") + "</p>";
   return { titel: titel, html: html };
 }
 

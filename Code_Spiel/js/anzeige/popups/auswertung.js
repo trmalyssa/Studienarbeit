@@ -26,16 +26,32 @@ function bewertungsText(ergebnis, erreicht, nachhaltigkeit, wissen) {
 }
 
 // Welche Bedingungen in den Zielrunden gefehlt haben
+// Hat die Spielerin oder der Spieler eine Ökonomie-Maßnahme umgesetzt, die das Meer belastet (mehr Eintrag oder Druck)?
+function wachstumGewaehlt(z) {
+  return Object.keys(z.umgesetzt).some(function (id) {
+    const m = massnahmeFinden(id);
+    return m && m.saeule === "oekonomie" && z.umgesetzt[id].length && m.wirkungen.some(function (e) {
+      return Object.keys(e.wirkung).some(function (k) {
+        const v = e.wirkung[k];
+        return (k.indexOf("eintrag") === 0 && v > 1) || (k.indexOf("druck") === 0 && v > 0);
+      });
+    });
+  });
+}
+
 function zielHtml(ziel) {
   const f = zielFenster();
   if (ziel.erreicht) {
     return '<p class="ergebnis-ziel">In Runde ' + f.von + " bis " + f.bis + " hast du das Ziel gehalten.</p>";
   }
   return '<ul class="ergebnis-ziel">' + ziel.details.filter(function (d) { return !d.erfuellt; }).map(function (d) {
-    const runden = d.verfehlt.map(function (v) { return v.runde; });
-    const letzte = d.verfehlt[d.verfehlt.length - 1];
-    return "<li>" + d.ziel.text + ": in Runde " + runden.join(", ") + " nicht erfüllt" +
-      (letzte ? " (zuletzt " + letzte.wert + ")" : "") + "</li>";
+    // Strandmüll zählt im Schnitt der Zielrunden: Den Schnitt nennen, nicht einzelne Runden.
+    if (d.schnitt !== null) {
+      return "<li>" + d.ziel.text + ": " + zahl(d.schnitt, 1) + " Teile</li>";
+    }
+    return "<li>" + d.ziel.text + ": " + d.verfehlt.map(function (v) {
+      return "Runde " + v.runde + " (" + v.wert + ")";
+    }).join(", ") + "</li>";
   }).join("") + "</ul>";
 }
 const REIHEN = [
@@ -175,7 +191,9 @@ export function auswertungZeigen() {
 
   html += '<section class="bericht-block reflexion"><h3>Zum Nachdenken</h3><ul class="liste-kompakt">' +
     "<li>Welche Maßnahme hat den Müll-Eintrag am stärksten gesenkt? Warum hätte Aufräumen allein nicht gereicht?</li>" +
-    "<li>Welche Maßnahme für die Wirtschaft hat dem Meer geschadet, und hat sich das gelohnt?</li>" +
+    (wachstumGewaehlt(z)
+      ? "<li>Welche Maßnahme für die Wirtschaft hat dem Meer geschadet, und hat sich das gelohnt?</li>"
+      : "<li>Auf welche Maßnahme für mehr Wachstum hast du verzichtet, und was hätte sie dem Meer gekostet?</li>") +
     "<li>Wo musstest du zwischen Meeresschutz, Wirtschaft und Akzeptanz abwägen, und wie hast du entschieden? Wer hat die Last getragen, und wie hast du sie abgefedert?</li>" +
     "<li>Wann hat eine Säule deinen Score nach unten gezogen, obwohl die anderen gut standen? Was sagt das über Nachhaltigkeit als Gleichgewicht?</li>" +
     "<li>Welche Wirkung kam verzögert? Was würdest du in einer neuen Runde früher anpacken?</li>" +

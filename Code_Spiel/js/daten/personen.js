@@ -71,7 +71,7 @@ export const AUSSAGEN = {
     { id: "aufklaerung", wunsch: "umweltbildung", prio: 4, wenn: function (z) { return !istUmgesetzt(z, "umweltbildung"); },
       text: "Viele Gäste wissen gar nicht, wie lange eine Plastikflasche im Meer bleibt. Vielleicht hilft " +
         "Aufklärung auf Dauer mehr als jeder Strafzettel." },
-    { id: "sauber", prio: 3, wenn: function (z) { return z.strandmuell < 60; },
+    { id: "sauber", prio: 3, wenn: function (z) { return z.strandmuell < 60 && (z.trend.strandmuell || 0) <= 0; },
       text: "So sauber war der Strand seit Jahren nicht. Jetzt dürfen wir nicht nachlassen, sonst sieht es " +
         "in zwei Saisons wieder aus wie früher." },
     { id: "standard", prio: 0, wenn: function () { return true; },

@@ -2,7 +2,7 @@
 // BEWERTUNG: Sollkurs, Säulenindizes, Scores und Ziel
 // ==========================================================
 
-import { massnahmeFinden } from "../daten/massnahmen.js";
+import { massnahmeFinden, sofortAkzeptanz } from "../daten/massnahmen.js";
 import {
   KENNZAHL_NAMEN, KURS, KURS_TOLERANZ, MUELL_SCHWELLE, RUNDEN, SAEULEN, SAEULEN_KENNZAHLEN, SAEULEN_SCHWAECHSTE,
   WISSEN_ANTEIL, ZIEL_RUNDEN, ZIELE
@@ -103,7 +103,10 @@ function rueckstaende(s, saeuleId) {
   return Object.keys(SAEULEN_KENNZAHLEN[saeuleId]).filter(function (id) {
     return kursGrad(id, s[id], s.runde) < 1;
   }).map(function (id) {
-    return { id: id, name: KENNZAHL_NAMEN[id], wert: s[id], soll: Math.round(kursSoll(id, s.runde)),
+    // Volle Punkte gibt es ab dem (gebrochenen) Sollwert: aufrunden bzw. beim Strandmüll abrunden, sonst stünde
+    // z. B. „Wirtschaft 55 % (volle Punkte ab 55 %)“ als Abzug da, obwohl der Sollwert 55,3 ist.
+    const soll = id === "strandmuell" ? Math.floor(kursSoll(id, s.runde)) : Math.ceil(kursSoll(id, s.runde));
+    return { id: id, name: KENNZAHL_NAMEN[id], wert: s[id], soll: soll,
       einheit: id === "strandmuell" ? " Teile" : " %", hoeher: id !== "strandmuell" };
   });
 }
@@ -151,8 +154,9 @@ function ursachen(z, runde, saeuleId, ids) {
   });
   if (saeuleId === "sozial") {
     massnahmenInRunde(z, runde).forEach(function (m) {
-      if ((m.akzeptanz || 0) >= 0) return;
-      const text = "Akzeptanz sofort " + vorzeichen(m.akzeptanz);
+      const akzeptanz = sofortAkzeptanz(z, m, runde);
+      if (akzeptanz >= 0) return;
+      const text = "Akzeptanz sofort " + vorzeichen(akzeptanz);
       const vorhanden = liste.find(function (u) { return u.massnahme === m.id && u.beschlossen === runde; });
       if (vorhanden) {
         vorhanden.text = text + ", " + vorhanden.text;
@@ -267,9 +271,12 @@ export function zielAuswertung(z) {
   const details = ZIELE.map(function (ziel) {
     const verfehlt = pruefrunden.filter(function (s) { return !ziel.pruefen(s); });
     const ok = ziel.pruefenGesamt ? ziel.pruefenGesamt(pruefrunden) : !verfehlt.length;
+    const schnitt = ziel.pruefenGesamt && pruefrunden.length
+      ? pruefrunden.reduce(function (a, s) { return a + s[ziel.id]; }, 0) / pruefrunden.length : null;
     return {
       ziel: ziel,
       erfuellt: pruefrunden.length === ZIEL_RUNDEN && ok,
+      schnitt: schnitt,
       verfehlt: verfehlt.map(function (s) { return { runde: s.runde, wert: ziel.wert(s) }; })
     };
   });

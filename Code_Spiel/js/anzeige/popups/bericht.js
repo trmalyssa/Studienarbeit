@@ -4,12 +4,14 @@
 
 import { massnahmeFinden } from "../../daten/massnahmen.js";
 import {
-  FLUGHAFEN_AKTIV, KENNZAHLEN, KLIMA_TREND, MUELL_SCHWELLE
+  FLUGHAFEN_AKTIV, KENNZAHLEN, KLIMA_TREND, MUELL_SCHWELLE, RUNDEN
 } from "../../daten/regeln.js";
-import { hinterDemKurs } from "../../modell/bewertung.js";
+import { hinterDemKurs, zielFenster, zielZwischenstand } from "../../modell/bewertung.js";
+import { muellZielVerloren, vorausrechnen } from "../../modell/runde.js";
 import { zustand } from "../../modell/zustand.js";
 import { begrenzen, el, euro, vorzeichen, zahl } from "../../werkzeuge.js";
-import { muellProzent, zielwert } from "../zielwerte.js";
+import { namenListe } from "../massnahmen.js";
+import { muellProzent, zielwert, ZIELWERTE } from "../zielwerte.js";
 import { popupOeffnen } from "./popup.js";
 
 // ---------- Rundenbericht: erklärt NACH der Entscheidung ----------
@@ -33,10 +35,13 @@ export function berichtZeigen(bericht) {
   html += wirkungenHtml(bericht);
 
   // Veränderungen: Balken wie im Spiel, die von „vorher“ nach „jetzt“ wandern
-  html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' + rundenwertungHtml(bericht.nachher) +
+  const zielStand = zielStandHtml();
+  html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' +
+    (zielStand || zielVorschauHtml(bericht)) + rundenwertungHtml(bericht.nachher) +
     veraenderungHtml(bericht) +
     '<p class="vb-legende"><span><span class="ziel-strich" aria-hidden="true"></span>Mindestwert</span>' +
-    '<span><span class="vb-richtwert-zeichen" aria-hidden="true"></span>Richtwert: dorthin bewegt sich der Wert</span>' +
+    (bericht.runde < RUNDEN
+      ? '<span><span class="vb-richtwert-zeichen" aria-hidden="true"></span>Richtwert: dorthin bewegt sich der Wert</span>' : "") +
     '<span><span class="vb-vorher-zeichen" aria-hidden="true"></span>Stand vorher</span></p></section>';
 
   // Geld dieser Runde: Ausgaben, Einnahmen, Förderungen, laufende Kosten
@@ -58,7 +63,7 @@ function wirkungenHtml(bericht) {
   let html = "";
   // Sofortwirkungen der Beschlüsse dieser Runde (Akzeptanz, Reinigung), damit jeder Sprung eine Ursache hat
   const sofort = bericht.entscheidungen.filter(function (e) {
-    return e.massnahme && (e.massnahme.akzeptanz || e.massnahme.reinigung);
+    return e.massnahme && (e.akzeptanz || e.massnahme.reinigung);
   });
   // Klimatrend: einmal ansagen, in der Runde, in der er beginnt (sonst sinkt der Richtwert ohne sichtbare Ursache)
   const klima = bericht.runde === KLIMA_TREND.ab;
@@ -72,7 +77,7 @@ function wirkungenHtml(bericht) {
     sofort.forEach(function (e) {
       const m = e.massnahme;
       html += "<li><strong>Sofort: " + m.name + ".</strong> " + [
-        m.akzeptanz ? "Akzeptanz " + vorzeichen(m.akzeptanz) : "",
+        e.akzeptanz ? "Akzeptanz " + vorzeichen(e.akzeptanz) : "",
         m.reinigung ? Math.round(m.reinigung * 100) + " % des Strandmülls eingesammelt" : ""
       ].filter(Boolean).join(", ") + ".</li>";
     });
@@ -96,10 +101,42 @@ function wirkungenHtml(bericht) {
 function rundenwertungHtml(s) {
   const hinten = hinterDemKurs(s);
   return '<p class="rundenwertung">Rundenwertung <strong>' + zahl(s.score, 1) + " von 100</strong>" + (hinten.length
-    ? " · hinter dem Kurs: " + hinten.map(function (k) {
-        return k.name + " " + zahl(k.wert) + k.einheit + " (" + (k.hoeher ? "Soll " : "Soll höchstens ") + zahl(k.soll) + k.einheit + ")";
+    ? " · Abzug bei: " + hinten.map(function (k) {
+        return k.name + " " + zahl(k.wert) + k.einheit + " (volle Punkte " + (k.hoeher ? "ab " : "bis ") + zahl(k.soll) + k.einheit + ")";
       }).join(", ")
-    : " · alle Werte auf Kurs") + "</p>";
+    : " · volle Punkte") + "</p>";
+}
+
+// In den Zielrunden: Ist das Ziel schon verfehlt? Die Rundenwertung allein sagt das nicht
+// (volle Punkte gibt es auch, wenn eine frühere Zielrunde eine Bedingung verfehlt hat).
+function zielStandHtml() {
+  const zw = zielZwischenstand(zustand);
+  if (!zw.gespielt) return "";
+  const gruende = zw.verfehlt.map(function (v) {
+    return v.ziel.text + ": in Runde " + v.runde + " nur " + v.wert;
+  });
+  if (muellZielVerloren(zustand)) {
+    gruende.push(zw.rest
+      ? "Strandmüll im Schnitt der Runden " + zielFenster().von + "–" + zielFenster().bis + " unter " + MUELL_SCHWELLE +
+        " Teilen ist nicht mehr erreichbar, auch nicht mit einer Aufräumaktion"
+      : "Strandmüll im Schnitt " + zahl(zw.muellSchnitt, 1) + " Teile (nötig: unter " + MUELL_SCHWELLE + ")");
+  }
+  return gruende.length ? '<p class="ziel-verfehlt">Ziel verfehlt. ' + gruende.join("; ") + ".</p>" : "";
+}
+
+// Vor den noch offenen Zielrunden: Welcher Wert läge ohne weitere Beschlüsse unter seiner Marke? (Vorausrechnung
+// mit allem Beschlossenen, Klimatrend und auslaufenden Wirkungen; der Strandmüll steht im Müll-Fenster.)
+function zielVorschauHtml(bericht) {
+  const f = zielFenster();
+  if (bericht.runde < f.von - 1 || bericht.runde >= f.bis) return "";
+  const ohne = vorausrechnen(zustand).verlauf.filter(function (x) { return x.runde >= f.von && x.runde > bericht.runde; });
+  const risiken = ZIELWERTE.filter(function (k) { return k.id !== "strandmuell"; }).map(function (k) {
+    const s = ohne.find(function (x) { return !k.erfuellt(x[k.id]); });
+    return s ? k.name + " in Runde " + s.runde + " bei " + s[k.id] + k.einheit + " (" + k.zielText + ")" : null;
+  }).filter(Boolean);
+  return risiken.length
+    ? '<p class="ziel-warnung">Achtung: Ohne weitere Beschlüsse ' + (risiken.length > 1 ? "lägen " : "läge ") +
+      namenListe(risiken) + ".</p>" : "";
 }
 
 // Geld einer Runde: Was ging raus, was kam rein?
@@ -111,7 +148,7 @@ function geldHtml(bericht) {
   let rows = zeile("Maßnahmen dieser Runde", bericht.ausgaben ? "−" + euro(bericht.ausgaben) : euro(0));
   rows += zeile("Grundeinkommen der Region", "+" + euro(ein.grund));
   rows += zeile("Steuern und Abgaben aus Tourismus und Wirtschaft", "+" + euro(ein.anteil));
-  if (ein.zusatz) rows += zeile("Zusätzliche Abgaben (z. B. Kurtaxe)", "+" + euro(ein.zusatz));
+  if (ein.zusatz) rows += zeile("Zusätzliche Einnahmen (Kurtaxe, Liegegebühren)", "+" + euro(ein.zusatz));
   ein.programme.forEach(function (f) { rows += zeile("Förderung: " + f.name, "+" + euro(f.betrag)); });
   if (ein.laufend.summe) rows += zeile("Laufende Kosten (" + ein.laufend.liste.map(function (l) { return l.name; }).join(", ") + ")",
     "−" + euro(ein.laufend.summe));
@@ -171,14 +208,16 @@ function veraenderungHtml(bericht) {
     const k = zielwert(id);
     return { id: id, name: k.name, marke: k.marke, markeTitel: "Ziel: " + k.zielText, farbe: k.farbe };
   });
+  // Nach der letzten Runde gibt es keinen Richtwert mehr, auf den sich die Werte zubewegen
+  const mitRichtwert = bericht.runde < RUNDEN;
   reihen.forEach(function (k) {
     const richtwert = begrenzen(rw[k.id], 0, 100);
     html += vbZeileHtml({
       name: k.name, einheit: " %", besser: true,
       schritte: [v[k.id], n[k.id]].map(function (x) { return { v: x, w: begrenzen(x, 0, 100), f: k.farbe(x) }; }),
       marken: '<div class="balken-ziel" style="left:' + k.marke + '%" title="' + k.markeTitel + '"></div>' +
-        '<div class="vb-richtwert" style="left:' + richtwert + '%" title="Richtwert ' + rw[k.id] + ' %"></div>',
-      strebt: rw[k.id]
+        (mitRichtwert ? '<div class="vb-richtwert" style="left:' + richtwert + '%" title="Richtwert ' + rw[k.id] + ' %"></div>' : ""),
+      strebt: mitRichtwert ? rw[k.id] : undefined
     });
   });
 

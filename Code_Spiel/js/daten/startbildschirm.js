@@ -258,11 +258,6 @@ export const MEERESFAKTEN = [
     text: "Das wärmere Wasser vertreibt ihn, wärmeliebende Arten wandern ein. Im Süden seines Gebiets ist er fast verschwunden.",
     quelle: { name: "Umweltbundesamt, Monitoringbericht Klimaanpassung",
       url: "https://www.umweltbundesamt.de/monitoring-zur-das/handlungsfelder/fischerei/fi-i-1/indikator" }
-  },
-  {
-    id: "tiefsee-gesehen",
-    titel: "Weniger als 0,001 % der Tiefsee gesehen",
-    text: "Mehr haben Menschen bisher nicht vom Tiefseeboden beobachtet: eine Fläche etwa so groß wie Rhode Island.",
-    quelle: { name: "Bell et al., Science Advances 2025", url: "https://doi.org/10.1126/sciadv.adp8602" }
   }
+  // Der Tiefsee-Fakt (weniger als 0,001 % gesehen) steht nur im Infopunkt „Unbekannte Tiefe“ (Runde 2).
 ];

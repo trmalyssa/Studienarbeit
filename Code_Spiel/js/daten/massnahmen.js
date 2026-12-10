@@ -3,6 +3,7 @@
 // ==========================================================
 // Dazu zwei Abfragen auf diese Daten: massnahmeFinden und istUmgesetzt.
 
+import { RUNDEN } from "./regeln.js";
 import { euro } from "../werkzeuge.js";
 
 // saeule          oeko | oekonomie | sozial
@@ -11,6 +12,8 @@ import { euro } from "../werkzeuge.js";
 // kostenAnstieg   bei wiederholbaren Maßnahmen: Aufschlag für jede weitere Umsetzung
 // laufendeKosten  Kosten in jeder Runde ab der Umsetzung (Folgekosten)
 // wiederholbar    darf mehrfach gewählt werden
+// akzeptanzNach   { massnahme, akzeptanz }: sofortige Akzeptanz, wenn die genannte Maßnahme schon in einer
+//                 früheren Runde umgesetzt wurde (siehe sofortAkzeptanz)
 // einschraenkend  schränkt Bürger oder Betriebe ein: nur ab AKZEPTANZ_SPERRE
 // akzeptanz       sofortige Änderung der Akzeptanz
 // reinigung       Anteil des Strandmülls, der sofort entfernt wird
@@ -23,7 +26,8 @@ import { euro } from "../werkzeuge.js";
 //                            = Verschiebung des Richtwerts (+/− Punkte)
 //                            reinigung = Anteil des Strandmülls, der JEDE Runde entfernt wird
 //                            einnahmen = zusätzliches Geld pro Runde (€)
-// teaser          VOR der Entscheidung: nur anteasern, keine Zahlen
+// teaser          VOR der Entscheidung: nur anteasern, keine Zahlen (derzeit nicht angezeigt: Die Karten
+//                 zeigen bewusst nur die kurze Beschreibung)
 // erklaerung(r, aufschlag)  NACH der Entscheidung: Wirkungskette erklären (r = Runde, aufschlag = Preisaufschlag
 //                 der nächsten Umsetzung bei wiederholbaren Maßnahmen)
 export const MASSNAHMEN = [
@@ -74,7 +78,7 @@ export const MASSNAHMEN = [
   {
     id: "strandreinigung", saeule: "oeko", bereich: "strand",
     name: "Maschinelle Strandreinigung",
-    beschreibung: "Eine Maschine siebt täglich den Sand und holt Müll heraus. Die Gemeinde zahlt Betrieb und Wartung.",
+    beschreibung: "Eine Maschine siebt täglich den Sand und holt Müll heraus, aber auch Tang und Kleintiere. Betrieb und Wartung kosten laufend.",
     kosten: 3000, laufendeKosten: 350,
     akzeptanz: 0,
     wirkungen: [{ ab: 1, wirkung: { reinigung: 0.6, artenvielfalt: -3, tourismus: 2 } }],
@@ -107,7 +111,7 @@ export const MASSNAHMEN = [
     name: "Meeresschutzgebiet ausweisen",
     beschreibung: "In einem Teil des Meeres werden Fischerei und Schiffsverkehr dauerhaft verboten.",
     kosten: 5000, einschraenkend: true,
-    akzeptanz: -8,
+    akzeptanz: -8, akzeptanzNach: { massnahme: "fischerkooperation", akzeptanz: -3 },
     wirkungen: [
       { ab: 1, wirkung: { druckFischerei: -6, eintragMeer: 0.8, wirtschaft: -3, akzeptanz: -3 } },
       { ab: 1, wirkung: { artenvielfalt: 8 } }
@@ -211,13 +215,13 @@ export const MASSNAHMEN = [
     wirkungen: [
       { ab: 1, wirkung: { druckWasser: -8, eintragLand: 0.8 } },
       { ab: 1, dauer: 3, wirkung: { wirtschaft: -6, akzeptanz: -3 } },
-      { ab: 3, wirkung: { wirtschaft: 2 } }
+      { ab: 4, wirkung: { wirtschaft: 2 } }
     ],
     teaser: "Sauberes Wasser kostet die Industrie neue Anlagen. Wie verkraftet die Wirtschaft das, und wer profitiert?",
     erklaerung: function (r) {
       return "Ab Runde " + (r + 1) + " gelangen deutlich weniger Nähr- und Schadstoffe ins Meer, eine der " +
         "größten Belastungen der Meeresgesundheit, und vom Land kommt 20 % weniger Müll. Die Nachrüstung bremst die Wirtschaft drei Runden " +
-        "lang und kostet Rückhalt bei den betroffenen Betrieben. Ab Runde " + (r + 3) +
+        "lang und kostet Rückhalt bei den betroffenen Betrieben. Ab Runde " + (r + 4) +
         " profitieren die modernisierten Betriebe leicht.";
     }
   },
@@ -259,12 +263,13 @@ export const MASSNAHMEN = [
     beschreibung: "Der Hafen bekommt einen Anleger, an dem große Kreuzfahrtschiffe festmachen können.",
     kosten: 3500,
     akzeptanz: -2,
-    wirkungen: [{ ab: 1, wirkung: { tourismus: 8, wirtschaft: 4, eintragMeer: 1.3, druckWasser: 3 } }],
+    wirkungen: [{ ab: 1, wirkung: { tourismus: 4, wirtschaft: 4, eintragMeer: 1.3, druckWasser: 1, einnahmen: 300 } }],
     teaser: "Tausende Gäste an einem Tag bringen Geld in die Stadt. Was bringen die Schiffe sonst noch mit?",
     erklaerung: function (r) {
-      return "Ab Runde " + (r + 1) + " legen Kreuzfahrtschiffe an. Tourismus und Wirtschaft wachsen spürbar, " +
-        "deine Einnahmen steigen. Die Schiffe hinterlassen aber Abwasser und Abfall: Der Eintrag aus " +
-        "Schifffahrt steigt um 30 %, und das Wasser wird stärker belastet. Viele Anwohner stört der Andrang.";
+      return "Ab Runde " + (r + 1) + " legen Kreuzfahrtschiffe an. Tourismus und Wirtschaft wachsen, und die " +
+        "Liegegebühren bringen jede Runde 300 € in deine Kasse. Die Schiffe hinterlassen aber Abwasser und " +
+        "Abfall: Der Eintrag aus Schifffahrt steigt um 30 %, und das Wasser wird etwas stärker belastet. " +
+        "Viele Anwohner stört der Andrang.";
     }
   },
   {
@@ -347,14 +352,14 @@ export const MASSNAHMEN = [
     id: "fischmarkt", saeule: "oekonomie",
     name: "Regionale Fischvermarktung",
     beschreibung: "Fischer verkaufen ihren Fang direkt an Restaurants und auf einem Markt im Hafen, zu besseren Preisen.",
-    kosten: 2000, laufendeKosten: 150,
+    kosten: 2000, laufendeKosten: 100,
     akzeptanz: 2,
     wirkungen: [{ ab: 1, wirkung: { wirtschaft: 3, druckFischerei: -2 } }],
     teaser: "Wer seinen Fisch direkt und teurer verkauft, muss vielleicht weniger fangen. Kaufen die Kunden mit?",
     erklaerung: function (r) {
       return "Ab Runde " + (r + 1) + " verdienen die Fischer pro Kilo mehr. Die Wirtschaft wächst leicht, und " +
-        "weil sich kleinere Fänge lohnen, sinkt die Belastung durch Fischerei etwas. Markthalle und Kühlung " +
-        "kosten 150 € pro Runde.";
+        "weil sich kleinere Fänge lohnen, sinkt die Belastung durch Fischerei etwas. Den Markt im Hafen " +
+        "betreibt die Gemeinde: Das kostet 100 € pro Runde.";
     }
   },
   {
@@ -479,7 +484,8 @@ export const MASSNAHMEN = [
     wirkungen: [{ ab: 1, dauer: 4, wirkung: { wirtschaft: 4, akzeptanz: 2 } }],
     teaser: "Strenge Auflagen treffen vor allem die, die vom Meer leben. Was bekommen sie, wenn sie mitziehen sollen?",
     erklaerung: function (r) {
-      return "Von Runde " + (r + 1) + " bis " + (r + 4) + " federt die Hilfe wirtschaftliche Härten ab: Der " +
+      return "Ab Runde " + (r + 1) + " federt die Hilfe " + (r + 4 > RUNDEN ? "bis zum Spielende" : "vier Runden lang") +
+        " wirtschaftliche Härten ab: Der " +
         "Richtwert der Wirtschaft steigt um 4 Punkte, der der Akzeptanz um 2. Einen Dauereffekt gibt es " +
         "nicht, danach müssen die Betriebe tragfähig sein. Ein gerechter Übergang gehört zur Nachhaltigkeit: " +
         "Wer die Last trägt, soll nicht allein gelassen werden.";
@@ -491,13 +497,15 @@ export const MASSNAHMEN = [
     beschreibung: "Fischer, Forschung und Naturschutz erfassen gemeinsam Fangdaten und vereinbaren freiwillige Schonzeiten.",
     kosten: 2500,
     akzeptanz: 4,
-    wirkungen: [{ ab: 1, wirkung: { druckFischerei: -2, wirtschaft: -1 } }],
+    wirkungen: [{ ab: 1, wirkung: { druckFischerei: -2, akzeptanz: 2 } }, { ab: 1, dauer: 2, wirkung: { wirtschaft: -2 } }],
     teaser: "Fischer kennen das Meer am besten. Was passiert, wenn sie mitentscheiden dürfen, statt nur Auflagen zu bekommen?",
     erklaerung: function (r) {
-      return "Die Akzeptanz steigt sofort um 4 Punkte. Ab Runde " + (r + 1) + " sinkt die Belastung durch " +
-        "Fischerei dauerhaft etwas, weil sich die Beteiligten an Absprachen halten, die sie selbst " +
-        "mitgestaltet haben. In den Schonzeiten fangen die Betriebe weniger: Die Wirtschaft sinkt leicht. " +
-        "Beteiligung ersetzt keine Schutzgebiete, macht sie aber leichter durchsetzbar.";
+      return "Die Akzeptanz steigt sofort um 4 Punkte, ihr Richtwert dauerhaft um 2. Ab Runde " + (r + 1) +
+        " sinkt die Belastung durch Fischerei etwas, weil sich die Beteiligten an Absprachen halten, die sie " +
+        "selbst mitgestaltet haben. In den beiden Runden danach fangen die Betriebe wegen der Schonzeiten " +
+        "weniger, die Wirtschaft sinkt so lange. Beteiligung ersetzt keine Schutzgebiete, macht sie aber " +
+        "leichter durchsetzbar: Ein Schutzgebiet, das du in einer späteren Runde ausweist, kostet sofort nur " +
+        "3 statt 8 Punkte Akzeptanz.";
     }
   }
 ];
@@ -568,4 +576,12 @@ export function massnahmeFinden(id) {
 
 export function istUmgesetzt(z, id) {
   return Boolean(z.umgesetzt[id] && z.umgesetzt[id].length > 0);
+}
+
+// Sofortige Akzeptanzänderung einer Maßnahme, die in Runde „runde“ beschlossen wird. Zählt nur, was in einer
+// früheren Runde umgesetzt wurde (z. B. Schutzgebiet nach einer Kooperation mit der Küstenfischerei).
+export function sofortAkzeptanz(z, m, runde) {
+  const n = m.akzeptanzNach;
+  const vorher = n && (z.umgesetzt[n.massnahme] || []).some(function (r) { return r < runde; });
+  return vorher ? n.akzeptanz : (m.akzeptanz || 0);
 }

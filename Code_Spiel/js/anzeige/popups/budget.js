@@ -23,7 +23,7 @@ export function budgetZeigen() {
     k.wirtschaft + "</span></td><td>" + euro(ein.anteil) + "</td></tr>";
   if (ein.zusatz) {
     html += "<tr><td>Zusätzliche Abgaben<br>" +
-      '<span class="klein">z. B. Kurtaxe: fester Betrag pro Runde</span></td><td>' + euro(ein.zusatz) + "</td></tr>";
+      '<span class="klein">Kurtaxe und Liegegebühren: fester Betrag pro Runde</span></td><td>' + euro(ein.zusatz) + "</td></tr>";
   }
   FOERDERPROGRAMME.forEach(function (f) {
     const erfuellt = f.pruefen(z);
@@ -48,6 +48,7 @@ export function budgetZeigen() {
     "<li><strong>Preisniveau:</strong> In Level 1 (Runde " + LEVEL[0].von + " bis " + LEVEL[0].bis + ") kosten alle " +
     "Maßnahmen " + Math.round((1 - LEVEL[0].kostenFaktor) * 100) + " % weniger. Ab Runde " + LEVEL[1].von +
     " gilt der volle Preis.</li>" +
+    "<li><strong>Restgeld</strong> am Spielende bringt keine Punkte.</li>" +
     "</ul>";
 
   el("budgetInhalt").innerHTML = html;

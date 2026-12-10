@@ -1,11 +1,11 @@
 // ==========================================================
 // ANZEIGE: die sechs Kennzahlen des Nachhaltigkeitsziels
 // ==========================================================
-// Eine Beschreibung pro Kennzahl für alle Balken im Spiel (Zustand der Region, Einführung, Rundenbericht):
-// Name, Wert, Einheit, Balkenbreite, Farbe, Zielmarke und ob das Ziel erfüllt ist.
+// Eine Beschreibung pro Zielwert für die Balken in Einführung und Rundenbericht sowie die Farben der Kopfleiste:
+// Name, Einheit, Balkenbreite, Farbe, Zielmarke und ob das Ziel erfüllt ist.
 
 import {
-  AKZEPTANZ_SPERRE, AMPEL, AMPEL_ABSTAND, GUTER_ZUSTAND, MUELL_SCHWELLE, SAEULEN
+  AKZEPTANZ_SPERRE, AMPEL, AMPEL_ABSTAND, GUTER_ZUSTAND, MUELL_SCHWELLE
 } from "../daten/regeln.js";
 import { begrenzen } from "../werkzeuge.js";
 
@@ -22,10 +22,10 @@ export function ampelFarbe(wert, mindest) {
   return wert >= mindest - AMPEL_ABSTAND ? AMPEL.gelb : AMPEL.rot;
 }
 
-function prozentWert(id, name, kurz, saeule) {
+function prozentWert(id, name) {
   const mindest = GUTER_ZUSTAND[id];
   return {
-    id: id, name: name, kurz: kurz, saeule: saeule, einheit: " %", hoeherBesser: true,
+    id: id, name: name, einheit: " %",
     zielText: "mind. " + mindest + " %",
     marke: mindest,
     breite: function (x) { return begrenzen(x, 0, 100); },
@@ -35,20 +35,20 @@ function prozentWert(id, name, kurz, saeule) {
 }
 
 export const ZIELWERTE = [
-  prozentWert("meeresgesundheit", "Meeresgesundheit", "Meer", "oeko"),
-  prozentWert("artenvielfalt", "Artenvielfalt", "Arten", "oeko"),
+  prozentWert("meeresgesundheit", "Meeresgesundheit"),
+  prozentWert("artenvielfalt", "Artenvielfalt"),
   {
-    id: "strandmuell", name: "Strandmüll", kurz: "Müll", saeule: "oeko", einheit: " Teile", hoeherBesser: false,
+    id: "strandmuell", name: "Strandmüll", einheit: " Teile",
     zielText: "im Schnitt unter " + MUELL_SCHWELLE + " Teilen",
     marke: muellProzent(MUELL_SCHWELLE),
     breite: muellProzent,
     farbe: function (x) { return x < MUELL_SCHWELLE ? AMPEL.gruen : x < 3 * MUELL_SCHWELLE ? AMPEL.gelb : AMPEL.rot; },
     erfuellt: function (x) { return x < MUELL_SCHWELLE; }
   },
-  prozentWert("wirtschaft", "Wirtschaft", "Wirtschaft", "oekonomie"),
-  prozentWert("tourismus", "Tourismus", "Tourismus", "oekonomie"),
-  Object.assign(prozentWert("akzeptanz", "Akzeptanz", "Akzeptanz", "sozial"), {
-    sperre: AKZEPTANZ_SPERRE,      // darunter sind einschränkende Maßnahmen gesperrt
+  prozentWert("wirtschaft", "Wirtschaft"),
+  prozentWert("tourismus", "Tourismus"),
+  // Akzeptanz: gelb bis zur Sperre für einschränkende Maßnahmen, darunter rot
+  Object.assign(prozentWert("akzeptanz", "Akzeptanz"), {
     farbe: function (x) {
       if (x >= GUTER_ZUSTAND.akzeptanz) return AMPEL.gruen;
       return x >= AKZEPTANZ_SPERRE ? AMPEL.gelb : AMPEL.rot;
@@ -65,11 +65,4 @@ export function wertVon(z, id) {
   if (id === "strandmuell") return z.strandmuell;
   if (id === "akzeptanz") return z.akzeptanz;
   return z.kennzahlen[id];
-}
-
-// Gruppen nach Säulen, in der Reihenfolge der Säulen
-export function zielwertGruppen() {
-  return SAEULEN.map(function (s) {
-    return { saeule: s, werte: ZIELWERTE.filter(function (k) { return k.saeule === s.id; }) };
-  });
 }

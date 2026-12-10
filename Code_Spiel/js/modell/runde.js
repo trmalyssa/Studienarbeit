@@ -2,16 +2,16 @@
 // RUNDE: Angebot, Anliegen, Infopunkte, Status der Maßnahmen, Rundenabschluss
 // ==========================================================
 
-import { istUmgesetzt, massnahmeFinden } from "../daten/massnahmen.js";
+import { istUmgesetzt, massnahmeFinden, sofortAkzeptanz } from "../daten/massnahmen.js";
 import { AUSSAGEN } from "../daten/personen.js";
 import {
   AKZEPTANZ_ANNAEHERUNG, AKZEPTANZ_MAX_AENDERUNG, AKZEPTANZ_SPERRE, ANGEBOT_PLAN,
-  ANNAEHERUNG, BEREICHE, KENNZAHLEN, MAX_AENDERUNG, MUELL_ABTRAG, REGIONEN_FOLGE, RUNDEN, SAEULEN,
+  ANNAEHERUNG, BEREICHE, KENNZAHLEN, MAX_AENDERUNG, MUELL_ABTRAG, MUELL_SCHWELLE, REGIONEN_FOLGE, RUNDEN, SAEULEN,
   ZURUECKSTELLEN
 } from "../daten/regeln.js";
 import { INFOPUNKT_PFLICHT_RUNDE, INFOPUNKTE } from "../daten/wissen.js";
 import { begrenzen } from "../werkzeuge.js";
-import { momentaufnahme } from "./bewertung.js";
+import { momentaufnahme, zielZwischenstand } from "./bewertung.js";
 import {
   aktiveWirkung, aufschlagBerechnen, einnahmenBerechnen, eintragBerechnen, kostenBerechnen, richtwerteBerechnen,
   schritt, wirkungBeschreiben
@@ -178,7 +178,8 @@ export function rundeAbschliessen(z, auswahl) {
     const kosten = kostenBerechnen(z, m);
     z.budget -= kosten;
     bericht.ausgaben += kosten;
-    z.akzeptanz = begrenzen(z.akzeptanz + (m.akzeptanz || 0), 0, 100);
+    const akzeptanz = sofortAkzeptanz(z, m, r);
+    z.akzeptanz = begrenzen(z.akzeptanz + akzeptanz, 0, 100);
     aktion = Math.max(aktion, m.reinigung || 0);
     m.wirkungen.forEach(function (e) {
       const start = r + e.ab;
@@ -190,7 +191,8 @@ export function rundeAbschliessen(z, auswahl) {
     });
     if (!z.umgesetzt[m.id]) z.umgesetzt[m.id] = [];
     z.umgesetzt[m.id].push(r);
-    bericht.entscheidungen.push({ saeule: s, massnahme: m, kosten: kosten, erklaerung: m.erklaerung(r, aufschlagBerechnen(z, m)) });
+    bericht.entscheidungen.push({ saeule: s, massnahme: m, kosten: kosten, akzeptanz: akzeptanz,
+      erklaerung: m.erklaerung(r, aufschlagBerechnen(z, m)) });
   });
 
   // 2. Wirkungen dieser Runde (inklusive der eben verbuchten). Mehrere Wirkungen derselben Maßnahme
@@ -257,4 +259,24 @@ export function rundeAbschliessen(z, auswahl) {
   }
   z.anliegen = z.beendet ? [] : anliegenErstellen(z);
   return bericht;
+}
+
+// Vorausrechnung auf einer Kopie: spielt die restlichen Runden mit wahl(k) durch (ohne wahl: nichts tun).
+// Für Prognosen (Kegelrobbe, Ziel-Warnung im Bericht); der Spielzustand bleibt unverändert.
+export function vorausrechnen(z, wahl) {
+  const k = structuredClone(z);
+  while (!k.beendet) rundeAbschliessen(k, wahl ? wahl(k) : {});
+  return k;
+}
+
+// Ist der Strandmüll-Schnitt der Zielrunden nicht mehr zu schaffen? Rechnerisch (Summe schon zu hoch) oder vor
+// der letzten Zielrunde auch nicht mit einer Aufräumaktion (Vorausrechnung; andere Maßnahmen wirken dann zu spät).
+export function muellZielVerloren(z) {
+  const zw = zielZwischenstand(z);
+  if (!zw.gespielt) return false;
+  if (!zw.rest) return zw.muellSchnitt >= MUELL_SCHWELLE;
+  if (zw.muellHoechstens < 0) return true;
+  if (zw.rest > 1) return false;
+  const k = vorausrechnen(z, function () { return { sozial: "aufraeumen" }; });
+  return zielZwischenstand(k).muellSchnitt >= MUELL_SCHWELLE;
 }

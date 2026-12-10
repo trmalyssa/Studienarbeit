@@ -20,8 +20,9 @@ export const INFOPUNKTE = [
   {
     id: "schwelle", runde: 1, region: "strand", x: 15, y: 40, titel: "Wie viel Müll ist zu viel?",
     quelle: { name: "OSPAR, Quality Status Report 2023: Marine Litter", url: "https://oap.ospar.org/en/ospar-assessments/quality-status-reports/qsr-2023/thematic-assessments/marine-litter/pressures/" },
-    text: "An Stränden des Nordostatlantiks lagen 2018 bis 2020 im Median rund 250 Müllteile auf 100 m, an der " +
-      "Nordsee rund 200. Als guter Umweltzustand gilt in der EU: weniger als 20 Teile."
+    text: "An Stränden des Nordostatlantiks lagen 2018 bis 2020 im Median rund 250 Müllteile auf 100 m, so viele " +
+      "wie an deinem Strand zu Spielbeginn. An der Nordsee waren es rund 200. Als guter Umweltzustand gilt in der " +
+      "EU: weniger als 20 Teile."
   },
   {
     id: "ueberfischung", runde: 1, region: "meer", x: 50, y: 80, titel: "Leere Netze",
