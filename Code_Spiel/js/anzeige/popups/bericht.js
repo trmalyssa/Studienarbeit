@@ -34,10 +34,10 @@ export function berichtZeigen(bericht) {
 
   html += wirkungenHtml(bericht);
 
-  // Veränderungen: Balken wie im Spiel, die von „vorher“ nach „jetzt“ wandern
-  const zielStand = zielStandHtml();
+  // Veränderungen: Balken wie im Spiel, die von „vorher“ nach „jetzt“ wandern. Die Vorschau „Achtung: Ohne weitere
+  // Beschlüsse …“ erscheint nur, solange das Ziel noch erreichbar ist.
   html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' +
-    (zielStand || zielVorschauHtml(bericht)) + rundenwertungHtml(bericht.nachher) +
+    (zielVerfehlt() ? "" : zielVorschauHtml(bericht)) + rundenwertungHtml(bericht.nachher) +
     veraenderungHtml(bericht) +
     '<p class="vb-legende"><span><span class="ziel-strich" aria-hidden="true"></span>Mindestwert</span>' +
     (bericht.runde < RUNDEN
@@ -50,7 +50,7 @@ export function berichtZeigen(bericht) {
   el("berichtTitel").textContent = "Bericht zu Runde " + bericht.runde;
   el("berichtInhalt").innerHTML = html;
   el("berichtWeiter").textContent = zustand.beendet
-    ? "Zum Abschlussquiz"
+    ? "Weiter"
     : "Weiter zu Runde " + zustand.runde;
   popupOeffnen("popupBericht");
   // erst nach dem Öffnen nach oben scrollen: Im verborgenen Pop-up bliebe die Position der Vorrunde stehen
@@ -107,21 +107,11 @@ function rundenwertungHtml(s) {
     : " · volle Punkte") + "</p>";
 }
 
-// In den Zielrunden: Ist das Ziel schon verfehlt? Die Rundenwertung allein sagt das nicht
-// (volle Punkte gibt es auch, wenn eine frühere Zielrunde eine Bedingung verfehlt hat).
-function zielStandHtml() {
+// In den Zielrunden: Ist das Ziel schon verfehlt (eine Bedingung in einer gespielten Zielrunde verfehlt oder der
+// Strandmüll-Schnitt nicht mehr erreichbar)? Dann warnt der Bericht nicht mehr vor einzelnen Werten.
+function zielVerfehlt() {
   const zw = zielZwischenstand(zustand);
-  if (!zw.gespielt) return "";
-  const gruende = zw.verfehlt.map(function (v) {
-    return v.ziel.text + ": in Runde " + v.runde + " nur " + v.wert;
-  });
-  if (muellZielVerloren(zustand)) {
-    gruende.push(zw.rest
-      ? "Strandmüll im Schnitt der Runden " + zielFenster().von + "–" + zielFenster().bis + " unter " + MUELL_SCHWELLE +
-        " Teilen ist nicht mehr erreichbar, auch nicht mit einer Aufräumaktion"
-      : "Strandmüll im Schnitt " + zahl(zw.muellSchnitt, 1) + " Teile (nötig: unter " + MUELL_SCHWELLE + ")");
-  }
-  return gruende.length ? '<p class="ziel-verfehlt">Ziel verfehlt. ' + gruende.join("; ") + ".</p>" : "";
+  return zw.gespielt > 0 && (zw.verfehlt.length > 0 || muellZielVerloren(zustand));
 }
 
 // Vor den noch offenen Zielrunden: Welcher Wert läge ohne weitere Beschlüsse unter seiner Marke? (Vorausrechnung
@@ -182,9 +172,6 @@ function vbZeileHtml(o) {
         '<strong class="vb-zahl" aria-hidden="true">' + zahl(erster.v) + o.einheit + "</strong>" +
         '<span class="sr-only">jetzt ' + zahl(letzter.v) + o.einheit + "</span>" +
         '<span class="vb-diff ' + klasse + '">' + vorzeichen(diff) + "</span>" +
-        // Richtwert mit Richtungspfeil: steigt, fällt oder bleibt der Wert in der nächsten Runde?
-        (o.strebt !== undefined ? '<span class="vb-strebt" title="Richtwert: dorthin bewegt sich der Wert">' +
-          (o.strebt > letzter.v ? "↗ " : o.strebt < letzter.v ? "↘ " : "→ ") + o.strebt + "</span>" : "") +
       "</span>" +
     "</div>" +
     '<div class="balken vb-balken">' +
@@ -216,8 +203,7 @@ function veraenderungHtml(bericht) {
       name: k.name, einheit: " %", besser: true,
       schritte: [v[k.id], n[k.id]].map(function (x) { return { v: x, w: begrenzen(x, 0, 100), f: k.farbe(x) }; }),
       marken: '<div class="balken-ziel" style="left:' + k.marke + '%" title="' + k.markeTitel + '"></div>' +
-        (mitRichtwert ? '<div class="vb-richtwert" style="left:' + richtwert + '%" title="Richtwert ' + rw[k.id] + ' %"></div>' : ""),
-      strebt: mitRichtwert ? rw[k.id] : undefined
+        (mitRichtwert ? '<div class="vb-richtwert" style="left:' + richtwert + '%" title="Richtwert ' + rw[k.id] + ' %"></div>' : "")
     });
   });
 
@@ -243,7 +229,7 @@ function veraenderungHtml(bericht) {
     name: "Strandmüll", einheit: "", besser: false, zusatzKlasse: "vb-muell",
     schritte: schritte,
     marken: '<div class="vb-schwelle" style="left:' + muellProzent(MUELL_SCHWELLE) +
-      '%" title="EU-Schwellenwert: unter ' + MUELL_SCHWELLE + ' Teilen pro 100 m"></div>',
+      '%" title="EU-Schwellenwert: unter ' + MUELL_SCHWELLE + ' Teilen pro 100 m"></div>'
   });
   // Müllbilanz: einmal, direkt am Strandmüll-Balken; der aktive Posten leuchtet während der Animation auf
   html += '<div class="vb-muellbilanz">' + posten.map(function (p, i) {

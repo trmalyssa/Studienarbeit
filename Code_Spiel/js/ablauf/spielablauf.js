@@ -10,6 +10,7 @@ import { einfuehrungZeigen } from "../anzeige/popups/einfuehrung.js";
 import { levelZeigen } from "../anzeige/popups/level.js";
 import { nachSchliessen, popupOeffnen, popupSchliessen } from "../anzeige/popups/popup.js";
 import { quizStarten } from "../anzeige/popups/quiz.js";
+import { robbeAbschlussZeigen } from "../anzeige/popups/robbe.js";
 import { ladebildschirmStarten } from "../anzeige/startbildschirm/ladebildschirm.js";
 import { startbildschirmVerbergen, startbildschirmZeigen } from "../anzeige/startbildschirm/startbildschirm.js";
 import { spielstandSpeichern } from "../dienste/leaderboard.js";
@@ -40,8 +41,9 @@ export function rundeBeenden() {
 
 export function berichtWeiter() {
   popupSchliessen("popupBericht");
+  // Nach dem letzten Bericht kündigt die Kegelrobbe das Abschlussquiz an; ein Klick auf ihre Sprechblase startet es
   if (zustand.beendet) {
-    abschlussQuizStarten();
+    robbeAbschlussZeigen(abschlussQuizStarten);
     return;
   }
   // Beginnt mit der neuen Runde ein neues Level, erklärt ein kurzes Fenster, was sich ändert

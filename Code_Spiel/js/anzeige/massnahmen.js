@@ -331,7 +331,7 @@ export function rundenKnopfAnzeigen() {
 export function personenHervorheben() {
   const z = zustand;
   const blockiert = !z.beendet && entscheidungenOffen(z).length === 0 && offeneAnliegen(z).length > 0;
-  el("personen").querySelectorAll(".person.ungelesen:not(.robbe)").forEach(function (p) {
+  el("personen").querySelectorAll(".person.ungelesen").forEach(function (p) {
     p.classList.toggle("pulsieren", blockiert);
   });
 }

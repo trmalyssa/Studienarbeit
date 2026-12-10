@@ -1,17 +1,16 @@
 // ==========================================================
-// ANZEIGE: Marker auf der Seekarte (Infopunkte, Personen, Kegelrobbe)
+// ANZEIGE: Marker auf der Seekarte (Infopunkte, Personen; die Kegelrobbe zeichnet robbe.js)
 // ==========================================================
 
 import { PERSONEN } from "../daten/personen.js";
-import { ROBBE_RUNDEN } from "../daten/regeln.js";
 import { bereichName, infopunktGelesen, pflichtInfosOffen, sichtbareInfopunkte } from "../modell/runde.js";
 import { zustand } from "../modell/zustand.js";
 import { el, elementBauen } from "../werkzeuge.js";
-import { kartenPosition, robbeOrt } from "./karte/sicht.js";
-import { namenListe, personenHervorheben, robbeSprechblaseAktualisieren } from "./massnahmen.js";
+import { kartenPosition } from "./karte/sicht.js";
+import { personenHervorheben } from "./massnahmen.js";
 import { anliegenOeffnen } from "./popups/anliegen.js";
 import { infopunktOeffnen } from "./popups/infopunkt.js";
-import { robbeDa, robbeOeffnen, robbeSvg } from "./popups/robbe.js";
+import { robbeAnzeigen } from "./popups/robbe.js";
 
 // ---------- Marker auf der Seekarte: Infopunkte und Personen ----------
 // Einfache Figur mit Kopf, Haaren, Armen und Beinen. Ein Erkennungsmerkmal pro Person:
@@ -106,7 +105,7 @@ export function markerAnzeigen() {
   const ebene = el("personen");
   ebene.innerHTML = "";
 
-  // Infopunkte der Runde (Runde 1: einer pro Gebiet, danach einer im Gebiet der Runde)
+  // Infopunkte der Runde (Runde 1: Strand und Meer, danach einer im Gebiet der Runde)
   sichtbareInfopunkte(z).forEach(function (p) {
     const gelesen = infopunktGelesen(z, p.id);
     const gebiet = bereichName(p.region);
@@ -117,29 +116,8 @@ export function markerAnzeigen() {
       function () { infopunktOeffnen(p.id); }));
   });
 
-  // Kegelrobbe: in Runde 1 erklärt sie in einer Sprechblase, was als Nächstes zu tun ist;
-  // in den ROBBE_RUNDEN meldet sie den Zwischenstand (freiwillig, auch vor den Infopunkten anklickbar)
-  if (z.runde === 1 && !z.beendet) {
-    const robbe = elementBauen("div", "person robbe erklaert");
-    platzieren(robbe, robbeOrt());
-    robbe.innerHTML = '<p id="robbeSprechblase" class="robbe-sprechblase" aria-live="polite"></p>' + robbeSvg() +
-      '<span class="person-name" aria-hidden="true">Kegelrobbe</span>';
-    ebene.appendChild(robbe);
-    robbeSprechblaseAktualisieren();
-  } else if (robbeDa(z)) {
-    const gelesen = z.robbeGelesen.indexOf(z.runde) >= 0;
-    ebene.appendChild(kartenKnopf("person robbe " + (gelesen ? "gelesen" : "ungelesen"), robbeOrt(),
-      gelesen ? "Kegelrobbe: Zwischenstand noch einmal ansehen" : "Kegelrobbe: Zwischenstand ansehen",
-      '<span class="person-blase" aria-hidden="true">' + (gelesen ? "✓" : "!") + "</span>" + robbeSvg() +
-      '<span class="person-name" aria-hidden="true">Kegelrobbe</span>',
-      robbeOeffnen));
-  } else if (!z.beendet) {
-    const robbe = elementBauen("div", "person robbe ruhig");
-    platzieren(robbe, robbeOrt());
-    robbe.title = "Die Kegelrobbe meldet sich in Runde " + namenListe(ROBBE_RUNDEN.map(String)) + " mit deinem Zwischenstand.";
-    robbe.innerHTML = robbeSvg() + '<span class="person-name" aria-hidden="true">Kegelrobbe</span>';
-    ebene.appendChild(robbe);
-  }
+  // Kegelrobbe in ihrer eigenen Ebene (robbe.js); sie wird nur neu gebaut, wenn sich etwas an ihr ändert
+  robbeAnzeigen();
 
   // Personen erst, wenn die Pflicht-Infopunkte gelesen sind
   if (pflichtInfosOffen(z).length) { markerFreistellen(); return; }
@@ -162,7 +140,7 @@ export function markerAnzeigen() {
 // Läuft nach jedem Zeichnen der Marker und nach dem Auf- und Zuklappen des Fensters.
 export function markerFreistellen() {
   const fenster = el("kennzahlen").getBoundingClientRect();
-  el("personen").querySelectorAll(".marker, .person:not(.robbe)").forEach(function (m) {
+  el("personen").querySelectorAll(".marker, .person").forEach(function (m) {
     m.style.marginLeft = "";
     const r = m.getBoundingClientRect();
     const verdeckt = r.left < fenster.right + 6 && r.right > fenster.left && r.top < fenster.bottom && r.bottom > fenster.top;
