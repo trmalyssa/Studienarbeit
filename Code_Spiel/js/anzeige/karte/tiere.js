@@ -159,7 +159,7 @@ const FISCH_FORMEN = {
 
 // Ein Tier (oder ein kleiner Schwarm) auf der Karte. Es schwimmt ein Stück geradeaus, wendet und
 // schwimmt zurück; die Schwanzflosse schlägt dabei leicht. Bodenfische bewegen sich kürzer und langsamer.
-export function fischSvg(art, x, y, richtung, nummer, sicht) {
+function fischSvg(art, x, y, richtung, nummer, sicht) {
   const r = zufallsfolge(200 + nummer * 13);
   const weg = art.boden ? 10 + r() * 14 : 26 + r() * 30;
   // nicht über den Rand der sichtbaren Karte hinausschwimmen

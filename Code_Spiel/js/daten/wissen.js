@@ -5,20 +5,21 @@
 // Schauplatz: eine Küstenregion an der deutschen Nordsee, am Rand des Wattenmeers.
 //
 // Infopunkte (i-Zeichen auf der Karte), jeder mit genau einem Fakt:
-// - Runde 1: je ein Infopunkt für Strand, Meer und Land. Pflicht: Erst danach
+// - Runde 1: je ein Infopunkt für Strand und Meer. Pflicht: Erst danach
 //   melden sich die Menschen vor Ort. Die Fakten kommen im Quiz von Runde 1 vor.
 // - Ab Runde 2: ein Infopunkt pro Runde, im Gebiet der Runde (Strand → Meer → Land).
 //   Freiwillig und nur in seiner Runde sichtbar. Die Frage dazu kommt im Abschlussquiz.
 //   bonus: true = Bonuswissen ohne Bezug zu den Entscheidungen im Spiel (Tiere, Tiefsee, Erdgeschichte).
 //   Dazu gibt es keine Frage im Abschlussquiz; so bleibt es bei sechs Fragen. Die Frage-Daten bleiben
 //   erhalten, falls ein längeres Quiz gewünscht ist.
-// x/y = Mitte des Zeichens auf der Karte in Prozent
+// x/y = Mitte des Zeichens auf der Karte in Prozent des Kerns (800 × 320). Sichtbar ist nur der Fokus (sicht.js:
+// KARTEN_FOKUS, x ab 12,5 %): Infopunkte gehören rechts vom Fluss oder weiter unten hin.
 export const INFOPUNKT_PFLICHT_RUNDE = 1;
 
 export const INFOPUNKTE = [
   // ---------- Runde 1: Pflicht ----------
   {
-    id: "schwelle", runde: 1, region: "strand", x: 15, y: 40, titel: "Wie viel Müll ist zu viel?",
+    id: "schwelle", runde: 1, region: "strand", x: 30, y: 39, titel: "Wie viel Müll ist zu viel?",
     quelle: { name: "OSPAR, Quality Status Report 2023: Marine Litter", url: "https://oap.ospar.org/en/ospar-assessments/quality-status-reports/qsr-2023/thematic-assessments/marine-litter/pressures/" },
     text: "An Stränden des Nordostatlantiks lagen 2018 bis 2020 im Median rund 250 Müllteile auf 100 m, so viele " +
       "wie an deinem Strand zu Spielbeginn. An der Nordsee waren es rund 200. Als guter Umweltzustand gilt in der " +
@@ -29,12 +30,6 @@ export const INFOPUNKTE = [
     quelle: { name: "FAO, The State of World Fisheries and Aquaculture 2024", url: "https://openknowledge.fao.org/server/api/core/bitstreams/1273bc36-339b-43d2-8163-af4d805f2ad2/content/sofia/2024/key-messages.html" },
     text: "Weltweit gelten 37,7 % der überwachten Fischbestände als überfischt (FAO-Bericht 2024). " +
       "Der Anteil steigt seit Jahrzehnten."
-  },
-  {
-    id: "meeresspiegel", runde: 1, region: "land", x: 30, y: 17, titel: "Steigendes Wasser",
-    quelle: { name: "NASA Sea Level Change: Melting ocean ice affects sea level", url: "https://sealevel.nasa.gov/news/261/melting-ocean-ice-affects-sea-level-unlike-ice-cubes-in-a-glass" },
-    text: "Der Meeresspiegel steigt, weil Eis an Land schmilzt und sich erwärmtes Wasser ausdehnt. " +
-      "Schmelzendes Meereis hebt ihn kaum an, denn es schwimmt bereits."
   },
 
   // ---------- ab Runde 2: freiwillig, im Wechsel der Gebiete ----------
@@ -51,7 +46,7 @@ export const INFOPUNKTE = [
     }
   },
   {
-    id: "fluss", runde: 3, region: "land", x: 32, y: 10, titel: "Müll auf Reisen",
+    id: "fluss", runde: 3, region: "land", x: 31, y: 31, titel: "Müll auf Reisen",
     quelle: { name: "OSPAR, Quality Status Report 2023: Marine Litter (Thematic Assessment)", url: "https://oap.ospar.org/media/filer_public/41/1b/411b78c2-cb52-46e6-b239-a38a00c38ed1/p00878_qsr2023_marine_litter_ta.pdf" },
     text: "Viel Müll an der Küste wird gar nicht am Strand weggeworfen. Flüsse tragen Verpackungen, " +
       "Flaschen und Mikroplastik aus dem Binnenland bis ins Meer.",
@@ -68,7 +63,7 @@ export const INFOPUNKTE = [
     }
   },
   {
-    id: "kegelrobbe", runde: 4, region: "strand", bonus: true, x: 8, y: 39, titel: "Gast auf der Sandbank",
+    id: "kegelrobbe", runde: 4, region: "strand", bonus: true, x: 34, y: 39, titel: "Gast auf der Sandbank",
     quelle: { name: "NABU, Die Kegelrobbe: Deutschlands größtes Raubtier", url: "https://www.nabu.de/natur-und-artenwissen/saeugetiere/portraets-saeugetiere/die-kegelrobbe" },
     text: "Die Kegelrobbe ist das größte Raubtier Deutschlands. Um 1910 war sie im Wattenmeer durch " +
       "Bejagung ausgerottet. Seit sie streng geschützt ist, wächst der Bestand wieder.",
@@ -151,7 +146,7 @@ export const INFOPUNKTE = [
     }
   },
   {
-    id: "sandregenpfeifer", runde: 10, region: "strand", x: 17, y: 39, titel: "Nest im Sand",
+    id: "sandregenpfeifer", runde: 10, region: "strand", x: 29, y: 39, titel: "Nest im Sand",
     quelle: { name: "NABU, Rote Liste der Brutvögel Deutschlands 2021", url: "https://www.nabu.de/tiere-und-pflanzen/voegel/artenschutz/rote-listen/roteliste-2021.html" },
     text: "Der Sandregenpfeifer legt seine Eier gut getarnt in eine flache Mulde im Sand. In Deutschland " +
       "gilt er als vom Aussterben bedroht.",
@@ -202,7 +197,7 @@ export const INFOPUNKTE = [
 // quelle: Beleg für die Erklärung (erscheint nach der Antwort und im Pop-up „Quellen“). Fragen zu Spielmechanik
 //         oder Grundlagenphysik (Wasserdruck) haben keine eigene Quelle.
 export const FRAGEN = [
-  // Runde 1: drei Fragen zu den drei Pflicht-Infopunkten
+  // Runde 1: zwei Fragen zu den zwei Pflicht-Infopunkten
   { id: "schwelle", runde: 1, art: "infopunkt",
     quelle: { name: "Gemeinsame Forschungsstelle der EU (JRC), Schwellenwert für Strandmüll, 2020", url: "https://publications.jrc.ec.europa.eu/repository/handle/JRC121707" },
     frage: "Wie viele Müllteile auf 100 m Strand gelten in der EU höchstens als guter Umweltzustand?",
@@ -215,15 +210,6 @@ export const FRAGEN = [
     antworten: ["rund 10 %", "rund 25 %", "rund 38 %", "rund 60 %"], richtig: 2,
     erklaerung: "Laut FAO-Bericht 2024 sind es 37,7 %, und der Anteil steigt seit Jahrzehnten. Große, " +
       "gut verwaltete Bestände stehen meist besser da als kleine." },
-  { id: "meereis", runde: 1, art: "infopunkt",
-    quelle: { name: "NASA Sea Level Change: Melting ocean ice affects sea level", url: "https://sealevel.nasa.gov/news/261/melting-ocean-ice-affects-sea-level-unlike-ice-cubes-in-a-glass" },
-    frage: "Was trägt am wenigsten zum Anstieg des Meeresspiegels bei?",
-    antworten: ["schmelzende Gletscher in den Alpen", "schmelzendes Meereis in der Arktis",
-      "die Ausdehnung von erwärmtem Meerwasser", "schmelzendes Eis auf Grönland"], richtig: 1,
-    erklaerung: "Meereis schwimmt bereits und verdrängt fast so viel Wasser, wie es beim Schmelzen hinzufügt. " +
-      "Weil es aus Süßwasser besteht, hebt es den Meeresspiegel nur minimal an (laut NASA rund 3 % der Wirkung " +
-      "von Landeis). Den Anstieg verursachen vor allem Eis an Land, das ins Meer fließt, und die Ausdehnung des " +
-      "wärmer werdenden Wassers. Tief liegende Inseln und Küsten sind dadurch bedroht." },
 
   // Runde 2
   { id: "kartiert", runde: 2, art: "vorab",

@@ -20,13 +20,14 @@ export function kuestenlinie(x) {
 }
 
 // ---------- Sichtbereich ----------
-// Im Kern der Karte (0 bis 800 × 0 bis 320) liegen alle Spielinhalte. Die Karte füllt den ganzen Bildschirm
-// unter der Kopfleiste. Der Kern bleibt immer ganz sichtbar und liegt zwischen den Fenstern: links vom
-// Maßnahmen-Fenster und so weit rechts, dass der Fluss rechts neben dem Zustand der Region liegt (nicht
-// darunter). Beides gilt auch für zugeklappte Fenster, damit die Karte beim Auf- und Zuklappen nicht springt.
-// Der Rest des Bildschirms wird je zur Hälfte mit Land (oben) und Meer (unten) aufgefüllt.
+// Im Kern der Karte (0 bis 800 × 0 bis 320) liegen alle Spielinhalte; er ist das Koordinatensystem für alles.
+// Auf dem Bildschirm zeigt die Karte nur den Fokus: Fluss bis Hafen, vom Land knapp über den Hotels bis ins tiefe
+// Meer. Er füllt den Platz unter der Kopfleiste so weit wie möglich: rechts endet er vor dem Maßnahmen-Fenster
+// (dessen linke Kante bleibt beim Auf- und Zuklappen gleich, die Karte springt also nicht), links reicht er bis an
+// den Bildschirmrand. Das Fenster „Zustand der Region“ liegt dann oben links über dem Land; Infopunkte und Personen
+// darunter rückt markerFreistellen rechts daneben. Der Rest des Bildschirms zeigt Land (oben) und Meer (unten).
 export const KARTEN_KERN = { x: 0, y: 0, b: KARTE_B, h: KARTE_H };
-const FLUSS_LINKS = 108;     // linker Rand des Flusses mit Ufer und Aue (Kartenmaß)
+export const KARTEN_FOKUS = { x: 100, y: -45, b: 710, h: 445 };
 export let kartenSicht = KARTEN_KERN;
 
 // seekarteAnzeigen setzt den Ausschnitt nach jeder Größenänderung neu
@@ -39,19 +40,15 @@ export function sichtBerechnen() {
   const breite = karte.clientWidth;
   const hoehe = karte.clientHeight;
   if (!breite || !hoehe) return KARTEN_KERN;
-  const links = karte.getBoundingClientRect().left;
   const fenster = el("entscheidungen");
   const ueberKarte = getComputedStyle(fenster).position === "absolute";
-  // freier Bereich in Bildschirmpunkten: rechts endet er vor dem Maßnahmen-Fenster,
-  // links muss der Fluss rechts vom Zustand der Region beginnen
-  const rechts = ueberKarte ? fenster.getBoundingClientRect().left - links - 12 : breite;
-  const flussAb = ueberKarte ? el("kennzahlen").getBoundingClientRect().right - links + 12 : 0;
-  const mass = Math.min(hoehe / KARTE_H, rechts / KARTE_B, (rechts - flussAb) / (KARTE_B - FLUSS_LINKS));
-  // bleibt Platz übrig (sehr breite Bildschirme), steht der Kern mittig im freien Bereich
-  const vonLinks = Math.max(0, flussAb - FLUSS_LINKS * mass);
-  const x0 = (vonLinks + Math.max(vonLinks, rechts - KARTE_B * mass)) / 2;
-  const h = hoehe / mass;
-  return { x: -x0 / mass, y: -(h - KARTE_H) * 0.5, b: breite / mass, h: h };
+  // freie Breite in Bildschirmpunkten: endet vor dem Maßnahmen-Fenster (auf schmalen Bildschirmen steht es darunter)
+  const rechts = ueberKarte ? fenster.getBoundingClientRect().left - karte.getBoundingClientRect().left - 12 : breite;
+  const mass = Math.min(rechts / KARTEN_FOKUS.b, hoehe / KARTEN_FOKUS.h);
+  // übriger Platz: waagerecht und senkrecht je zur Hälfte auf beide Seiten des Fokus
+  const x0 = (rechts - KARTEN_FOKUS.b * mass) / 2;
+  const y0 = (hoehe - KARTEN_FOKUS.h * mass) / 2;
+  return { x: KARTEN_FOKUS.x - x0 / mass, y: KARTEN_FOKUS.y - y0 / mass, b: breite / mass, h: hoehe / mass };
 }
 
 // Lage eines Orts (in Prozent des Kerns) auf dem Bildschirm, in Prozent der sichtbaren Karte
@@ -64,7 +61,7 @@ export function kartenPosition(ort) {
 
 // Fußpunkt der Kegelrobbe in Prozent des Kerns: links unten in der Ecke der sichtbaren Karte (dort liegt nur Meer;
 // der Zustand der Region steht links oben, das Maßnahmen-Fenster rechts).
-export function robbeOrt() {
+function robbeOrt() {
   const mass = el("seekarte").clientWidth / kartenSicht.b || 1;     // Bildschirmpunkte pro Karteneinheit
   return {
     x: (kartenSicht.x + ROBBE_RAND.links / mass) / KARTE_B * 100,

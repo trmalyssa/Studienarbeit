@@ -17,15 +17,12 @@ export const HINTERGRUNDBILDER = [
 export const START_BILD_DAUER = 16000;   // ms, so lange steht ein Hintergrundbild
 export const START_VERSION = "Version 11";
 
-// Ladebildschirm nach Namenseingabe und Spielstart (siehe Abschnitt „Ladebildschirm“ unten).
+// Ladebildschirm nach Namenseingabe und Spielstart (siehe js/anzeige/startbildschirm/ladebildschirm.js).
 // Feste Gesamtdauer: Der Ladebildschirm steht immer genau gesamtDauer ms, egal wie oft übersprungen wird.
-// Ohne Eingriff wechselt der Fakt alle faktDauer ms (bei 8 s / 4 s also 2 Fakten, jeder volle 4 s).
-// gesamtDauer sollte ein Vielfaches von faktDauer sein, sonst wird der letzte Fakt abgeschnitten.
-// Überspringen (Enter, Leertaste, Maustaste) zeigt sofort den nächsten Fakt und startet nur die
-// Faktuhr neu, die Gesamtuhr läuft unverändert weiter.
+// Ohne Eingriff bleibt ein Fakt die ganze Zeit stehen. Überspringen (Enter, Leertaste, Maustaste) zeigt
+// sofort den nächsten Fakt, die Uhr läuft unverändert weiter.
 export const LADEBILDSCHIRM = {
-  gesamtDauer: 8000,      // ms, feste Gesamtlaufzeit des Ladebildschirms (2 × faktDauer)
-  faktDauer: 4000          // ms, so lange steht ein Fakt, wenn niemand überspringt
+  gesamtDauer: 8000       // ms, feste Gesamtlaufzeit des Ladebildschirms
 };
 
 // Statuszeile unter dem Balken, eine pro Drittel der Gesamtzeit
@@ -89,8 +86,8 @@ export const SPRACHEN = {
 // Fakten für den Ladebildschirm. Jeder Fakt hat eine überprüfbare Quelle (Name + Link), die im
 // Ladebildschirm unter dem Text und im Pop-up „Quellen“ erscheint.
 // Aufbau: titel = die Kernaussage (kurz, mit der wichtigsten Zahl), text = ein bis zwei kurze
-// Sätze Zusatzinfo. In 4 s muss beides lesbar sein, also knapp halten.
-// Pro Ladung werden ohne Eingriff 2 Fakten gezeigt; der Rest ist Puffer fürs Überspringen.
+// Sätze Zusatzinfo. Knapp halten, damit beides in den 8 s des Ladebildschirms lesbar ist.
+// Pro Ladung wird ohne Eingriff 1 Fakt gezeigt; der Rest ist Puffer fürs Überspringen.
 // Erst wenn alle Fakten einmal dran waren, wird neu gemischt (siehe naechsterFakt).
 export const MEERESFAKTEN = [
   {

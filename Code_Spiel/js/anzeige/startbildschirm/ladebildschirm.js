@@ -9,14 +9,11 @@ import { el, mischen } from "../../werkzeuge.js";
 // Ablauf: Name bestätigen → ladebildschirmStarten() → genau LADEBILDSCHIRM.gesamtDauer (8 s) lang
 // Meeresfakten → danach startet das Spiel (Einführung).
 //
-// Zwei voneinander unabhängige Uhren:
-//   1. Gesamtuhr  (gesamtDauer, 8 s): startet einmal und wird NIE verlängert oder verkürzt.
-//                 Sie steuert den großen Ladebalken und das Ende des Ladebildschirms.
-//   2. Faktuhr    (faktDauer, 4 s): läuft pro Fakt. Ist sie abgelaufen, erscheint der nächste Fakt.
-//                 Beim Überspringen startet sie sofort neu. Ohne Eingriff: Fakt 1 bei 0 s,
-//                 Fakt 2 bei 4 s, Ende bei 8 s. Die Faktuhr ist unsichtbar (kein Balken über dem Fakt).
+// Eine Uhr (gesamtDauer, 8 s): startet einmal und wird NIE verlängert oder verkürzt. Sie steuert den
+// Ladebalken und das Ende des Ladebildschirms. Der Fakt wechselt NICHT von selbst: Es bleibt beim ersten
+// Fakt, bis Enter, Leertaste oder eine Maustaste den nächsten zeigt. Das Ende nach 8 s ändert sich dadurch nicht.
 //
-// Die Uhren laufen über setTimeout und Zeitstempel (performance.now), nicht über die Bildrate.
+// Die Uhr läuft über setTimeout und Zeitstempel (performance.now), nicht über die Bildrate.
 // requestAnimationFrame zeichnet nur den Ladebalken. So bleiben die 8 s auch bei ruckelnder
 // Darstellung oder einem Tab im Hintergrund exakt (der Browser pausiert dort nur das Zeichnen).
 //
@@ -26,10 +23,8 @@ import { el, mischen } from "../../werkzeuge.js";
 // Zustand während des Ladens (lade):
 //   aktiv        läuft der Ladebildschirm gerade?
 //   startZeit    performance.now() beim Start; Ende = startZeit + gesamtDauer
-//   faktStart    performance.now(), seit der aktuelle Fakt steht
 //   fakt         der angezeigte Fakt
-//   endeTimer    setTimeout-ID der Gesamtuhr
-//   faktTimer    setTimeout-ID der Faktuhr
+//   endeTimer    setTimeout-ID der Uhr
 //   schleife     requestAnimationFrame-ID der Zeichenschleife
 //   abbruch      AbortController der Eingabe-Listener
 //   stapel       gemischte Fakten; gezogen wird von oben, leer → neu mischen.
@@ -37,22 +32,22 @@ import { el, mischen } from "../../werkzeuge.js";
 //   fertig       Rückruf, der genau einmal nach Ablauf der 8 s läuft
 const lade = {
   aktiv: false,
-  startZeit: 0, faktStart: 0,
+  startZeit: 0,
   fakt: null,
-  endeTimer: null, faktTimer: null, schleife: 0,
+  endeTimer: null, schleife: 0,
   abbruch: null,
   prozent: -1, phase: -1,
   stapel: [], fertig: null
 };
 
-// Anteil 0…1 der verstrichenen Gesamtzeit (für den großen Balken)
+// Anteil 0…1 der verstrichenen Gesamtzeit (für den Ladebalken)
 function ladeGesamtFortschritt(verstrichen, einstellung) {
   const e = einstellung || LADEBILDSCHIRM;
   return Math.min(1, Math.max(0, verstrichen / e.gesamtDauer));
 }
 
 // Phase 0, 1 oder 2 der Gesamtzeit (je ein Drittel); bestimmt die Statuszeile unter dem Balken.
-// Hängt nur an der Gesamtuhr, Überspringen ändert sie also nicht.
+// Hängt nur an der Uhr, Überspringen ändert sie also nicht.
 function ladePhase(verstrichen, einstellung) {
   const anzahl = LADE_STATUS.length;
   return Math.min(anzahl - 1, Math.floor(ladeGesamtFortschritt(verstrichen, einstellung) * anzahl));
@@ -82,16 +77,15 @@ export function ladebildschirmStarten(fertig) {
   lade.prozent = -1;
   lade.phase = -1;
 
-  ladeMarkenSetzen();
   el("startbildschirm").classList.add("laedt");    // Menü ausblenden, Hintergrund läuft weiter
   el("ladebildschirm").classList.remove("versteckt");
   el("ladeWeiter").disabled = false;
 
   lade.startZeit = performance.now();
   ladeListenerAnmelden();
-  ladeNaechsterFakt();                             // Fakt 1, startet auch die Faktuhr
+  ladeNaechsterFakt();                             // Fakt 1: bleibt stehen, bis jemand weiterschaltet
 
-  // Gesamtuhr: einmal gestellt, durch Überspringen nie verändert
+  // Uhr: einmal gestellt, durch Überspringen nie verändert
   lade.endeTimer = setTimeout(ladebildschirmBeenden, LADEBILDSCHIRM.gesamtDauer);
 
   ladeZeichnen(lade.startZeit);
@@ -99,25 +93,11 @@ export function ladebildschirmStarten(fertig) {
   lade.schleife = requestAnimationFrame(ladeSchleife);
 }
 
-// Trennstriche im Ladebalken: dort wechselt der Fakt, wenn niemand überspringt (bei 4 s)
-function ladeMarkenSetzen() {
-  const anzahl = Math.round(LADEBILDSCHIRM.gesamtDauer / LADEBILDSCHIRM.faktDauer);
-  let html = "";
-  for (let i = 1; i < anzahl; i++) {
-    html += '<span class="lade-marke" style="left: ' + (i / anzahl * 100).toFixed(3) + '%"></span>';
-  }
-  el("ladeMarken").innerHTML = html;
-}
-
-// Zeigt den nächsten Fakt und stellt die Faktuhr neu (4 s ab jetzt).
-// Wird von der Faktuhr selbst und vom Überspringen aufgerufen.
+// Zeigt den nächsten Fakt (beim Start und beim Überspringen)
 function ladeNaechsterFakt() {
   if (!lade.aktiv) return;
-  clearTimeout(lade.faktTimer);                    // laufende Faktuhr verwerfen (Reset beim Skip)
   lade.fakt = naechsterFakt(lade.fakt);
-  lade.faktStart = performance.now();
   ladeFaktZeigen(lade.fakt);
-  lade.faktTimer = setTimeout(ladeNaechsterFakt, LADEBILDSCHIRM.faktDauer);
 }
 
 function ladeFaktZeigen(f) {
@@ -133,7 +113,7 @@ function ladeFaktZeigen(f) {
   karte.classList.add("fakt-ein");
 }
 
-// Zeichenschleife: rechnet nichts fort, sondern liest nur die Uhren ab
+// Zeichenschleife: rechnet nichts fort, sondern liest nur die Uhr ab
 function ladeSchleife(zeit) {
   if (!lade.aktiv) return;
   ladeZeichnen(zeit);
@@ -159,14 +139,14 @@ function ladeZeichnen(jetzt) {
   }
 }
 
-// Aktuellen Fakt überspringen: sofort der nächste Fakt, Faktuhr startet neu.
-// Die Gesamtuhr bleibt unberührt, das Ende nach 8 s verschiebt sich also nicht.
+// Aktuellen Fakt überspringen: sofort der nächste Fakt.
+// Die Uhr bleibt unberührt, das Ende nach 8 s verschiebt sich also nicht.
 function ladeUeberspringen() {
   if (!lade.aktiv) return;
   ladeNaechsterFakt();
 }
 
-// Nach Ablauf der Gesamtuhr: Balken auf 100 %, alles abbauen, dann das Spiel starten
+// Nach Ablauf der Uhr: Balken auf 100 %, alles abbauen, dann das Spiel starten
 function ladebildschirmBeenden() {
   if (!lade.aktiv) return;
   ladeZeichnen(lade.startZeit + LADEBILDSCHIRM.gesamtDauer);   // sichtbar voll, auch wenn ein Bild fehlte
@@ -179,15 +159,13 @@ function ladebildschirmBeenden() {
   if (fertig) fertig();
 }
 
-// Gibt alles frei, was der Ladebildschirm belegt: beide Uhren, die Zeichenschleife und
+// Gibt alles frei, was der Ladebildschirm belegt: die Uhr, die Zeichenschleife und
 // sämtliche Eingabe-Listener. Mehrfacher Aufruf ist unschädlich.
 function ladeAufraeumen() {
   lade.aktiv = false;
   clearTimeout(lade.endeTimer);
-  clearTimeout(lade.faktTimer);
   cancelAnimationFrame(lade.schleife);
   lade.endeTimer = null;
-  lade.faktTimer = null;
   lade.schleife = 0;
   if (lade.abbruch) {
     lade.abbruch.abort();                          // entfernt alle Listener aus ladeListenerAnmelden

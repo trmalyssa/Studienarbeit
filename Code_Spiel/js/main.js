@@ -24,7 +24,7 @@
 //     anzeige.js          Kopfleiste, Strandmüll, Zustand der Region
 //     massnahmen.js       Maßnahmen-Fenster: Anzeige und Bedienung
 //     marker.js           Infopunkte und Personen auf der Karte
-//     karte/              Seekarte (SVG): Sicht, Ort, Fluss, Landschaft, Tiere, Austernriff, Gebäude, Müll …
+//     karte/              Seekarte (SVG): Sicht, Ort, Fluss, Landschaft, Tiere, Gebäude, Müll …
 //     popups/             alle Pop-ups (Einführung, Quiz, Bericht, Auswertung …)
 //     startbildschirm/    Startbildschirm, Sprachwahl, Ladebildschirm, gezeichnete Szene
 //   ablauf/spielablauf.js  Spielablauf: Rundenende, neues Spiel, Namenseingabe
@@ -41,7 +41,6 @@ import { einfuehrungSchritt, einfuehrungWeiter, einfuehrungZeigen } from "./anze
 import { ebenenUeberwachen, popupFertig, popupOeffnen, popupSchliessen } from "./anzeige/popups/popup.js";
 import { quellenZeigen } from "./anzeige/popups/quellen.js";
 import { quizWeiter } from "./anzeige/popups/quiz.js";
-import { robbeSchliessen } from "./anzeige/popups/robbe.js";
 import { spielinfoZeigen } from "./anzeige/popups/spielinfo.js";
 import { startbildschirmVorbereiten, startbildschirmZeigen, vollbildUmschalten } from "./anzeige/startbildschirm/startbildschirm.js";
 import { leaderboardOeffnen } from "./dienste/leaderboard.js";
@@ -76,7 +75,6 @@ function oberflaecheVerbinden() {
     muellInfoKnopf: muellPopupZeigen,
     anliegenOk: anliegenSchliessen,
     levelOk: function () { popupFertig("popupLevel"); },
-    robbeOk: robbeSchliessen,
     beendenKnopf: function () { popupOeffnen("popupBeenden"); },   // unvollständige Spiele kommen nicht ins Leaderboard
     beendenOk: zumStartbildschirm,
     auswertungLeaderboard: leaderboardOeffnen,
@@ -106,7 +104,7 @@ function oberflaecheVerbinden() {
     if (!ereignis.repeat) nameBestaetigen();
   });
 
-  // Ladebildschirm: Die Listener fürs Überspringen meldet ladebildschirmStarten() selbst an
+  // Ladebildschirm: Die Listener fürs Weiterschalten meldet ladebildschirmStarten() selbst an
   // und ladeAufraeumen() nach Ablauf der 8 s wieder ab (siehe ladeListenerAnmelden).
 }
 
@@ -116,15 +114,15 @@ const BENOETIGTE_ELEMENTE = ["zustandKlappe", "zustandInhalt", "kennzahlenKurz",
   "auswahlUebersicht", "massnahmenKlappe", "massnahmenInhalt", "massnahmenStand", "saeulenReiter", "popupInfo", "infoOk", "popupQuiz",
   "quizWeiter", "massnahmenListe", "personen", "muellInfoKnopf", "anzeigeAkzeptanz", "akzeptanzSperre",
   "popupMuell", "muellInhalt", "muellSchliessen", "entscheidungen", "startSzene", "startBilder", "ladebildschirm",
-  "ladeKarte", "ladeFuellung", "ladeBalken", "ladeMarken", "ladeWeiter", "startVollbild", "popupQuellen", "popupUeber", "bildNachweis", "ueberBewertung", "startSonne", "startWolken", "startMeer", "startWindsack", "startHalme",
-  "popupRobbe", "robbeOk", "robbeInhalt",
+  "ladeKarte", "ladeFuellung", "ladeBalken", "ladeWeiter", "startVollbild", "popupQuellen", "popupUeber", "bildNachweis", "ueberBewertung", "startSonne", "startWolken", "startMeer", "startWindsack", "startHalme",
+  "robbeEbene", "popupRobbeAbschluss", "robbeAbschlussOrt",
   "sprachWahl", "sprachKnopf", "sprachLabel", "sprachFlagge", "sprachListe", "sprachOption",
   "sprachOptionName", "sprachOptionFlagge", "startUntertitel", "startMenue",
   "rundenHinweisZeile", "anliegenOk", "anliegenPassend", "popupLevel", "levelInhalt"];
 
 function versionPruefen() {
   const fehlend = BENOETIGTE_ELEMENTE.filter(function (id) { return !document.getElementById(id); });
-  const cssNeu = getComputedStyle(document.documentElement).getPropertyValue("--layout-version").trim() === "21";
+  const cssNeu = getComputedStyle(document.documentElement).getPropertyValue("--layout-version").trim() === "22";
   if (!fehlend.length && cssNeu) return true;
   const hinweis = document.createElement("div");
   hinweis.setAttribute("role", "alert");

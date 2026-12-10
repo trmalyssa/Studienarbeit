@@ -85,11 +85,11 @@ function zielBalkenZeilen() {
 
 function zielBalkenHtml() {
   return '<div class="kennzahlen-liste ziel-balken">' + zielBalkenZeilen().map(function (k) {
-    return '<div class="kennzahl"><div class="kennzahl-kopf"><span class="kennzahl-name">' + k.name +
-      ' <span class="kennzahl-ziel">Ziel: ' + k.ziel + "</span></span>" +
+    return '<div class="kennzahl"><div class="kennzahl-kopf"><span class="kennzahl-name">' + k.name + "</span>" +
       '<span class="kennzahl-wert"><strong>' + zahl(k.ist) + k.einheit + "</strong></span></div>" +
       '<div class="balken"><div class="balken-fuellung" style="width:' + k.breite(k.ist) + "%;background-color:" + k.farbe(k.ist) + '"></div>' +
-      '<div class="balken-ziel" style="left:' + k.marke + '%"></div></div></div>';
+      '<div class="balken-ziel" style="left:' + k.marke + '%" title="Ziel: ' + k.ziel + '"></div></div>' +
+      '<span class="sr-only">Ziel: ' + k.ziel + "</span></div>";
   }).join("") + "</div>";
 }
 

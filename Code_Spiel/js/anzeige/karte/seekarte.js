@@ -20,7 +20,6 @@ import {
   animStil, KARTE_H, KARTEN_KERN, kartenSicht, kartenSichtSetzen, kuestenlinie, landFlaeche,
   linienPunkte, meerFarben, mischfarbe, sichtBerechnen, STRAND_BREITE
 } from "./sicht.js";
-import { riffSvg } from "./riff.js";
 import { fischeSvg, landtiereSvg } from "./tiere.js";
 
 // sicht = sichtbarer Ausschnitt {x, y, b, h} in Kartenmaßen (ohne Angabe: nur der Kern)
@@ -72,9 +71,6 @@ export function seekarteSvg(z, sicht) {
     '<stop offset="1" stop-color="#7FA9C2"/></linearGradient>' +
     '<linearGradient id="kaHolz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9B48A"/>' +
     '<stop offset="1" stop-color="#BF9466"/></linearGradient>' +
-    // Innenseite einer offenen Auster: Perlmutt
-    '<radialGradient id="kaPerlmutt" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#FFFFFF"/>' +
-    '<stop offset="0.55" stop-color="#EEE7EF"/><stop offset="1" stop-color="#C8BAD4"/></radialGradient>' +
     // Sonnenlicht oben links, wie die Sonne im Titelbild
     '<radialGradient id="kaLicht" cx="40" cy="-30" r="420" gradientUnits="userSpaceOnUse">' +
     '<stop offset="0" stop-color="#FFF8E4" stop-opacity="0.45"/><stop offset="0.5" stop-color="#FFF8E4" stop-opacity="0.1"/>' +
@@ -93,9 +89,6 @@ export function seekarteSvg(z, sicht) {
       'stroke-opacity="0.1" stroke-width="1.3"/>';
   }
   s += meerGlitzerSvg(sicht);
-
-  // Austernriff im tieferen Meer: wächst ab 60 % Artenvielfalt und wird mit ihr farbenfroher (siehe riff.js)
-  s += riffSvg(k.artenvielfalt, farben.tief, sicht);
 
   // Fische (Artenvielfalt): mehr Tiere und mehr Arten, je besser es der Artenvielfalt geht (siehe FISCH_ARTEN),
   // verteilt über das ganze sichtbare Meer
