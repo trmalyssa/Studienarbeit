@@ -12,8 +12,8 @@
 //   bonus: true = Bonuswissen ohne Bezug zu den Entscheidungen im Spiel (Tiere, Tiefsee, Erdgeschichte).
 //   Dazu gibt es keine Frage im Abschlussquiz; so bleibt es bei sechs Fragen. Die Frage-Daten bleiben
 //   erhalten, falls ein längeres Quiz gewünscht ist.
-// x/y = Mitte des Zeichens auf der Karte in Prozent des Kerns (800 × 320). Sichtbar ist nur der Fokus (sicht.js:
-// KARTEN_FOKUS, x ab 12,5 %): Infopunkte gehören rechts vom Fluss oder weiter unten hin.
+// x/y = Mitte des Zeichens auf der Karte in Prozent des Kerns (800 × 320). Immer frei sichtbar ist nur der Fokus
+// (sicht.js: KARTEN_FOKUS, x ab 11,5 %): Infopunkte gehören dort hinein, am besten rechts vom Fluss.
 export const INFOPUNKT_PFLICHT_RUNDE = 1;
 
 export const INFOPUNKTE = [

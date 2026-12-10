@@ -22,65 +22,88 @@ function robbeDa(z) {
   return !z.beendet && ROBBE_RUNDEN.indexOf(z.runde) >= 0;
 }
 
-// Kegelrobbe im Stil der Karte: dunkle Kontur, flache Farben. Sie liegt auf einer Sandbank, hat den Vorderkörper
-// aufgerichtet, wendet den Kopf halb zum Betrachter und winkt mit einer Vorderflosse.
-// Merkmale der Art: lange, gerade („römische“) Schnauze, fast parallele Nasenlöcher, keine Ohrmuscheln, graues Fell
-// mit dunklen Flecken, Schnurrhaare. Freundlich, aber nicht kindlich: mittelgroße Augen mit einem Lichtpunkt,
-// geschlossener Mund, keine Wangenröte. Ohne Verläufe (keine ids), weil die Figur mehrmals im Dokument stehen kann.
-// Die Größe steht in style.css (.robbe-figur).
+// Kegelrobbe (Halichoerus grypus), möglichst naturnah im Stil der Karte (dunkle Kontur, sanfte Verläufe). Sie liegt
+// auf einer Sandbank, der Vorderkörper ist aufgerichtet, und sie winkt mit einer Vorderflosse.
+// Merkmale der Art: langer, spindelförmiger Körper mit kleinem Kopf; flacher Scheitel und lange, gerade Schnauze
+// („Pferdekopf“); große dunkle Augen; Ohröffnung ohne Ohrmuschel; schlitzförmige Nasenlöcher; helle Schnurrhaare;
+// graues Fell, am Rücken dunkler, am Bauch hell, mit unregelmäßigen dunklen Flecken; kurze Vorderflossen mit fünf
+// Krallen, fächerförmige Hinterflossen. Die Verläufe bekommen bei jedem Aufruf eigene ids (svgNummer), weil die
+// Figur mehrmals im Dokument stehen kann. Die Größe steht in style.css (.robbe-figur, .robbe-ort).
+let svgNummer = 0;
 function robbeSvg() {
-  const tinte = "#12304A";
-  const fell = "#8592A0";
-  const ruecken = "#6F7D89";
-  const hell = "#CBD3D9";
-  const flosse = "#5D6B77";
-  const fleck = "#4E5D69";
-  const kontur = ' stroke="' + tinte + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
-  const fein = ' fill="none" stroke="' + tinte + '" stroke-linecap="round"';
-  return '<svg class="robbe-figur" viewBox="0 0 120 96" aria-hidden="true" focusable="false">' +
+  svgNummer += 1;
+  const id = function (name) { return "robbe" + name + svgNummer; };
+  const kante = "#2A3A48";
+  const kontur = ' stroke="' + kante + '" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"';
+  const fein = ' fill="none" stroke="' + kante + '" stroke-linecap="round"';
+  return '<svg class="robbe-figur" viewBox="0 0 144 92" aria-hidden="true" focusable="false">' +
+    '<defs>' +
+    '<linearGradient id="' + id("Fell") + '" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#5B6874"/><stop offset="0.55" stop-color="#7E8A94"/><stop offset="1" stop-color="#B7BFC5"/></linearGradient>' +
+    '<linearGradient id="' + id("Kopf") + '" x1="0" y1="0" x2="0.35" y2="1">' +
+    '<stop offset="0" stop-color="#626F7A"/><stop offset="0.6" stop-color="#85919A"/><stop offset="1" stop-color="#AEB7BD"/></linearGradient>' +
+    '<linearGradient id="' + id("Flosse") + '" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#4E5A65"/><stop offset="1" stop-color="#6C7883"/></linearGradient>' +
+    "</defs>" +
     // Sandbank mit Schaumkante und Schatten
-    '<ellipse cx="58" cy="87" rx="55" ry="8" fill="#DCCB9C"/>' +
-    '<ellipse cx="58" cy="85.5" rx="51" ry="6" fill="#E9DCB5"/>' +
-    '<path d="M5 88 Q20 95 58 95 Q96 95 111 88" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>' +
-    '<ellipse cx="60" cy="84" rx="40" ry="4.2" fill="#0B2238" opacity="0.16"/>' +
-    // Hinterflossen
-    '<path d="M25 81 C17 79 10 76 6 71 C4 68 6 66 9 67 L14 70 C12 66 12 62 14 61 C17 60 19 64 21 69 C23 74 24 77 25 81 Z" ' +
-    'fill="' + flosse + '"' + kontur + "/>" +
-    // Körper: liegt auf dem Bauch, vorne aufgerichtet; Rücken etwas dunkler, Kehle und Brust hell
-    '<path d="M24 83 C19 72 31 60 47 56 C60 53 66 47 70 38 L76 30 L97 41 C101 51 103 64 99 76 C97 82 90 84 80 84 L28 84 ' +
-    'C25 84 24 84 24 83 Z" fill="' + fell + '"' + kontur + "/>" +
-    '<path d="M27 78 C25 69 35 61 48 58 C60 55 66 49 70 41 C66 54 56 60 45 63 C36 66 30 71 27 78 Z" fill="' + ruecken + '" opacity="0.55"/>' +
-    '<path d="M90 45 C97 51 100 63 97 75 C95 81 89 83 81 83 C85 71 86 57 90 45 Z" fill="' + hell + '"/>' +
-    '<g fill="' + fleck + '" opacity="0.6">' +
-    '<ellipse cx="40" cy="64" rx="3.2" ry="2"/><ellipse cx="52" cy="59" rx="2.4" ry="1.6"/><ellipse cx="60" cy="66" rx="2.8" ry="1.9"/>' +
-    '<ellipse cx="33" cy="72" rx="2" ry="2.5"/><ellipse cx="66" cy="55" rx="1.8" ry="1.3"/><ellipse cx="78" cy="47" rx="2.1" ry="1.4"/>' +
-    '<ellipse cx="47" cy="71" rx="1.6" ry="1.2"/><ellipse cx="86" cy="60" rx="1.7" ry="2.2"/></g>' +
-    // Vorderflosse liegt vorne auf dem Sand
-    '<path d="M86 81 C90 75 98 73 105 77 C108 80 104 83 96 83.5 Z" fill="' + flosse + '"' + kontur + "/>" +
-    // Kopf halb zum Betrachter, lange gerade Schnauze nach rechts (zur Sprechblase hin)
-    '<path d="M71 33 C68 21 76 12 86 12 C95 12 100 17 104 23 C107 27 111 30 111 34.5 C111 39 106.5 41 100.5 41 ' +
-    'C95 41 91 44 87 46 L74 42 Z" fill="' + fell + '"' + kontur + "/>" +
-    '<path d="M95 36.5 C98 33 103 32.5 107 33.5 C109.5 34.2 109.8 38 107.6 39.4 C104.6 40.8 99.5 40.8 96.6 39.6 ' +
-    'C95 38.9 94.4 37.6 95 36.5 Z" fill="' + hell + '"/>' +
-    '<g fill="' + fleck + '" opacity="0.5"><ellipse cx="80" cy="17" rx="1.9" ry="1.2"/><ellipse cx="75" cy="27" rx="1.4" ry="1.9"/></g>' +
-    // Augen mit je einem Lichtpunkt
-    '<ellipse cx="84.5" cy="24" rx="2.4" ry="2.7" fill="' + tinte + '"/>' +
-    '<ellipse cx="95.2" cy="24.6" rx="2.6" ry="2.9" fill="' + tinte + '"/>' +
-    '<circle cx="83.8" cy="23.1" r="0.7" fill="#FFFFFF"/><circle cx="94.4" cy="23.6" r="0.75" fill="#FFFFFF"/>' +
-    // Nase mit fast parallelen Nasenlöchern, geschlossener Mund, Schnurrhaare
-    '<path d="M106.2 32.4 C107.8 31.4 110.4 31.6 110.8 33.3 C111.1 34.8 109.6 35.8 108.2 35.8 C106.6 35.8 105.4 34.6 105.6 33.5 Z" ' +
-    'fill="' + tinte + '"/>' +
-    '<path d="M107.4 33 L107.9 34.6 M109.3 32.8 L109.7 34.4" stroke="' + fell + '" stroke-width="0.6" stroke-linecap="round"/>' +
-    '<path d="M100.5 39 Q104 40.4 107.6 38.6"' + fein + ' stroke-width="1.2"/>' +
-    '<g fill="' + tinte + '" opacity="0.5"><circle cx="101" cy="36.2" r="0.55"/><circle cx="103.2" cy="35.8" r="0.55"/>' +
-    '<circle cx="102.2" cy="37.6" r="0.55"/></g>' +
-    '<path d="M104 36.6 L115.5 34.2 M104.4 38 L116 38.6 M103.6 39.2 L113.8 42.4"' + fein + ' stroke-width="0.9" opacity="0.6"/>' +
-    // winkende Vorderflosse neben dem Kopf: breit und rund, mit drei Krallen an der Spitze
-    '<g class="robbe-flosse">' +
-    '<path d="M75 52 C70.5 47.5 65.5 42 63.2 36.4 C61.6 32.4 63.6 29.4 67 30.4 C71 31.6 76 37.4 81.5 46 Z" fill="' + flosse + '"' +
-    kontur + "/>" +
-    '<path d="M64.6 35.2 L62.9 35.6 M65.4 32.9 L63.8 32.6 M67.3 31.4 L66.6 29.9"' + fein + ' stroke-width="1.1"/>' +
+    '<ellipse cx="72" cy="85" rx="68" ry="6.5" fill="#DCCB9C"/>' +
+    '<ellipse cx="72" cy="83.6" rx="64" ry="5" fill="#E9DCB5"/>' +
+    '<path d="M5 86 Q24 92 72 92 Q120 92 139 86" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>' +
+    '<ellipse cx="74" cy="81.6" rx="48" ry="3.2" fill="#0B2238" opacity="0.18"/>' +
+    // Hinterflossen: fächerförmig, mit Zehen
+    '<path d="M33 74 C25 74 17 74.5 10.5 76.5 C8 77.2 7.6 79.4 9.4 80.2 C7.8 81.2 8.6 83.2 10.6 83 C18 82.4 26 81 34 79 Z" fill="url(#' + id("Flosse") + ')"' + kontur + "/>" +
+    '<path d="M34 71 C27 69 20 65.5 13 60.5 C10.8 59 8.4 60.4 9.4 62.6 C7.4 62.8 6.6 65 8.2 66.2 C6.8 67.4 7.2 69.4 9 70 C15 72 23 74.4 33 76.4 Z" fill="url(#' + id("Flosse") + ')"' + kontur + "/>" +
+    '<path d="M13 63 L24 68.4 M11 66.4 L23 70.6 M13 79.6 L25 78.8"' + fein + ' stroke-width="0.6" opacity="0.55"/>' +
+    // Körper mit Hals und Kopf in einem Umriss: langer, spindelförmiger Leib, Vorderkörper aufgerichtet,
+    // flacher Scheitel und lange, gerade bis leicht gewölbte Schnauze („Pferdekopf“ der Kegelrobbe)
+    '<path d="M31 70 C43 62 58 56.5 74 53.5 C86 51 94 46 99 38 C102 32 103 25 107 19.5 C110.6 15.6 116 14.2 121.5 15.2 ' +
+    'C127 16.4 132.5 20.2 137.4 24.4 C139.6 26.4 139.6 29.6 137 31 C132.6 33.2 126.6 34.2 122 35.6 C118.8 36.8 117.4 40.2 117.8 44.5 ' +
+    'C118.4 53 116.6 63 111.5 72 C109.4 76 105.4 79.4 99.5 80 L37 80 C32 80 29 76 31 70 Z" fill="url(#' + id("Fell") + ')"' + kontur + "/>" +
+    // nasser Glanz auf dem Rücken und dem Scheitel
+    '<path d="M46 62.5 C60 56.5 76 54 88 49.5 C93 47.5 96.5 43.5 98.5 39.5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.28"/>' +
+    '<path d="M110 19 C113.6 16 118.6 15.4 123.4 16.4" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.35"/>' +
+    // unregelmäßige dunkle Flecken, auf dem Rücken dichter
+    '<g fill="#36424C" opacity="0.42">' +
+    '<path d="M48 63 c2-1.6 5-1.4 5.4 0.4 c0.3 1.6-2.4 2.6-4.4 2.4 c-1.6-0.2-2.4-1.6-1-2.8z"/>' +
+    '<path d="M60 58.4 c1.6-1 3.8-0.8 4 0.6 c0.2 1.2-1.8 2-3.2 1.8 c-1.2-0.2-1.8-1.4-0.8-2.4z"/>' +
+    '<path d="M69 61 c2.4-1.2 5.6-0.6 5.4 1.2 c-0.2 1.6-3.2 2.2-5 1.6 c-1.4-0.4-1.6-2-0.4-2.8z"/>' +
+    '<path d="M79 54.6 c1.4-0.8 3.4-0.6 3.4 0.6 c0 1-1.6 1.6-2.8 1.4 c-1-0.2-1.4-1.2-0.6-2z"/>' +
+    '<path d="M88 52 c1.2-1 3-0.8 3.2 0.4 c0.1 1-1.4 1.8-2.6 1.6 c-1-0.2-1.4-1.2-0.6-2z"/>' +
+    '<path d="M40 70 c1.4-0.8 3.2-0.4 3 0.8 c-0.2 1-1.8 1.4-2.8 1 c-0.8-0.4-1-1.2-0.2-1.8z"/>' +
+    '<path d="M56 67 c1-0.6 2.4-0.4 2.4 0.4 c0 0.8-1.2 1.2-2 1 c-0.8-0.2-1-0.9-0.4-1.4z"/>' +
+    '<path d="M97 47 c1-0.8 2.6-0.6 2.6 0.4 c0 0.8-1.2 1.4-2 1.2 c-0.8-0.2-1.2-1-0.6-1.6z"/>' +
+    '<path d="M104 30 c0.8-1 2.2-1 2.4-0.1 c0.2 0.8-0.8 1.6-1.6 1.6 c-0.8 0-1.2-0.8-0.8-1.5z"/>' +
+    '<path d="M108 40 c1-0.6 2.2-0.3 2.1 0.5 c-0.1 0.7-1.1 1-1.8 0.8 c-0.6-0.2-0.8-0.9-0.3-1.3z"/>' +
     "</g>" +
+    // Hautfalten am aufgerichteten Hals
+    '<path d="M113.5 40.5 C115 42.6 115.8 45 115.6 47.6 M110.6 44 C112 46.4 112.4 49 112 51.4"' + fein + ' stroke-width="0.7" opacity="0.45"/>' +
+    // Schnauze etwas heller, Nasenspiegel dunkler, schlitzförmiges Nasenloch, Mundlinie
+    '<ellipse cx="137.3" cy="27.7" rx="2" ry="2.6" fill="#3F4B55" opacity="0.7"/>' +
+    '<path d="M135.7 25.8 C136.7 26.4 137.4 27.3 137.7 28.4"' + fein + ' stroke-width="1" />' +
+    '<path d="M137.2 30.9 C133.4 32.6 128.6 33.4 124.8 33.6"' + fein + ' stroke-width="0.8" opacity="0.8"/>' +
+    // Barthaarpolster und helle Schnurrhaare
+    '<g fill="' + kante + '" opacity="0.45"><circle cx="130" cy="29.4" r="0.42"/><circle cx="132" cy="29.7" r="0.42"/>' +
+    '<circle cx="131" cy="31" r="0.42"/><circle cx="133" cy="31.2" r="0.42"/><circle cx="129.2" cy="30.8" r="0.42"/></g>' +
+    '<path d="M133 29.6 C136 28.8 139.4 28.4 143.6 29 M133.2 30.8 C136.6 31 139.6 31.8 143 33.4 M132.4 31.8 C135.4 33.2 137.8 35.2 140.2 37.8"' +
+    ' fill="none" stroke="#E4E9EC" stroke-width="0.6" stroke-linecap="round"/>' +
+    '<path d="M133 29.6 C136 28.8 139.4 28.4 143.6 29 M133.2 30.8 C136.6 31 139.6 31.8 143 33.4 M132.4 31.8 C135.4 33.2 137.8 35.2 140.2 37.8"' +
+    ' fill="none" stroke="' + kante + '" stroke-width="0.25" stroke-linecap="round" opacity="0.5"/>' +
+    // Auge: groß und dunkel wie bei Robben, leicht mandelförmig, mit dunklem Rand und einem kleinen Lichtpunkt
+    '<ellipse cx="120" cy="21.3" rx="3.8" ry="3" fill="#2E3A44" opacity="0.35"/>' +
+    '<ellipse cx="120" cy="21.3" rx="2.5" ry="2.1" fill="#10171E" transform="rotate(-8 120 21.3)"/>' +
+    '<circle cx="119.2" cy="20.6" r="0.6" fill="#FFFFFF" opacity="0.9"/>' +
+    // Ohröffnung (Robben haben keine Ohrmuscheln)
+    '<ellipse cx="111.4" cy="23.6" rx="0.8" ry="0.7" fill="#2A3640" opacity="0.75"/>' +
+    // winkende Vorderflosse: kurz und breit, mit fünf Krallen
+    '<g class="robbe-flosse">' +
+    '<path d="M101 55.5 C99.6 50.4 96.6 45 93.6 41 C91.6 38.2 89.4 35 86.4 34 C83.6 33 80.6 34.2 80.2 36.8 ' +
+    'C79.8 39.4 81.6 42 83.4 44.6 C86.2 48.6 89.4 53.8 92.6 59.6 Z" fill="url(#' + id("Flosse") + ')"' + kontur + "/>" +
+    '<path d="M80.4 38.6 L78.9 38.9 M80.9 36.6 L79.6 35.7 M82.4 35 L81.8 33.6 M84.3 34.3 L84.2 32.8 M86.3 34.3 L86.8 32.9"' + fein + ' stroke-width="0.8"/>' +
+'<path d="M84.2 39.6 C87 43.6 89.6 47.6 92.4 52.4 M87 38.4 C89.8 42 92.6 46 95.2 50.4"' + fein + ' stroke-width="0.5" opacity="0.45"/>' +
+    "</g>" +
+    // vordere Flosse der anderen Seite liegt auf dem Sand unter der Brust
+    '<path d="M104 76.6 C108 76.6 112.6 77.6 116.4 79.4 C118.4 80.4 117.8 82.2 115.6 82.4 L104.6 82.2 C102.6 81.4 102.4 77.6 104 76.6 Z" fill="url(#' + id("Flosse") + ')"' + kontur + "/>" +
+    '<path d="M115.8 79.6 L117.4 79.2 M116.6 81 L118.2 81.2"' + fein + ' stroke-width="0.7"/>' +
     "</svg>";
 }
 
