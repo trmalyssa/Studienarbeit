@@ -34,7 +34,7 @@ export function sprachwahlVorbereiten() {
   try {
     const gemerkt = localStorage.getItem(SPRACH_SCHLUESSEL);
     if (SPRACHEN[gemerkt]) sprache = gemerkt;
-  } catch (fehler) {
+  } catch {
     // kein Zugriff auf den Speicher (z. B. privater Modus): Deutsch bleibt
   }
   spracheAnwenden();
@@ -67,7 +67,7 @@ function spracheWechseln(code) {
   sprache = code;
   try {
     localStorage.setItem(SPRACH_SCHLUESSEL, code);
-  } catch (fehler) {
+  } catch {
     // Merken nicht möglich: die Wahl gilt dann nur bis zum Neuladen
   }
   spracheAnwenden();

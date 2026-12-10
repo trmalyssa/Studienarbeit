@@ -79,7 +79,7 @@ function lokaleEintraege() {
   try {
     const daten = JSON.parse(localStorage.getItem(LOKAL_SCHLUESSEL));
     return Array.isArray(daten) ? daten.filter(function (e) { return e && typeof e === "object"; }) : [];
-  } catch (fehler) {
+  } catch {
     return [];
   }
 }
@@ -89,7 +89,7 @@ function lokalSpeichern(eintrag) {
     const liste = lokaleEintraege();
     liste.push(eintrag);
     localStorage.setItem(LOKAL_SCHLUESSEL, JSON.stringify(liste));
-  } catch (fehler) {
+  } catch {
     // Speichern nicht möglich (z. B. privater Modus): Spiel läuft trotzdem weiter
   }
 }

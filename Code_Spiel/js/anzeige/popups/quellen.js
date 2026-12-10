@@ -2,8 +2,7 @@
 // POP-UP: Quellen
 // ==========================================================
 
-import { QUELLEN_FLUGVERKEHR, QUELLEN_MODELL } from "../../daten/massnahmen.js";
-import { FLUGHAFEN_AKTIV } from "../../daten/regeln.js";
+import { QUELLEN_MODELL } from "../../daten/massnahmen.js";
 import { MEERESFAKTEN } from "../../daten/startbildschirm.js";
 import { FRAGEN, INFOPUNKTE } from "../../daten/wissen.js";
 import { quizFuerRunde } from "../../modell/quiz.js";
@@ -62,7 +61,7 @@ export function quellenZeigen() {
       return "<li>" + escapeHtml(b.nachweis) + "</li>";
     }).join("") + "</ul>";
   } else if (start.bilder.length) {
-    html += "<p>Für die Hintergrundbilder ist noch kein Bildnachweis eingetragen (HINTERGRUNDBILDER in script.js).</p>";
+    html += "<p>Für die Hintergrundbilder ist noch kein Bildnachweis eingetragen (HINTERGRUNDBILDER in js/daten/startbildschirm.js).</p>";
   } else {
     html += "<p>Gezeichnete Küstenszene, Teil des Spiels.</p>";
   }
@@ -70,12 +69,6 @@ export function quellenZeigen() {
     "<p>Arten und Aussehen (" + escapeHtml(FISCH_ARTEN.map(function (a) { return a.name; }).join(", ")) + ") nach: " +
     '<a href="https://www.schutzstation-wattenmeer.de/wissen/tiere/fische/" target="_blank" rel="noopener noreferrer">' +
     "Schutzstation Wattenmeer, Fische der Nordsee</a></p>";
-  if (FLUGHAFEN_AKTIV) {
-    html += "<h3>Flughafen und Flugverkehr</h3><ul class=\"liste-kompakt\">" + QUELLEN_FLUGVERKEHR.map(function (q) {
-      return '<li>' + escapeHtml(q.thema) + ': <a href="' + escapeHtml(q.url) + '" target="_blank" rel="noopener noreferrer">' +
-        escapeHtml(q.name) + "</a></li>";
-    }).join("") + "</ul>";
-  }
   html += '<p class="klein">Die Fakten zeigen den Stand der jeweiligen Quelle. Zahlen zu Beständen ändern ' +
     "sich mit jeder neuen Zählung.</p>";
   el("quellenInhalt").innerHTML = html;

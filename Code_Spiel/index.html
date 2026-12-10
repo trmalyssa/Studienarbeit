@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=37">
+  <link rel="stylesheet" href="style.css?v=38">
 </head>
 <body>
 
@@ -102,7 +102,7 @@
       </div>
       <div class="fenster-fuss">
         <div id="auswahlUebersicht" class="auswahl-uebersicht" aria-live="polite"></div>
-        <!-- Was noch fehlt, bevor die Runde enden kann (oder eine Warnung); Text setzt script.js -->
+        <!-- Was noch fehlt, bevor die Runde enden kann (oder eine Warnung); Text setzt massnahmen.js -->
         <p id="rundenHinweisZeile" class="runden-hinweis" aria-live="polite"></p>
         <button id="naechsteRunde" class="haupt-knopf" type="button" aria-describedby="rundenHinweisZeile">Runde beenden</button>
       </div>
@@ -112,7 +112,7 @@
   <!-- ===== Startbildschirm ===== -->
   <!-- Aufbau wie ein Spiele-Hauptmenü: Titel oben, Knöpfe in der Mitte.
        Die Meeresfakten stehen im Ladebildschirm (nach Namenseingabe und Spielstart).
-       Hintergrund: Fotos aus dem Ordner "bilder" (siehe HINTERGRUNDBILDER in script.js),
+       Hintergrund: Fotos aus dem Ordner "bilder" (siehe HINTERGRUNDBILDER in js/daten/startbildschirm.js),
        darunter eine gezeichnete Küstenszene als Ersatz. -->
   <div id="startbildschirm">
     <div class="start-hintergrund" aria-hidden="true">
@@ -129,7 +129,7 @@
     </div>
 
     <!-- Sprachwahl rechts oben: Klick klappt das Kästchen nach unten auf (kein Pop-up) und zeigt
-         darunter die andere Sprache mit Flagge. Texte und Flaggen setzt script.js (spracheAnwenden). -->
+         darunter die andere Sprache mit Flagge. Texte und Flaggen setzt sprachwahl.js (spracheAnwenden). -->
     <div id="sprachWahl" class="sprach-wahl">
       <button id="sprachKnopf" class="sprach-kopf" type="button" aria-expanded="false" aria-controls="sprachListe">
         <span id="sprachLabel" class="sprach-label">Sprache</span>
@@ -213,7 +213,7 @@
           <span id="ladeFuellung" class="lade-fuellung"></span>
         </div>
         <div class="lade-zeile">
-          <span id="ladeStatus" class="lade-status"></span>
+          <span id="ladeStatus"></span>
           <span id="ladeProzent" class="lade-prozent">0 %</span>
         </div>
       </div>
@@ -447,6 +447,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=44"></script>
+  <script type="module" src="js/main.js?v=45"></script>
 </body>
 </html>

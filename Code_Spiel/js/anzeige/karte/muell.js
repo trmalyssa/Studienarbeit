@@ -7,7 +7,6 @@ import { PERSONEN } from "../../daten/personen.js";
 import { EINTRAG_GRUND } from "../../daten/regeln.js";
 import { INFOPUNKTE } from "../../daten/wissen.js";
 import { begrenzen } from "../../werkzeuge.js";
-import { flughafenFlaeche } from "./flughafen.js";
 import { flussBreite, flussMitte, flussPunkt } from "./fluss.js";
 import { hinweisSchildOrte, muelleimerOrte, muellfaengerLage } from "./massnahmen.js";
 import { MUELL_ARTEN, MUELL_AUFRECHT, muellSymbolSvg } from "./muell-symbole.js";
@@ -19,7 +18,7 @@ import { imRechteck, KARTE_B, KARTE_H, kuestenlinie, robbeFlaeche, STRAND_BREITE
 // Infopunkte und Personen stehen in Prozent der Karte; hier in Karteneinheiten umgerechnet.
 export function muellSperrflaechen(z) {
   const flaechen = ortFlaechen(z, 4).concat([                     // Hotels, Kiosk, Gästehäuser, Fabriken
-    [730, 90, 22, 80], [ABWASSER_X - 5, fabriken(z)[0].unten - 4, 10, 34], flughafenFlaeche()   // Hafensteg, Abwasserrohr, Flughafen
+    [730, 90, 22, 80], [ABWASSER_X - 5, fabriken(z)[0].unten - 4, 10, 34]   // Hafensteg, Abwasserrohr
   ]);
   INFOPUNKTE.forEach(function (p) {
     flaechen.push([p.x * 8 - 15, p.y * 3.2 - 14, 30, 38]);       // Knopf und Beschriftung

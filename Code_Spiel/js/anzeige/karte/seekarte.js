@@ -7,7 +7,6 @@ import { DRUCK_START, EINTRAG_GRUND, RUNDEN } from "../../daten/regeln.js";
 import { aktiveWirkung } from "../../modell/simulation.js";
 import { zustand } from "../../modell/zustand.js";
 import { begrenzen, el } from "../../werkzeuge.js";
-import { abflugSvg, flughafenBodenSvg, flughafenGebaeude } from "./flughafen.js";
 import { abwasserFahneSvg, flussBreite, flussMitte, flussPunkt, flussUferLinie, flussUmriss, glatterPfad } from "./fluss.js";
 import { brutSchildSvg, fabrikSvg, hotelGrossSvg, hotelKleinSvg, kioskSvg, rauchSvg, schornsteinSpitze } from "./gebaeude.js";
 import { kreuzfahrtschiffSvg, kutterSvg, muelleimerSvg, stegSvg, windradSvg } from "./hafen.js";
@@ -130,7 +129,6 @@ export function seekarteSvg(z, sicht) {
   s += wiesenSvg();
   s += strandhaferSvg();
   s += baeumeSvg(z);
-  s += flughafenBodenSvg();
   s += landtiereSvg(z, sicht);
 
   // Brutzone am Strand: rot gestrichelter Bereich links der Flussmündung, mit Schild.
@@ -206,7 +204,6 @@ export function seekarteSvg(z, sicht) {
   werke.forEach(function (f) {
     gebaeude.push({ unten: f.unten, svg: '<g transform="' + f.transform + '">' + fabrikSvg(f.x, f.y, f.b, f.h, f.zacken, f.schrift) + "</g>" });
   });
-  gebaeude.push(flughafenGebaeude(z));
   s += '<g filter="url(#kaSchatten)">' + gebaeude.sort(function (a, b) { return a.unten - b.unten; }).map(function (g) {
     return g.svg;
   }).join("") + "</g>";
@@ -240,9 +237,6 @@ export function seekarteSvg(z, sicht) {
     muelleimerOrte().forEach(function (o) { s += muelleimerSvg(o.x, o.y, tinte); });
     hinweisSchildOrte().forEach(function (o) { s += hinweisSchildSvg(o.x, o.y); });
   }
-
-  // Startendes Flugzeug über allem anderen
-  s += abflugSvg(z);
 
   // Treibgut im ganzen Meer (Eintrag): Plastikflaschen und -tüten
   s += treibgutSvg(z);
