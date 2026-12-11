@@ -4,7 +4,7 @@
 
 /* ===== Grundwerte (zentral änderbar) ===== */
 :root {
-  --layout-version: 22;       /* js/main.js prüft diesen Wert, damit HTML, CSS und JS zusammenpassen */
+  --layout-version: 23;       /* js/main.js prüft diesen Wert, damit HTML, CSS und JS zusammenpassen */
   --tinte: #12304A;          /* Linien und Text wie auf einer Seekarte */
   --tinte-2: #3E5A70;        /* zweitrangiger Text */
   --tinte-3: #687F91;        /* Hinweise */
@@ -582,7 +582,8 @@ button {
   animation: schaukeln 3.2s ease-in-out infinite;
 }
 
-/* Die Vorderflosse winkt dreimal, wenn die Robbe erscheint oder zu sprechen beginnt */
+/* Die Vorderflosse winkt dreimal, wenn die Robbe erscheint oder zu sprechen beginnt (den Drehpunkt setzt jede
+   Figur in robbe-figuren.js selbst) */
 .robbe-flosse {
   transform-box: fill-box;
   transform-origin: 88% 92%;
@@ -607,7 +608,21 @@ button {
   background: #fff;
 }
 
-.robbe-knopf.ungelesen .person-blase { animation: wippen 1.6s ease-in-out infinite; }
+/* Ungelesen: größere Blase mit dickem „!“ (robbe.js, AUSRUFEZEICHEN), die auf und ab hüpft */
+.robbe-knopf.ungelesen .person-blase {
+  min-width: calc(var(--figur) * 1.5);
+  height: calc(var(--figur) * 1.3);
+  margin-bottom: 7px;
+  border-width: 2px;
+  animation: robbe-hupfen 1.5s ease-in-out infinite;
+}
+
+.robbe-ausruf {
+  display: block;
+  width: auto;
+  height: calc(var(--figur) * 0.95);
+  fill: currentColor;
+}
 
 .robbe-knopf.ungelesen:hover .person-blase,
 .robbe-knopf.ungelesen:focus-visible .person-blase {
@@ -769,6 +784,14 @@ button {
 @keyframes robbe-auftauchen {
   from { opacity: 0; transform: translateY(24%); }
   to   { opacity: 1; transform: none; }
+}
+
+/* Zweimal hüpfen (hoch, dann kleiner), kurze Pause */
+@keyframes robbe-hupfen {
+  0%, 46%, 100% { transform: translateY(0); }
+  14% { transform: translateY(-12px); }
+  28% { transform: translateY(0); }
+  37% { transform: translateY(-5px); }
 }
 
 @keyframes robbe-winken {
@@ -1018,7 +1041,6 @@ button {
 }
 
 .ziel-verfehlt { font-weight: 600; color: var(--rot); }
-.ziel-warnung { font-weight: 600; color: #8A5A00; }
 
 .muell-prognose {
   margin-top: 10px;
@@ -2799,11 +2821,9 @@ p + .info-tabelle { margin-top: 10px; }
   gap: 18px;
   padding: 10px 16px;
   background: var(--papier);
-  border-left: 6px solid var(--rot);
+  border-left: 6px solid var(--ergebnis-farbe, var(--tinte-3));    /* Farbe nach Punktzahl (auswertung.js) */
   border-radius: 4px;
 }
-
-.ergebnis-ok { border-left-color: var(--gruen); }
 
 .ergebnis-score {
   display: flex;
@@ -2838,7 +2858,7 @@ p + .info-tabelle { margin-top: 10px; }
   list-style: none;
 }
 
-ul.ergebnis-ziel li::before { content: "✗ "; font-weight: 700; color: var(--rot, #C8382E); }
+ul.ergebnis-ziel li::before { content: "✗ "; font-weight: 700; color: var(--ergebnis-farbe-text, var(--tinte-2)); }
 
 /* Endauswertung kompakt: engere Abstände, Diagramme nebeneinander, Profil zweispaltig */
 #auswertungInhalt .bericht-block + .bericht-block {
@@ -2953,6 +2973,13 @@ ul.ergebnis-ziel li::before { content: "✗ "; font-weight: 700; color: var(--ro
   background: #FBF3DF;
   border-top: none !important;
   border-radius: 4px;
+}
+
+/* Der Kasten „Zum Nachdenken“ hat keine Linie oben: Eine Linie unter „Deine Entscheidungen“ (dem Block davor)
+   trennt die beiden trotzdem sichtbar. */
+#auswertungInhalt .aufklapp-block {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--linie);
 }
 
 /* ===== Leaderboard ===== */

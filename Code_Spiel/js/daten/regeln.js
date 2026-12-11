@@ -94,6 +94,8 @@ export const REGIONEN_FOLGE = ["strand", "meer", "land"];
 //   erreichbar (bester Weg 97 Punkte, 933 Zielwege). Ohne Pfand in Runde 6 waren es nur 95 Punkte und 106 Wege.
 // - Ökonomie mischt in jeder Runde Wachstum (mit Nebenwirkungen) und grünere Wege. In Runde 11 stehen nur Karten,
 //   die man meist noch nicht hat (Hotels und Siegel wären dort fast immer schon umgesetzt und fielen heraus).
+//   Der Offshore-Windpark steht in den Meer-Runden 2, 5 und 8, weil er vor der Küste gebaut wird (Beam-Search:
+//   bester Weg weiter 100 Punkte, 609 statt 525 Zielwege unter 2.000; vorher in den Land-Runden 3, 6 und 9).
 // - Soziales kommt sechs- bis achtmal.
 // - Was in Runde 12 beschlossen wird, wirkt nur noch sofort (Akzeptanz, Aufräumaktion): Die übrigen Wirkungen
 //   setzen erst nach dem Spielende ein.
@@ -102,28 +104,28 @@ export const ANGEBOT_PLAN = [
                    oekonomie: ["kreuzfahrt", "quoten", "fischmarkt"],
                    sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
   /* 2 Meer   */ { oeko: ["netzrueckgabe", "schutzgebiet", "selektivfang"],
-                   oekonomie: ["kreuzfahrt", "gewerbe", "oekotourismus"],
+                   oekonomie: ["kreuzfahrt", "gewerbe", "windpark"],
                    sozial: ["buergerdialog", "umweltbildung", "fischerkooperation"] },
   /* 3 Land   */ { oeko: ["pfand", "muellfaenger", "abwasser"],
-                   oekonomie: ["quoten", "windpark", "fischmarkt"],
+                   oekonomie: ["quoten", "oekotourismus", "fischmarkt"],
                    sozial: ["umweltbildung", "buergerdialog", "umstiegshilfe"] },
   /* 4 Strand */ { oeko: ["schilder", "kontrollen", "strandreinigung"],
                    oekonomie: ["kreuzfahrt", "gewerbe", "hotels"],
                    sozial: ["umweltbildung", "umstiegshilfe", "fischerkooperation"] },
   /* 5 Meer   */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"],
-                   oekonomie: ["gewerbe", "oekotourismus", "kurtaxe"],
+                   oekonomie: ["gewerbe", "oekotourismus", "windpark"],
                    sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
   /* 6 Land   */ { oeko: ["pfand", "abwasser", "aue"],
-                   oekonomie: ["quoten", "windpark", "fischmarkt"],
+                   oekonomie: ["quoten", "kurtaxe", "fischmarkt"],
                    sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] },
   /* 7 Strand */ { oeko: ["kontrollen", "brutschutz", "strandreinigung"],
                    oekonomie: ["quoten", "hotels", "kurtaxe"],
                    sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
   /* 8 Meer   */ { oeko: ["netzrueckgabe", "schutzgebiet", "hafenabfall"],
-                   oekonomie: ["kreuzfahrt", "fischmarkt", "oekotourismus"],
+                   oekonomie: ["kreuzfahrt", "fischmarkt", "windpark"],
                    sozial: ["buergerdialog", "umweltbildung", "aufraeumen"] },
   /* 9 Land   */ { oeko: ["pfand", "muellfaenger", "aue"],
-                   oekonomie: ["kreuzfahrt", "gewerbe", "windpark"],
+                   oekonomie: ["kreuzfahrt", "gewerbe", "oekotourismus"],
                    sozial: ["umweltbildung", "fischerkooperation", "umstiegshilfe"] },
   /* 10 Strand*/ { oeko: ["schilder", "brutschutz", "strandreinigung"],
                    oekonomie: ["quoten", "fischmarkt", "kurtaxe"],

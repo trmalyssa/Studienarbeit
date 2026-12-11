@@ -8,7 +8,9 @@ import { aktiveWirkung } from "../../modell/simulation.js";
 import { zustand } from "../../modell/zustand.js";
 import { begrenzen, el } from "../../werkzeuge.js";
 import { abwasserFahneSvg, flussBreite, flussMitte, flussPunkt, flussUferLinie, flussUmriss, glatterPfad } from "./fluss.js";
-import { brutSchildSvg, fabrikSvg, hotelGrossSvg, hotelKleinSvg, kioskSvg, rauchSvg, schornsteinSpitze } from "./gebaeude.js";
+import {
+  brutSchildSvg, fabrikSvg, hotelGrossSvg, hotelKleinSvg, kioskSvg, meeresSchildSvg, rauchSvg, schornsteinSpitze
+} from "./gebaeude.js";
 import { kreuzfahrtschiffSvg, kutterSvg, muelleimerSvg, stegSvg, windradSvg } from "./hafen.js";
 import { baeumeSvg, flussOberlaufSvg, meerGlitzerSvg, randLandSvg, strandhaferSvg, wiesenSvg } from "./landschaft.js";
 import { hinweisSchildOrte, hinweisSchildSvg, muelleimerOrte, muellfaengerSvg } from "./massnahmen.js";
@@ -42,7 +44,7 @@ export function seekarteSvg(z, sicht) {
     'preserveAspectRatio="xMidYMid slice" focusable="false">';
   s += "<defs>" +
     '<pattern id="schraffur" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-    '<line x1="0" y1="0" x2="0" y2="9" stroke="#B0307A" stroke-width="1.2" opacity="0.35"/></pattern>' +
+    '<line x1="0" y1="0" x2="0" y2="9" stroke="#2E8B57" stroke-width="1.2" opacity="0.35"/></pattern>' +
     // Meer: hell am Ufer, dunkler zur offenen See (wie das Meer im Titelbild)
     '<linearGradient id="kaMeer" x1="0" y1="' + (104 + STRAND_BREITE) + '" x2="0" y2="' + Math.max(KARTE_H, unten).toFixed(0) + '" gradientUnits="userSpaceOnUse">' +
     '<stop offset="0" stop-color="' + farben.flach + '"/><stop offset="1" stop-color="' + farben.tief + '"/></linearGradient>' +
@@ -100,10 +102,13 @@ export function seekarteSvg(z, sicht) {
     s += abwasserFahneSvg(ABWASSER_X, yRohr + 6, abwasser);
   }
 
-  // Schutzgebiet (wie ein Sperrgebiet auf Seekarten)
+  // Meeresschutzgebiet: runde, grün gestrichelte Zone mit Schild am linken Rand
   if (istUmgesetzt(z, "schutzgebiet")) {
-    s += '<path d="M372,214 L612,198 L648,300 L356,308 Z" fill="url(#schraffur)" stroke="#B0307A" ' +
-      'stroke-width="1.6" stroke-dasharray="11 5"/>';
+    const zone = 'cx="502" cy="254" rx="148" ry="54"';
+    s += "<ellipse " + zone + ' fill="#2E8B57" fill-opacity="0.12"/>' +
+      "<ellipse " + zone + ' fill="url(#schraffur)" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="3.4"/>' +
+      "<ellipse " + zone + ' fill="none" stroke="#2E8B57" stroke-width="1.8" stroke-dasharray="11 5"/>';
+    s += meeresSchildSvg(390, 244, tinte);
   }
 
   // Offshore-Windpark (links unten)

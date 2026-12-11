@@ -7,6 +7,7 @@
 //   ROBBE_RUNDEN (3, 6, 9):  „!“ über ihr; ein Klick öffnet eine Folge von Sprechblasen neben ihr: Stand, in der
 //                            Runde vor den Zielrunden das Ziel, dann ein Tipp. Freiwillig, ohne Pop-up.
 //   nach dem letzten Bericht: Sie kündigt über der abgedunkelten Karte das Abschlussquiz an (#popupRobbeAbschluss).
+// Die Zeichnung selbst steht in robbe-figuren.js.
 
 import { KENNZAHL_NAMEN, MUELL_SCHWELLE, ROBBE_RAND, ROBBE_RUNDEN, SAEULEN } from "../../daten/regeln.js";
 import { kennzahlPunkte, kursGrad, kursSoll, zielFenster } from "../../modell/bewertung.js";
@@ -17,94 +18,10 @@ import { el, elementBauen, zahl } from "../../werkzeuge.js";
 import { namenListe, robbeSprechblaseAktualisieren } from "../massnahmen.js";
 import { wertVon, ZIELWERTE } from "../zielwerte.js";
 import { popupFertig, popupOeffnen } from "./popup.js";
+import { robbeSvg } from "./robbe-figuren.js";
 
 function robbeDa(z) {
   return !z.beendet && ROBBE_RUNDEN.indexOf(z.runde) >= 0;
-}
-
-// Kegelrobbe (Halichoerus grypus), möglichst naturnah im Stil der Karte (dunkle Kontur, sanfte Verläufe). Sie liegt
-// auf einer Sandbank, der Vorderkörper ist aufgerichtet, und sie winkt mit einer Vorderflosse.
-// Merkmale der Art: langer, spindelförmiger Körper mit kleinem Kopf; flacher Scheitel und lange, gerade Schnauze
-// („Pferdekopf“); große dunkle Augen; Ohröffnung ohne Ohrmuschel; schlitzförmige Nasenlöcher; helle Schnurrhaare;
-// graues Fell, am Rücken dunkler, am Bauch hell, mit unregelmäßigen dunklen Flecken; kurze Vorderflossen mit fünf
-// Krallen, fächerförmige Hinterflossen. Die Verläufe bekommen bei jedem Aufruf eigene ids (svgNummer), weil die
-// Figur mehrmals im Dokument stehen kann. Die Größe steht in style.css (.robbe-figur, .robbe-ort).
-let svgNummer = 0;
-function robbeSvg() {
-  svgNummer += 1;
-  const id = function (name) { return "robbe" + name + svgNummer; };
-  const kante = "#2A3A48";
-  const kontur = ' stroke="' + kante + '" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"';
-  const fein = ' fill="none" stroke="' + kante + '" stroke-linecap="round"';
-  return '<svg class="robbe-figur" viewBox="0 0 144 92" aria-hidden="true" focusable="false">' +
-    '<defs>' +
-    '<linearGradient id="' + id("Fell") + '" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0" stop-color="#5B6874"/><stop offset="0.55" stop-color="#7E8A94"/><stop offset="1" stop-color="#B7BFC5"/></linearGradient>' +
-    '<linearGradient id="' + id("Kopf") + '" x1="0" y1="0" x2="0.35" y2="1">' +
-    '<stop offset="0" stop-color="#626F7A"/><stop offset="0.6" stop-color="#85919A"/><stop offset="1" stop-color="#AEB7BD"/></linearGradient>' +
-    '<linearGradient id="' + id("Flosse") + '" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0" stop-color="#4E5A65"/><stop offset="1" stop-color="#6C7883"/></linearGradient>' +
-    "</defs>" +
-    // Sandbank mit Schaumkante und Schatten
-    '<ellipse cx="72" cy="85" rx="68" ry="6.5" fill="#DCCB9C"/>' +
-    '<ellipse cx="72" cy="83.6" rx="64" ry="5" fill="#E9DCB5"/>' +
-    '<path d="M5 86 Q24 92 72 92 Q120 92 139 86" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>' +
-    '<ellipse cx="74" cy="81.6" rx="48" ry="3.2" fill="#0B2238" opacity="0.18"/>' +
-    // Hinterflossen: fächerförmig, mit Zehen
-    '<path d="M33 74 C25 74 17 74.5 10.5 76.5 C8 77.2 7.6 79.4 9.4 80.2 C7.8 81.2 8.6 83.2 10.6 83 C18 82.4 26 81 34 79 Z" fill="url(#' + id("Flosse") + ')"' + kontur + "/>" +
-    '<path d="M34 71 C27 69 20 65.5 13 60.5 C10.8 59 8.4 60.4 9.4 62.6 C7.4 62.8 6.6 65 8.2 66.2 C6.8 67.4 7.2 69.4 9 70 C15 72 23 74.4 33 76.4 Z" fill="url(#' + id("Flosse") + ')"' + kontur + "/>" +
-    '<path d="M13 63 L24 68.4 M11 66.4 L23 70.6 M13 79.6 L25 78.8"' + fein + ' stroke-width="0.6" opacity="0.55"/>' +
-    // Körper mit Hals und Kopf in einem Umriss: langer, spindelförmiger Leib, Vorderkörper aufgerichtet,
-    // flacher Scheitel und lange, gerade bis leicht gewölbte Schnauze („Pferdekopf“ der Kegelrobbe)
-    '<path d="M31 70 C43 62 58 56.5 74 53.5 C86 51 94 46 99 38 C102 32 103 25 107 19.5 C110.6 15.6 116 14.2 121.5 15.2 ' +
-    'C127 16.4 132.5 20.2 137.4 24.4 C139.6 26.4 139.6 29.6 137 31 C132.6 33.2 126.6 34.2 122 35.6 C118.8 36.8 117.4 40.2 117.8 44.5 ' +
-    'C118.4 53 116.6 63 111.5 72 C109.4 76 105.4 79.4 99.5 80 L37 80 C32 80 29 76 31 70 Z" fill="url(#' + id("Fell") + ')"' + kontur + "/>" +
-    // nasser Glanz auf dem Rücken und dem Scheitel
-    '<path d="M46 62.5 C60 56.5 76 54 88 49.5 C93 47.5 96.5 43.5 98.5 39.5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.28"/>' +
-    '<path d="M110 19 C113.6 16 118.6 15.4 123.4 16.4" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.35"/>' +
-    // unregelmäßige dunkle Flecken, auf dem Rücken dichter
-    '<g fill="#36424C" opacity="0.42">' +
-    '<path d="M48 63 c2-1.6 5-1.4 5.4 0.4 c0.3 1.6-2.4 2.6-4.4 2.4 c-1.6-0.2-2.4-1.6-1-2.8z"/>' +
-    '<path d="M60 58.4 c1.6-1 3.8-0.8 4 0.6 c0.2 1.2-1.8 2-3.2 1.8 c-1.2-0.2-1.8-1.4-0.8-2.4z"/>' +
-    '<path d="M69 61 c2.4-1.2 5.6-0.6 5.4 1.2 c-0.2 1.6-3.2 2.2-5 1.6 c-1.4-0.4-1.6-2-0.4-2.8z"/>' +
-    '<path d="M79 54.6 c1.4-0.8 3.4-0.6 3.4 0.6 c0 1-1.6 1.6-2.8 1.4 c-1-0.2-1.4-1.2-0.6-2z"/>' +
-    '<path d="M88 52 c1.2-1 3-0.8 3.2 0.4 c0.1 1-1.4 1.8-2.6 1.6 c-1-0.2-1.4-1.2-0.6-2z"/>' +
-    '<path d="M40 70 c1.4-0.8 3.2-0.4 3 0.8 c-0.2 1-1.8 1.4-2.8 1 c-0.8-0.4-1-1.2-0.2-1.8z"/>' +
-    '<path d="M56 67 c1-0.6 2.4-0.4 2.4 0.4 c0 0.8-1.2 1.2-2 1 c-0.8-0.2-1-0.9-0.4-1.4z"/>' +
-    '<path d="M97 47 c1-0.8 2.6-0.6 2.6 0.4 c0 0.8-1.2 1.4-2 1.2 c-0.8-0.2-1.2-1-0.6-1.6z"/>' +
-    '<path d="M104 30 c0.8-1 2.2-1 2.4-0.1 c0.2 0.8-0.8 1.6-1.6 1.6 c-0.8 0-1.2-0.8-0.8-1.5z"/>' +
-    '<path d="M108 40 c1-0.6 2.2-0.3 2.1 0.5 c-0.1 0.7-1.1 1-1.8 0.8 c-0.6-0.2-0.8-0.9-0.3-1.3z"/>' +
-    "</g>" +
-    // Hautfalten am aufgerichteten Hals
-    '<path d="M113.5 40.5 C115 42.6 115.8 45 115.6 47.6 M110.6 44 C112 46.4 112.4 49 112 51.4"' + fein + ' stroke-width="0.7" opacity="0.45"/>' +
-    // Schnauze etwas heller, Nasenspiegel dunkler, schlitzförmiges Nasenloch, Mundlinie
-    '<ellipse cx="137.3" cy="27.7" rx="2" ry="2.6" fill="#3F4B55" opacity="0.7"/>' +
-    '<path d="M135.7 25.8 C136.7 26.4 137.4 27.3 137.7 28.4"' + fein + ' stroke-width="1" />' +
-    '<path d="M137.2 30.9 C133.4 32.6 128.6 33.4 124.8 33.6"' + fein + ' stroke-width="0.8" opacity="0.8"/>' +
-    // Barthaarpolster und helle Schnurrhaare
-    '<g fill="' + kante + '" opacity="0.45"><circle cx="130" cy="29.4" r="0.42"/><circle cx="132" cy="29.7" r="0.42"/>' +
-    '<circle cx="131" cy="31" r="0.42"/><circle cx="133" cy="31.2" r="0.42"/><circle cx="129.2" cy="30.8" r="0.42"/></g>' +
-    '<path d="M133 29.6 C136 28.8 139.4 28.4 143.6 29 M133.2 30.8 C136.6 31 139.6 31.8 143 33.4 M132.4 31.8 C135.4 33.2 137.8 35.2 140.2 37.8"' +
-    ' fill="none" stroke="#E4E9EC" stroke-width="0.6" stroke-linecap="round"/>' +
-    '<path d="M133 29.6 C136 28.8 139.4 28.4 143.6 29 M133.2 30.8 C136.6 31 139.6 31.8 143 33.4 M132.4 31.8 C135.4 33.2 137.8 35.2 140.2 37.8"' +
-    ' fill="none" stroke="' + kante + '" stroke-width="0.25" stroke-linecap="round" opacity="0.5"/>' +
-    // Auge: groß und dunkel wie bei Robben, leicht mandelförmig, mit dunklem Rand und einem kleinen Lichtpunkt
-    '<ellipse cx="120" cy="21.3" rx="3.8" ry="3" fill="#2E3A44" opacity="0.35"/>' +
-    '<ellipse cx="120" cy="21.3" rx="2.5" ry="2.1" fill="#10171E" transform="rotate(-8 120 21.3)"/>' +
-    '<circle cx="119.2" cy="20.6" r="0.6" fill="#FFFFFF" opacity="0.9"/>' +
-    // Ohröffnung (Robben haben keine Ohrmuscheln)
-    '<ellipse cx="111.4" cy="23.6" rx="0.8" ry="0.7" fill="#2A3640" opacity="0.75"/>' +
-    // winkende Vorderflosse: kurz und breit, mit fünf Krallen
-    '<g class="robbe-flosse">' +
-    '<path d="M101 55.5 C99.6 50.4 96.6 45 93.6 41 C91.6 38.2 89.4 35 86.4 34 C83.6 33 80.6 34.2 80.2 36.8 ' +
-    'C79.8 39.4 81.6 42 83.4 44.6 C86.2 48.6 89.4 53.8 92.6 59.6 Z" fill="url(#' + id("Flosse") + ')"' + kontur + "/>" +
-    '<path d="M80.4 38.6 L78.9 38.9 M80.9 36.6 L79.6 35.7 M82.4 35 L81.8 33.6 M84.3 34.3 L84.2 32.8 M86.3 34.3 L86.8 32.9"' + fein + ' stroke-width="0.8"/>' +
-'<path d="M84.2 39.6 C87 43.6 89.6 47.6 92.4 52.4 M87 38.4 C89.8 42 92.6 46 95.2 50.4"' + fein + ' stroke-width="0.5" opacity="0.45"/>' +
-    "</g>" +
-    // vordere Flosse der anderen Seite liegt auf dem Sand unter der Brust
-    '<path d="M104 76.6 C108 76.6 112.6 77.6 116.4 79.4 C118.4 80.4 117.8 82.2 115.6 82.4 L104.6 82.2 C102.6 81.4 102.4 77.6 104 76.6 Z" fill="url(#' + id("Flosse") + ')"' + kontur + "/>" +
-    '<path d="M115.8 79.6 L117.4 79.2 M116.6 81 L118.2 81.2"' + fein + ' stroke-width="0.7"/>' +
-    "</svg>";
 }
 
 // ---------- Zwischenstand: Inhalt der Sprechblasen ----------
@@ -259,6 +176,10 @@ function blaseFuellen(blase, blasen, schritt, endeText) {
 }
 
 // ---------- Kegelrobbe auf der Karte ----------
+// „!“ in der kleinen Blase über ihr als Zeichnung: dick und gleich groß, egal welche Schrift geladen ist
+const AUSRUFEZEICHEN = '<svg class="robbe-ausruf" viewBox="0 0 10 24" focusable="false">' +
+  '<path d="M1.8 3.6 a3.2 3.2 0 0 1 6.4 0 L6.8 15.4 a1.8 1.8 0 0 1 -3.6 0 Z"/><circle cx="5" cy="20.6" r="2.9"/></svg>';
+
 // Offene Sprechblasen-Folge. Sie steht nicht im Spielzustand (der wird per structuredClone kopiert und ist nur Daten):
 // z = Spiel, zu dem sie gehört (ein neues Spiel lässt sie verfallen), runde, blasen (HTML), schritt (ab 0)
 let gespraech = null;
@@ -308,7 +229,7 @@ export function robbeAnzeigen() {
   knopf.type = "button";
   knopf.setAttribute("aria-label", gelesen ? "Kegelrobbe: Zwischenstand noch einmal ansehen" : "Kegelrobbe: Zwischenstand ansehen");
   knopf.setAttribute("aria-expanded", String(offen));
-  knopf.innerHTML = '<span class="person-blase" aria-hidden="true">' + (gelesen ? "✓" : "!") + "</span>" + figur;
+  knopf.innerHTML = '<span class="person-blase" aria-hidden="true">' + (gelesen ? "✓" : AUSRUFEZEICHEN) + "</span>" + figur;
   knopf.addEventListener("click", function () {
     if (gespraechOffen(zustand)) gespraechSchliessen(); else robbeOeffnen();
   });

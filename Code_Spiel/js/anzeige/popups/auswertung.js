@@ -25,6 +25,38 @@ function bewertungsText(ergebnis, erreicht, nachhaltigkeit, wissen) {
   return "Ziel erreicht, aber mit Wackeln.";
 }
 
+// Farbe des Endergebnisses, nur nach der Punktzahl: unter 60 rot, von 60 bis 70 orange bis gelb, bis 80 gelbgrün,
+// bis 100 dunkelgrün; dazwischen gleitend. Die zweite Farbe ist dunkler, für die ✗ vor verfehlten Bedingungen
+// (gut lesbar auf hellem Grund).
+const ERGEBNIS_ROT = [200, 56, 46];
+const ERGEBNIS_STUFEN = [
+  { ab: 60,  farbe: [232, 102, 42] },   // orange
+  { ab: 70,  farbe: [226, 169, 43] },   // gelb
+  { ab: 80,  farbe: [156, 184, 58] },   // gelbgrün
+  { ab: 100, farbe: [30, 107, 58] }     // dunkelgrün
+];
+const TINTE = [18, 48, 74];
+
+function mischeFarben(a, b, anteil) {
+  return a.map(function (wert, i) { return Math.round(wert + (b[i] - wert) * anteil); });
+}
+
+function ergebnisFarben(ergebnis) {
+  const wert = begrenzen(runden1(ergebnis), 0, 100);
+  let farbe = ERGEBNIS_ROT;
+  if (wert >= ERGEBNIS_STUFEN[0].ab) {
+    const i = ERGEBNIS_STUFEN.findIndex(function (st) { return wert < st.ab; });
+    if (i < 0) {
+      farbe = ERGEBNIS_STUFEN[ERGEBNIS_STUFEN.length - 1].farbe;
+    } else {
+      const von = ERGEBNIS_STUFEN[i - 1];
+      farbe = mischeFarben(von.farbe, ERGEBNIS_STUFEN[i].farbe, (wert - von.ab) / (ERGEBNIS_STUFEN[i].ab - von.ab));
+    }
+  }
+  const rgb = function (f) { return "rgb(" + f.join(", ") + ")"; };
+  return { rand: rgb(farbe), text: rgb(mischeFarben(farbe, TINTE, 0.35)) };
+}
+
 // Welche Bedingungen in den Zielrunden gefehlt haben
 // Hat die Spielerin oder der Spieler eine Ökonomie-Maßnahme umgesetzt, die das Meer belastet (mehr Eintrag oder Druck)?
 function wachstumGewaehlt(z) {
@@ -100,7 +132,8 @@ export function auswertungZeigen() {
   const ziel = zielAuswertung(z);
   let html = "";
 
-  html += '<div class="ergebnis ' + (ziel.erreicht ? "ergebnis-ok" : "ergebnis-offen") + '">' +
+  const farben = ergebnisFarben(ende);
+  html += '<div class="ergebnis" style="--ergebnis-farbe: ' + farben.rand + "; --ergebnis-farbe-text: " + farben.text + '">' +
     '<div class="ergebnis-score"><span class="ergebnis-zahl">' + zahl(ende, 1) + "</span>" +
     '<span class="ergebnis-einheit">Endergebnis von 100</span></div>' +
     '<div class="ergebnis-text"><p class="ergebnis-titel">' + bewertungsText(ende, ziel.erreicht, nachhaltigkeit, wissen) + "</p>" +
