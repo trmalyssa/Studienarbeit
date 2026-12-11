@@ -582,14 +582,6 @@ button {
   animation: schaukeln 3.2s ease-in-out infinite;
 }
 
-/* Die Vorderflosse winkt dreimal, wenn die Robbe erscheint oder zu sprechen beginnt (den Drehpunkt setzt jede
-   Figur in robbe-figuren.js selbst) */
-.robbe-flosse {
-  transform-box: fill-box;
-  transform-origin: 88% 92%;
-  animation: robbe-winken 1.1s ease-in-out 0.5s 3;
-}
-
 /* In den Runden mit Zwischenstand ist die Robbe ein Knopf mit „!“ (ungelesen) oder „✓“ (gelesen) über ihr */
 .robbe-knopf {
   display: flex;
@@ -792,11 +784,6 @@ button {
   14% { transform: translateY(-12px); }
   28% { transform: translateY(0); }
   37% { transform: translateY(-5px); }
-}
-
-@keyframes robbe-winken {
-  0%, 100% { transform: rotate(0deg); }
-  50%      { transform: rotate(-16deg); }
 }
 
 @keyframes schaukeln {

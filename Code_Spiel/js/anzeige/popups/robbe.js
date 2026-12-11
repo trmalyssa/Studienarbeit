@@ -7,7 +7,6 @@
 //   ROBBE_RUNDEN (3, 6, 9):  „!“ über ihr; ein Klick öffnet eine Folge von Sprechblasen neben ihr: Stand, in der
 //                            Runde vor den Zielrunden das Ziel, dann ein Tipp. Freiwillig, ohne Pop-up.
 //   nach dem letzten Bericht: Sie kündigt über der abgedunkelten Karte das Abschlussquiz an (#popupRobbeAbschluss).
-// Die Zeichnung selbst steht in robbe-figuren.js.
 
 import { KENNZAHL_NAMEN, MUELL_SCHWELLE, ROBBE_RAND, ROBBE_RUNDEN, SAEULEN } from "../../daten/regeln.js";
 import { kennzahlPunkte, kursGrad, kursSoll, zielFenster } from "../../modell/bewertung.js";
@@ -18,10 +17,65 @@ import { el, elementBauen, zahl } from "../../werkzeuge.js";
 import { namenListe, robbeSprechblaseAktualisieren } from "../massnahmen.js";
 import { wertVon, ZIELWERTE } from "../zielwerte.js";
 import { popupFertig, popupOeffnen } from "./popup.js";
-import { robbeSvg } from "./robbe-figuren.js";
 
 function robbeDa(z) {
   return !z.beendet && ROBBE_RUNDEN.indexOf(z.runde) >= 0;
+}
+
+// Kegelrobbe als flache Zeichnung ohne Konturlinien: Sie sitzt auf einem Stein im Wasser, stützt sich auf die
+// Vorderflossen, der Rücken fällt rund nach hinten ab, die Hinterflossen liegen fächerförmig hinten auf dem Stein.
+// Der runde Kopf schaut dich an. Kopf rechts, weil die Sprechblase rechts neben ihr steht. Format 144 × 92, die Größe
+// steht in style.css (.robbe-figur, .robbe-ort).
+function robbeSvg() {
+  const RUECKEN = "#7A8894", BAUCH = "#C9D1D7", FLOSSE = "#5F6C78", ARM = "#6C7985", FLECK = "#55626D";
+  return '<svg class="robbe-figur" viewBox="0 0 144 92" aria-hidden="true" focusable="false">' +
+    // Wasser um den Stein
+    '<ellipse cx="72" cy="84" rx="66" ry="6.5" fill="#FFFFFF" opacity="0.28"/>' +
+    '<path d="M10 85 Q40 91 72 91 Q104 91 134 85" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>' +
+    // Stein
+    '<path d="M12 84 C14 74 28 68 48 67 C66 65 88 65 106 67 C124 69 134 76 134 84 Z" fill="#8A8579"/>' +
+    '<path d="M22 75 C32 70 46 68.6 60 68 C76 67.2 94 67.2 108 69.4 C98 70.2 84 71 70 71.4 C54 72 36 72.6 22 75 Z" fill="#A9A497"/>' +
+    '<path d="M40 84 C44 80 52 78.6 60 79.4 M98 84 C100 81.4 106 80 112 81" fill="none" stroke="#6F6A60" stroke-width="1.2" stroke-linecap="round"/>' +
+    // hintere Vorderflosse (unter dem Bauch, nach vorne)
+    '<path d="M86 66 C86 71 87.6 74.6 90.6 76.2 C92.4 77.2 95.4 77.4 98.6 77.2 L103.4 77 C106.4 76.8 106.8 74 104.4 73.2 ' +
+    'C100.8 72.2 98 70.4 96.4 66.4 Z" fill="' + ARM + '"/>' +
+    // Hinterflossen liegen hinten auf dem Stein, fächerförmig mit zwei Lappen
+    '<path d="M24 68 C18 65.6 11 63.6 5 62.8 C2.4 62.4 1.6 65.2 3.6 66.4 C5.6 67.6 7.6 68.6 9.4 69.4 ' +
+    'C7 70.4 4.6 71.6 3 73 C1.4 74.4 2.8 76.6 5 76 C11 74.6 18 73.8 25 73.6 Z" fill="' + FLOSSE + '"/>' +
+    '<path d="M9.4 69.4 C14 70.2 18.6 71 23.4 71.6" fill="none" stroke="' + FLECK + '" stroke-width="0.9" stroke-linecap="round"/>' +
+    // Körper: vorne aufrecht, Rücken fällt nach hinten zu den Hinterflossen ab
+    '<path d="M116 38 C121 47 121.4 59 116 68 C113 73 106 75.6 96 76 C80 76.8 60 76.4 44 74.6 ' +
+    'C34 73.6 25 73 19 71.6 C18 60 30 44 50 37 C64 32 78 27 88 18 L104 12 Z" fill="' + RUECKEN + '"/>' +
+    // heller Bauch und helle Brust
+    '<path d="M110 40 C116 48 117.4 58 113 67 C110 72 104 74.6 96 75.2 C80 76.2 60 76 46 74.2 C34 73 26 72.4 22 71.2 ' +
+    'C34 71.6 52 71 70 69.4 C86 68 98 63.6 103 55 C106 50 107.4 45 107 40 Z" fill="' + BAUCH + '"/>' +
+    // Flecken auf Rücken und Hüfte
+    '<g fill="' + FLECK + '" opacity="0.55"><ellipse cx="50" cy="46" rx="3" ry="2.2"/><ellipse cx="62" cy="42" rx="2.2" ry="1.6"/>' +
+    '<ellipse cx="40" cy="54" rx="2.4" ry="1.7"/><ellipse cx="54" cy="55" rx="3.2" ry="2.2"/><ellipse cx="68" cy="50" rx="2" ry="1.5"/>' +
+    '<ellipse cx="32" cy="62" rx="1.8" ry="1.3"/><ellipse cx="44" cy="63" rx="1.6" ry="1.1"/><ellipse cx="74" cy="38" rx="1.6" ry="1.2"/>' +
+    '<ellipse cx="64" cy="61" rx="1.6" ry="1.1"/><ellipse cx="80" cy="44" rx="1.4" ry="1"/></g>' +
+    // vordere Vorderflosse: kurzes, rundes Paddel, stützt den Körper, liegt vorne auf dem Stein
+    '<path d="M106 62 C106 57.6 109.6 55.2 113 55.4 C116 55.6 117.4 58 117.6 60.8 C118 64.8 119.6 68.4 122.6 70.6 ' +
+    'C124.6 72 127 72.6 128.4 73.2 C130.8 74.2 130 77.2 126.4 77.2 L118 77.2 C114.4 77.2 111.6 76.4 110 74.4 ' +
+    'C107.4 71 106 66.6 106 62 Z" fill="' + ARM + '"/>' +
+    '<path d="M121.8 74 L125.4 75 M120.4 72 L124 73" stroke="' + FLECK + '" stroke-width="0.7" stroke-linecap="round"/>' +
+    // Kopf: rund, schaut dich an (Gesicht leicht nach vorne gedreht)
+    '<ellipse cx="104" cy="27" rx="19" ry="17.5" fill="' + RUECKEN + '"/>' +
+    '<g fill="' + FLECK + '" opacity="0.55"><ellipse cx="94" cy="14.6" rx="1.8" ry="1.2"/><ellipse cx="102" cy="11.6" rx="1.4" ry="1"/>' +
+    '<ellipse cx="88" cy="22" rx="1.4" ry="1"/></g>' +
+    // Wangen, Schnauze, Nase, Mund, Barthaarpunkte, Schnurrhaare
+    '<ellipse cx="97.6" cy="30.4" rx="3.2" ry="2" fill="#E89A9C" opacity="0.55"/>' +
+    '<ellipse cx="119" cy="30.4" rx="2.8" ry="2" fill="#E89A9C" opacity="0.55"/>' +
+    '<ellipse cx="108.4" cy="32.6" rx="7.6" ry="5.2" fill="#D6DDE2"/>' +
+    '<path d="M105.8 28.8 C107 28.1 109.8 28.1 111 28.8 C111.7 29.7 110.2 31.3 108.4 31.5 C106.6 31.3 105.1 29.7 105.8 28.8 Z" fill="#1C252D"/>' +
+    '<path d="M104.6 33.2 C105.6 35.4 107.6 35.6 108.4 33.4 C109.2 35.6 111.2 35.4 112.2 33.2" fill="none" stroke="#1C252D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<g fill="' + FLECK + '" opacity="0.6"><circle cx="103" cy="31.6" r="0.5"/><circle cx="102.4" cy="33.4" r="0.5"/>' +
+    '<circle cx="113.8" cy="31.6" r="0.5"/><circle cx="114.4" cy="33.4" r="0.5"/></g>' +
+    '<path d="M101.6 32.2 L92 30.6 M101.6 33.8 L92.6 35.6 M115.2 32.2 L124.6 30.4 M115.2 33.8 L124 35.6" stroke="#EEF2F4" stroke-width="0.6" stroke-linecap="round"/>' +
+    // Augen: groß, dunkel, mit Lichtpunkten
+    '<ellipse cx="100.6" cy="23.4" rx="2.9" ry="3.3" fill="#141B22"/><ellipse cx="116" cy="23.4" rx="2.9" ry="3.3" fill="#141B22"/>' +
+    '<circle cx="99.7" cy="22.2" r="1" fill="#FFFFFF"/><circle cx="115.1" cy="22.2" r="1" fill="#FFFFFF"/>' +
+    "</svg>";
 }
 
 // ---------- Zwischenstand: Inhalt der Sprechblasen ----------
