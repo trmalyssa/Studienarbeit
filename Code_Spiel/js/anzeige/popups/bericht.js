@@ -3,9 +3,7 @@
 // ==========================================================
 
 import { massnahmeFinden } from "../../daten/massnahmen.js";
-import {
-  FLUGHAFEN_AKTIV, KENNZAHLEN, KLIMA_TREND, MUELL_SCHWELLE, RUNDEN
-} from "../../daten/regeln.js";
+import { KENNZAHLEN, KLIMA_TREND, MUELL_SCHWELLE, RUNDEN } from "../../daten/regeln.js";
 import { hinterDemKurs, zielFenster, zielZwischenstand } from "../../modell/bewertung.js";
 import { muellZielVerloren, vorausrechnen } from "../../modell/runde.js";
 import { zustand } from "../../modell/zustand.js";
@@ -70,9 +68,8 @@ function wirkungenHtml(bericht) {
   if (bericht.neuWirksam.length || bericht.ausgelaufen.length || sofort.length || klima) {
     html += '<section class="bericht-block"><h3>Wirkungen</h3><ul class="liste-kompakt">';
     if (klima) {
-      html += "<li><strong>Ab jetzt: " + (FLUGHAFEN_AKTIV ? "Das Meer erwärmt sich, und der Flugverkehr wächst." : "Das Meer erwärmt sich.") +
-        "</strong> Der Richtwert der Meeresgesundheit sinkt jede Runde um " + zahl(KLIMA_TREND.proRunde, 1) + " Punkte." +
-        (FLUGHAFEN_AKTIV ? " Biokraftstoff kann den Anteil des Flugverkehrs senken." : "") + "</li>";
+      html += "<li><strong>Ab jetzt: Das Meer erwärmt sich.</strong> Der Richtwert der Meeresgesundheit sinkt jede " +
+        "Runde um " + zahl(KLIMA_TREND.proRunde, 1) + " Punkte.</li>";
     }
     sofort.forEach(function (e) {
       const m = e.massnahme;

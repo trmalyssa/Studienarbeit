@@ -44,9 +44,6 @@ export const AUSSAGEN = {
     { id: "kreuzfahrt", prio: 7.5, wenn: function (z) { return kuerzlich(z, "kreuzfahrt", 2); },
       text: "Wenn ein Kreuzfahrtschiff anlegt, ist mein Kiosk leer gekauft. Aber danach liegt der Strand " +
         "voller Becher, und die Stammgäste beschweren sich über den Trubel." },
-    { id: "flugverkehr", prio: 7.2, wenn: function (z) { return kuerzlich(z, "flugverkehr", 2); },
-      text: "Seit es die Direktflüge gibt, stehen morgens neue Gesichter an meinem Kiosk. Aber wenn eine " +
-        "Maschine startet, versteht man am Tresen sein eigenes Wort nicht mehr." },
     { id: "kontrollen", prio: 7, wenn: function (z) { return kuerzlich(z, "kontrollen", 2); },
       text: "Seit die Streifen kontrollieren, fühlen sich manche Gäste beobachtet. Es liegt weniger Müll " +
         "herum, aber ich hoffe, die Gäste kommen trotzdem wieder." },
@@ -103,9 +100,6 @@ export const AUSSAGEN = {
     { id: "schutzErfolg", prio: 5, wenn: function (z) { return istUmgesetzt(z, "schutzgebiet") && z.kennzahlen.artenvielfalt >= 65; },
       text: "Am Rand des Schutzgebiets fange ich wieder größere Fische. Die Jungfische wachsen dort in " +
         "Ruhe auf. Damit hätte ich nicht gerechnet." },
-    { id: "rundfluege", wunsch: "flugrouten", prio: 6.6, wenn: function (z) { return !istUmgesetzt(z, "flugrouten") && z.kennzahlen.artenvielfalt < 65; },
-      text: "Wenn ein Rundflug tief über die Sandbank zieht, robben alle Seehunde ins Wasser, auch die " +
-        "Mütter mit ihren Jungen. Von oben sieht das bestimmt schön aus. Für die Tiere ist es Stress." },
     { id: "klar", prio: 3, wenn: function (z) { return z.kennzahlen.meeresgesundheit >= 80; },
       text: "Das Wasser ist so klar wie lange nicht. Wenn das so bleibt, hat auch mein Sohn eine Zukunft " +
         "als Fischer." },
@@ -123,12 +117,6 @@ export const AUSSAGEN = {
     { id: "gewerbe", prio: 7.5, wenn: function (z) { return kuerzlich(z, "gewerbe", 2); },
       text: "Im neuen Gewerbegebiet wird eingestellt, das freut uns. Nur der Graben dahinter sieht nach " +
         "jedem Regen aus wie eine Müllkippe." },
-    { id: "fluglaerm", wunsch: "schallschutz", prio: 7.2, wenn: function (z) { return istUmgesetzt(z, "flugverkehr") && !istUmgesetzt(z, "schallschutz"); },
-      text: "Unsere Siedlung liegt genau in der Einflugschneise. Seit dem Ausbau weckt uns die erste Maschine " +
-        "um sechs Uhr. Wenigstens bessere Fenster könnte die Gemeinde doch bezahlen." },
-    { id: "co2ausgleich", prio: 6.8, wenn: function (z) { return kuerzlich(z, "co2ausgleich", 3); },
-      text: "Auf den Plakaten steht jetzt, Fliegen sei klimafreundlich, weil anderswo Bäume gepflanzt werden. " +
-        "Die Maschinen über unserem Dach stoßen trotzdem genauso viel aus wie vorher." },
     { id: "klaerFolge", prio: 7, wenn: function (z) { return kuerzlich(z, "abwasser", 3); },
       text: "Die Nachrüstung der Kläranlage kostet uns gerade viel, Kurzarbeit ist im Gespräch. Ich hoffe, " +
         "das zahlt sich aus, wie versprochen." },

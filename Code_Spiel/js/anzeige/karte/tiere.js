@@ -4,7 +4,6 @@
 
 import { istUmgesetzt } from "../../daten/massnahmen.js";
 import { begrenzen } from "../../werkzeuge.js";
-import { flughafenFlaeche } from "./flughafen.js";
 import { flussMitte } from "./fluss.js";
 import { baeume, randBaeume } from "./landschaft.js";
 import { abstandZumFluss, muellSperrflaechen } from "./muell.js";
@@ -302,8 +301,8 @@ function landtierSvg(art, x, y, richtung, nummer) {
 // rechts endet er deutlich vor den Hotels (auch vor dem zweiten Hotel mit „Gewerbegebiet erweitern“).
 const LANDTIER_BEREICH = { links: 16, rechts: 320, oben: 16, unten: 52 };
 
-// Weitere Gebiete außerhalb des Kerns, in denen vereinzelt Tiere stehen: rechts neben dem Flughafen (bis kurz
-// vor die Dünen) und weit oberhalb von Hotels und Kiosk. Grenzen im Kartenmaß; fehlende Grenzen = Rand der Sicht.
+// Weitere Gebiete außerhalb des Kerns, in denen vereinzelt Tiere stehen: weit rechts vom Kern (bis kurz vor die
+// Dünen) und weit oberhalb von Hotels und Kiosk. Grenzen im Kartenmaß; fehlende Grenzen = Rand der Sicht.
 const LANDTIER_GEBIETE = [
   { links: 910, dueneAbstand: 26 },
   { links: 330, rechts: 700, unten: -48 }
@@ -328,7 +327,6 @@ function landtierArt(i, j, artenvielfalt) {
 function weitereLandtiere(z, sicht) {
   const dichte = landtierDichte(z.kennzahlen.artenvielfalt);
   const randBaumListe = randBaeume(sicht);
-  const flughafen = [flughafenFlaeche()];
   const R = LANDTIER_RASTER;
   const tiere = [];
   for (let i = Math.floor(sicht.x / R.b); i * R.b < sicht.x + sicht.b; i++) {
@@ -340,7 +338,6 @@ function weitereLandtiere(z, sicht) {
           y < (g.unten === undefined ? kuestenlinie(x) - g.dueneAbstand : g.unten);
       });
       if (!gebiet || y < sicht.y + 14 || zufallBei(i, j, 34) >= dichte) continue;
-      if (imRechteck(x, y, flughafen)) continue;
       // nicht vor oder hinter einem Baum (Krone reicht etwa 22 × Größe nach oben)
       if (randBaumListe.some(function (b) { return Math.abs(b[0] - x) < 15 * b[2] && y > b[1] - 24 * b[2] && y < b[1] + 8; })) continue;
       tiere.push({ art: landtierArt(i, j, z.kennzahlen.artenvielfalt), x: x, y: y,

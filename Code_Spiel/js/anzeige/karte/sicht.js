@@ -10,7 +10,7 @@ import { begrenzen, el } from "../../werkzeuge.js";
 // Industrie, Essensreste bei den Hotels, Plastik an Flussmündung und Kiosk); Müll an Land gebündelt an den
 // Verursachern, Müll im Fluss und schwimmender Plastikmüll im ganzen Meer = Eintrag;
 // Fische und Landtiere = Artenvielfalt.
-// Beschriftet sind nur Fabrik, große Hotels, Kiosk und Flughafen.
+// Beschriftet sind nur Fabrik, große Hotels und Kiosk.
 export const KARTE_B = 800;
 export const KARTE_H = 320;
 export const STRAND_BREITE = 22;
@@ -28,7 +28,7 @@ export function kuestenlinie(x) {
 // Die Karte springt beim Auf- und Zuklappen nicht: Das Maßnahmen-Fenster behält seine linke Kante, und für
 // „Zustand der Region“ zählt immer die aufgeklappte Höhe. Der Rest des Bildschirms zeigt mehr Land und Meer.
 export const KARTEN_KERN = { x: 0, y: 0, b: KARTE_B, h: KARTE_H };
-export const KARTEN_FOKUS = { x: 92, y: -55, b: 734, h: 480 };
+const KARTEN_FOKUS = { x: 92, y: -55, b: 734, h: 480 };
 const FENSTER_LUFT = 12;          // Abstand des Fokus zu den Fenstern in Bildschirmpunkten
 export let kartenSicht = KARTEN_KERN;
 let zustandHoehe = 0;             // zuletzt gemessene Höhe von „Zustand der Region“ im aufgeklappten Zustand

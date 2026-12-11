@@ -325,13 +325,6 @@ export const FRAGEN = [
     erklaerung: "Als Mikroplastik gelten Teilchen unter 5 mm. Ein großer Teil entsteht, wenn Flaschen, " +
       "Tüten oder Netze durch Sonne und Wellen zerfallen. Wer heute Müll vom Strand holt, verhindert " +
       "also auch das Mikroplastik von morgen." },
-  { id: "flugklima", runde: 7, art: "vorab", flughafen: true,
-    quelle: { name: "Lee et al., Atmospheric Environment 2021", url: "https://doi.org/10.1016/j.atmosenv.2020.117834" },
-    frage: "Welcher Anteil der Klimawirkung des Fliegens geht nicht auf das CO2 zurück, sondern vor allem auf " +
-      "Kondensstreifen und Stickoxide?",
-    antworten: ["fast nichts", "etwa ein Zehntel", "etwa ein Drittel", "etwa zwei Drittel"], richtig: 3,
-    erklaerung: "Kondensstreifen-Wolken und Stickoxide machen rund zwei Drittel der Klimawirkung des Luftverkehrs " +
-      "aus, das CO2 etwa ein Drittel (Lee und andere, 2021). Biokraftstoff senkt vor allem den CO2-Anteil." },
   { id: "bestand", runde: 8, art: "spiel",
     frage: "Warum bleibt ein aufgeräumter Strand nicht lange sauber?",
     antworten: [

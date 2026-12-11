@@ -2,10 +2,9 @@
 // SEEKARTE: Landschaft (Wiesen, Bäume, Strandhafer, Glitzern)
 // ==========================================================
 
-import { flughafenFlaeche } from "./flughafen.js";
 import { flussBreite, flussGrund, richtung } from "./fluss.js";
 import { ortFlaechen } from "./ort.js";
-import { imRechteck, KARTE_B, KARTE_H, kuestenlinie, STRAND_BREITE, zufallBei, zufallsfolge } from "./sicht.js";
+import { KARTE_B, KARTE_H, kuestenlinie, STRAND_BREITE, zufallBei, zufallsfolge } from "./sicht.js";
 
 // Lichtreflexe auf dem Meer wie im Titelbild: kurze, helle Striche, nach unten seltener
 export function meerGlitzerSvg(sicht) {
@@ -22,7 +21,7 @@ export function meerGlitzerSvg(sicht) {
 }
 
 // Wiese: weiche, etwas dunklere Grasflecken und kleine grüne Grasbüschel im Binnenland
-// (hinter der Dünenkante). Hotels, Fabrik, Flughafen und Fluss bleiben frei.
+// (hinter der Dünenkante). Hotels, Fabrik und Fluss bleiben frei.
 export function wiesenSvg() {
   const r = zufallsfolge(83);
   let s = '<g filter="url(#kaWeich)" fill="#A9BC7C">';
@@ -37,7 +36,6 @@ export function wiesenSvg() {
     const y = 6 + r() * (kuestenlinie(x) - 26);
     if (x > 118 && x < 218) continue;                              // Fluss
     if (x > 385 && x < 760 && y > 14) continue;                    // Ort und Fabrik
-    if (imRechteck(x, y, [flughafenFlaeche()])) continue;
     let d = "";
     for (let j = 0; j < 3; j++) {
       const neigung = (j - 1) * 1.6 + (r() - 0.5);
@@ -52,7 +50,7 @@ export function wiesenSvg() {
 // Bäume auf den freien Landflächen: runde Laubbäume und schlanke Kiefern, flach gezeichnet
 // mit Licht von oben links (wie die Sonne im Titelbild) und weichem Schatten nach rechts unten.
 // Die Plätze halten Abstand zu Infopunkten, Personen, Gebäuden, Fluss und den Müll-Schwerpunkten.
-export const BAEUME = [
+const BAEUME = [
   // x, y (Fuß), Größe, Art
   [22, 44, 1.25, "laub"], [52, 27, 1.05, "kiefer"], [80, 66, 1.35, "laub"], [104, 36, 1, "laub"], [38, 88, 0.95, "kiefer"],
   [224, 26, 1.05, "kiefer"], [294, 78, 1.25, "laub"], [340, 30, 1, "laub"], [792, 96, 0.95, "laub"]
@@ -86,7 +84,7 @@ function baumSvg(x, y, g, art) {
 }
 
 // Land außerhalb des Kerns (oben und an den Seiten): Grasbüschel und vereinzelte Bäume nach Raster.
-// Neben dem Oberlauf des Flusses bleibt ein Streifen frei, ebenso der Flughafen.
+// Neben dem Oberlauf des Flusses bleibt ein Streifen frei.
 // Ergebnis: Plätze { x, y, i, j, baum } im Kartenmaß; baum = [x, y, Größe, Art] oder null (dann Grasbüschel)
 function randPlaetze(sicht) {
   const plaetze = [];
@@ -97,7 +95,6 @@ function randPlaetze(sicht) {
       const imKern = x > 0 && x < KARTE_B && y > 0;
       if (imKern || y > kuestenlinie(x) - 12 || y < sicht.y + 4) continue;
       if (y < 0 && Math.abs(x - 150) < 26) continue;                 // Oberlauf des Flusses
-      if (imRechteck(x, y, [flughafenFlaeche()])) continue;
       const baum = zufallBei(i, j, 7) < 0.16 ? [x, y, 0.9 + zufallBei(i, j, 8) * 0.45, zufallBei(i, j, 9) < 0.45 ? "kiefer" : "laub"] : null;
       plaetze.push({ x: x, y: y, i: i, j: j, baum: baum });
     }
@@ -165,14 +162,13 @@ export function baeumeSvg(z) {
 }
 
 // Strandhafer auf der Dünenkante: kleine Büschel aus drei bis fünf Halmen (Farben wie im Titelbild).
-// Hotels, Fabrik, Flughafen und Fluss bleiben frei.
+// Hotels, Fabrik und Fluss bleiben frei.
 export function strandhaferSvg() {
   const r = zufallsfolge(47);
   const farben = ["#A8A05E", "#8D8A4B", "#B4A86A", "#6E7442"];
   const frei = function (x, y) {
     if (x > 120 && x < 230) return false;                        // Fluss und Mündung
     if (x > 385 && x < 770 && y < 104) return false;             // Ort, Fabrik, Steg
-    if (imRechteck(x, y, [flughafenFlaeche()])) return false;
     return true;
   };
   let s = '<g fill="none" stroke-linecap="round" opacity="0.85">';

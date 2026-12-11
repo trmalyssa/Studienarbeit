@@ -32,7 +32,7 @@ function bereichSymbolSvg(region) {
   } else if (region === "meer") {
     // drei Wellen
     inhalt = [7, 12, 17].map(function (y) {
-      return '<path d="M2.5 ' + y + " q2.4 -2.6 4.8 0 t4.8 0 t4.8 0 t4.8 0" + '" ' + linie + "/>";
+      return '<path d="M2.5 ' + y + ' q2.4 -2.6 4.8 0 t4.8 0 t4.8 0 t4.8 0" ' + linie + "/>";
     }).join("");
   } else {
     // Baum und Haus auf festem Boden

@@ -23,8 +23,7 @@
 //   unterschiedlichen Nebenwirkungen (hart gegen sanft, Vorbeugen gegen
 //   Aufräumen, Wachstum gegen grüne Wirtschaft). Es gibt keine Pflicht-Maßnahme.
 // - GEGENSPIELER: Zu viele Gäste kosten Akzeptanz, mehr Gäste bringen mehr Müll,
-//   Schutz kostet oft Wirtschaft, Wachstum belastet oft das Meer. Der Flughafen
-//   bringt Gäste, aber auch Fluglärm und Klimabelastung (nur mit FLUGHAFEN_AKTIV).
+//   Schutz kostet oft Wirtschaft, Wachstum belastet oft das Meer.
 // - Wissen: Infopunkte auf der Karte (Runde 1 Pflicht, danach freiwillig),
 //   Quiz am Rundenende und ein Abschlussquiz ergeben den Wissensscore.
 // - Endergebnis = 80 % Nachhaltigkeitsscore + 20 % Wissensscore.
@@ -32,7 +31,7 @@
 import { FOERDERPROGRAMME } from "../daten/foerderprogramme.js";
 import { istUmgesetzt, MASSNAHMEN, WIRKUNG_TEXTE } from "../daten/massnahmen.js";
 import {
-  DRUCK_START, EINKOMMEN_FAKTOR, FLUGHAFEN_AKTIV, EINTRAG_GRUND, EINTRAG_START, GRUNDEINKOMMEN, KLIMA_TREND, KOSTEN_FAKTOR, LEVEL,
+  DRUCK_START, EINKOMMEN_FAKTOR, EINTRAG_GRUND, EINTRAG_START, GRUNDEINKOMMEN, KLIMA_TREND, KOSTEN_FAKTOR, LEVEL,
   MUELL_ABTRAG, MUELL_DRUCK, MUELL_SCHWELLE, MUELL_START, RUNDEN, TOURISMUS_BEZUG, TOURISMUS_GRENZE, UEBERLAUFEN,
   WACHSTUM_DRUCK, WACHSTUM_GRENZE
 } from "../daten/regeln.js";
@@ -61,7 +60,7 @@ export function aktuellesLevel(runde) {
 export function aktiveWirkung(z, runde) {
   const w = {
     eintragStrand: 1, eintragMeer: 1, eintragLand: 1,
-    druckWasser: 0, druckFischerei: 0, druckKlima: 0, druckFlug: 0,
+    druckWasser: 0, druckFischerei: 0, druckKlima: 0,
     tourismus: 0, wirtschaft: 0, artenvielfalt: 0, akzeptanz: 0,
     reinigung: 0, einnahmen: 0
   };
@@ -97,10 +96,8 @@ function sauberkeit(muell) {
 }
 
 // Klimawandel: Die Erwärmung nimmt ab Runde KLIMA_TREND.ab jede Runde um KLIMA_TREND.proRunde Punkte zu.
-// Mit Flughafen stammt die Hälfte davon aus dem wachsenden Flugverkehr (Summe gleich); Biokraftstoff senkt diesen Teil.
 function belastungenBerechnen(w, muell, eintrag, k, runde) {
   const erwaermung = KLIMA_TREND.proRunde * Math.max(0, (runde || 0) - KLIMA_TREND.ab + 1);
-  const flugAnteil = FLUGHAFEN_AKTIV ? 0.5 : 0;
   const wachstum = WACHSTUM_DRUCK.tourismus * Math.max(0, k.tourismus - WACHSTUM_GRENZE.tourismus) +
                    WACHSTUM_DRUCK.wirtschaft * Math.max(0, k.wirtschaft - WACHSTUM_GRENZE.wirtschaft);
   return {
@@ -108,8 +105,7 @@ function belastungenBerechnen(w, muell, eintrag, k, runde) {
                       MUELL_DRUCK.bestand * Math.min(1, muell / MUELL_START)),
     wasser:    Math.max(0, Math.round(DRUCK_START.wasser + w.druckWasser + wachstum)),
     fischerei: Math.max(0, DRUCK_START.fischerei + w.druckFischerei),
-    klima:     Math.max(0, Math.round(DRUCK_START.klima + w.druckKlima + erwaermung * (1 - flugAnteil))),
-    flug:      Math.max(0, DRUCK_START.flug + w.druckFlug + erwaermung * flugAnteil)
+    klima:     Math.max(0, Math.round(DRUCK_START.klima + w.druckKlima + erwaermung))
   };
 }
 
@@ -118,11 +114,10 @@ export function richtwerteBerechnen(z, w, muellNeu, eintrag) {
   const k = z.kennzahlen;
   const b = belastungenBerechnen(w, muellNeu, eintrag, k, z.runde);
   const s = sauberkeit(muellNeu);
-  const summe = b.muell + b.wasser + b.fischerei + b.klima + b.flug;
+  const summe = b.muell + b.wasser + b.fischerei + b.klima;
   // Überlaufener Ort: Ab TOURISMUS_GRENZE sinkt die Akzeptanz mit jedem Punkt mehr Gäste
   const ueberlaufen = UEBERLAUFEN * Math.max(0, k.tourismus - TOURISMUS_GRENZE);
   return {
-    belastungen: b,
     // 100 minus alle Belastungen
     meeresgesundheit: begrenzen(Math.round(100 - summe), 0, 100),
     // folgt der Meeresgesundheit der Vorrunde (Verzögerung), Fischerei belastet zusätzlich
@@ -170,7 +165,6 @@ export function einnahmenBerechnen(z) {
     anteil: anteil,
     zusatz: zusatz,
     programme: programme,
-    foerderung: foerderung,
     laufend: laufend,
     summe: GRUNDEINKOMMEN + anteil + zusatz + foerderung - laufend.summe
   };

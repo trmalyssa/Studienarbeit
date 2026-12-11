@@ -38,20 +38,11 @@ export const MUELL_ABTRAG = 0.5;       // Anteil des Bestands, den Wellen, Wind 
 export const EINTRAG_GRUND = { strand: 15, meer: 12.5, land: 15.5 };
 export const TOURISMUS_BEZUG = 60;
 
-// Regionalflughafen: Mit false verschwindet er ganz aus dem Spiel (Karte, Maßnahmen, Anliegen, Quiz, Texte).
-// Seine Maßnahmen ersetzt im Angebotsplan die zweite Angabe von flug(…), seine Belastung zählt zur Erwärmung.
-export const FLUGHAFEN_AKTIV = false;
-function flug(id, ersatz) {
-  return FLUGHAFEN_AKTIV ? id : ersatz;
-}
-
 // Belastungen der Meeresgesundheit (Punkte, die vom Höchstwert 100 abgehen).
-// Die Erwärmung hat zwei Anteile: klima (Industrie und Energie, der Windpark senkt ihn) und flug (der
-// Regionalflughafen). Sie sind getrennt, weil ein Windpark keine Flugzeuge sauberer macht.
-export const DRUCK_START = { wasser: 7, fischerei: 6, klima: FLUGHAFEN_AKTIV ? 2 : 3, flug: FLUGHAFEN_AKTIV ? 1 : 0 };
+// klima = Erwärmung durch Industrie und Energie (der Windpark senkt sie).
+export const DRUCK_START = { wasser: 7, fischerei: 6, klima: 3 };
 // Die Erwärmung wächst von selbst: ab Runde 4 jede Runde um 0,5 Punkte (Runde 12: +4,5). Wer nur früh
-// handelt und dann aufhört, fällt dadurch am Ende wieder unter das Ziel. Mit Flughafen stammt die Hälfte davon
-// aus dem wachsenden Flugverkehr (Biokraftstoff senkt diesen Teil), siehe belastungenBerechnen.
+// handelt und dann aufhört, fällt dadurch am Ende wieder unter das Ziel (siehe belastungenBerechnen).
 export const KLIMA_TREND = { ab: 4, proRunde: 0.5 };
 // Gegenspieler der Ökologie: Wachstum belastet das Meer. Für jeden Punkt über diesen Grenzen
 // kommt Belastung durch Abwasser, Schiffsverkehr und Küstenbebauung dazu.
@@ -97,55 +88,51 @@ export const REGIONEN_FOLGE = ["strand", "meer", "land"];
 // (außer wiederholbaren) fallen aus dem Angebot heraus.
 // Regeln beim Zusammenstellen:
 // - Ökologie folgt dem Bereich der Runde (Strand → Meer → Land), jede Maßnahme kommt zwei- bis viermal
-//   (ohne Flughafen: Schutzgebiet viermal, Pfand dreimal wirksam – in Runde 12 entfällt es, weil es erst nach zwei
+//   (Schutzgebiet viermal, Pfand dreimal wirksam – in Runde 12 entfällt es, weil es erst nach zwei
 //   Runden wirkt –, damit man sie nach einem Fehlstart noch nachholen kann).
 //   Pfand in Runde 6 macht den Weg über die Müllquellen gangbar: Auch ganz ohne Aufräumaktion bleibt das Ziel
 //   erreichbar (bester Weg 97 Punkte, 933 Zielwege). Ohne Pfand in Runde 6 waren es nur 95 Punkte und 106 Wege.
 // - Ökonomie mischt in jeder Runde Wachstum (mit Nebenwirkungen) und grünere Wege. In Runde 11 stehen nur Karten,
 //   die man meist noch nicht hat (Hotels und Siegel wären dort fast immer schon umgesetzt und fielen heraus).
-// - Soziales kommt sechs- bis achtmal (ohne Flughafen ersetzen Aufräumaktion, Bürgerdialog und Kooperation
-//   den Schallschutz).
+// - Soziales kommt sechs- bis achtmal.
 // - Was in Runde 12 beschlossen wird, wirkt nur noch sofort (Akzeptanz, Aufräumaktion): Die übrigen Wirkungen
 //   setzen erst nach dem Spielende ein.
-// - flug(Flughafen-Maßnahme, Ersatz): Ohne Flughafen steht der Ersatz im Angebot (siehe FLUGHAFEN_AKTIV).
-// - Den Ausbau des Flugverkehrs gibt es erst ab Level 2 (Runde 5, 7 und 9): Er ist ein echter Zielkonflikt
-//   (mehr Gäste und Landeentgelte, aber Meer und Artenvielfalt leiden) und soll keine Anfängerfalle sein.
 export const ANGEBOT_PLAN = [
   /* 1 Strand */ { oeko: ["schilder", "kontrollen", "brutschutz"],
                    oekonomie: ["kreuzfahrt", "quoten", "fischmarkt"],
                    sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
-  /* 2 Meer   */ { oeko: ["netzrueckgabe", "schutzgebiet", flug("flugrouten", "selektivfang")],
+  /* 2 Meer   */ { oeko: ["netzrueckgabe", "schutzgebiet", "selektivfang"],
                    oekonomie: ["kreuzfahrt", "gewerbe", "oekotourismus"],
-                   sozial: ["buergerdialog", "umweltbildung", flug("schallschutz", "fischerkooperation")] },
+                   sozial: ["buergerdialog", "umweltbildung", "fischerkooperation"] },
   /* 3 Land   */ { oeko: ["pfand", "muellfaenger", "abwasser"],
                    oekonomie: ["quoten", "windpark", "fischmarkt"],
-                   sozial: ["umweltbildung", flug("schallschutz", "buergerdialog"), "umstiegshilfe"] },
+                   sozial: ["umweltbildung", "buergerdialog", "umstiegshilfe"] },
   /* 4 Strand */ { oeko: ["schilder", "kontrollen", "strandreinigung"],
                    oekonomie: ["kreuzfahrt", "gewerbe", "hotels"],
-                   sozial: ["umweltbildung", "umstiegshilfe", flug("schallschutz", "fischerkooperation")] },
+                   sozial: ["umweltbildung", "umstiegshilfe", "fischerkooperation"] },
   /* 5 Meer   */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"],
-                   oekonomie: [flug("flugverkehr", "gewerbe"), "oekotourismus", "kurtaxe"],
+                   oekonomie: ["gewerbe", "oekotourismus", "kurtaxe"],
                    sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
   /* 6 Land   */ { oeko: ["pfand", "abwasser", "aue"],
-                   oekonomie: [flug("co2ausgleich", "quoten"), "windpark", "fischmarkt"],
+                   oekonomie: ["quoten", "windpark", "fischmarkt"],
                    sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] },
   /* 7 Strand */ { oeko: ["kontrollen", "brutschutz", "strandreinigung"],
-                   oekonomie: [flug("flugverkehr", "quoten"), "hotels", "kurtaxe"],
+                   oekonomie: ["quoten", "hotels", "kurtaxe"],
                    sozial: ["aufraeumen", "buergerdialog", "umweltbildung"] },
-  /* 8 Meer   */ { oeko: ["netzrueckgabe", flug("flugrouten", "schutzgebiet"), "hafenabfall"],
-                   oekonomie: ["kreuzfahrt", flug("co2ausgleich", "fischmarkt"), "oekotourismus"],
-                   sozial: ["buergerdialog", "umweltbildung", flug("schallschutz", "aufraeumen")] },
-  /* 9 Land   */ { oeko: ["pfand", flug("biokraftstoff", "muellfaenger"), "aue"],
-                   oekonomie: [flug("flugverkehr", "kreuzfahrt"), "gewerbe", "windpark"],
-                   sozial: ["umweltbildung", flug("schallschutz", "fischerkooperation"), "umstiegshilfe"] },
+  /* 8 Meer   */ { oeko: ["netzrueckgabe", "schutzgebiet", "hafenabfall"],
+                   oekonomie: ["kreuzfahrt", "fischmarkt", "oekotourismus"],
+                   sozial: ["buergerdialog", "umweltbildung", "aufraeumen"] },
+  /* 9 Land   */ { oeko: ["pfand", "muellfaenger", "aue"],
+                   oekonomie: ["kreuzfahrt", "gewerbe", "windpark"],
+                   sozial: ["umweltbildung", "fischerkooperation", "umstiegshilfe"] },
   /* 10 Strand*/ { oeko: ["schilder", "brutschutz", "strandreinigung"],
                    oekonomie: ["quoten", "fischmarkt", "kurtaxe"],
-                   sozial: ["aufraeumen", "umstiegshilfe", flug("schallschutz", "fischerkooperation")] },
+                   sozial: ["aufraeumen", "umstiegshilfe", "fischerkooperation"] },
   /* 11 Meer  */ { oeko: ["schutzgebiet", "selektivfang", "hafenabfall"],
                    oekonomie: ["quoten", "fischmarkt", "gewerbe"],
                    sozial: ["umstiegshilfe", "fischerkooperation", "aufraeumen"] },
-  /* 12 Land  */ { oeko: ["muellfaenger", flug("biokraftstoff", "pfand"), "aue"],
-                   oekonomie: ["kreuzfahrt", flug("flugverkehr", "fischmarkt"), "gewerbe"],
+  /* 12 Land  */ { oeko: ["muellfaenger", "pfand", "aue"],
+                   oekonomie: ["kreuzfahrt", "fischmarkt", "gewerbe"],
                    sozial: ["fischerkooperation", "aufraeumen", "buergerdialog"] }
 ];
 
@@ -185,7 +172,7 @@ export const QUELLEN = [
 // rein ökologisch definiert; das Ziel des Spiels umfasst auch Wirtschaft, Tourismus und Akzeptanz. Für den
 // Strandmüll gilt weiter der EU-Schwellenwert des guten Umweltzustands.)
 // Die Werte sind so gesetzt, dass viele unterschiedliche Wege das Ziel erreichen (Beam-Search über alle
-// Entscheidungen, ohne Flughafen: der beste Weg erreicht 100 Punkte; unter 1.000 Zielwegen sind 699 verschiedene
+// Entscheidungen: der beste Weg erreicht 100 Punkte; unter 1.000 Zielwegen sind 699 verschiedene
 // Maßnahmen-Mengen).
 export const GUTER_ZUSTAND = { meeresgesundheit: 75, artenvielfalt: 75, wirtschaft: 55, tourismus: 50, akzeptanz: 55 };
 export const AKZEPTANZ_MINDEST = GUTER_ZUSTAND.akzeptanz;
@@ -224,12 +211,11 @@ export const SAEULEN_SCHWAECHSTE = 0.6;
 // Die Sollwerte für Tourismus (ab 58) und Akzeptanz (ab 62) liegen näher an den Startwerten (60 und 70) als
 // früher (52 und 56): Sonst waren Ökonomie und Soziales fast immer „auf Kurs“, und nur die Ökologie
 // entschied über den Score. Geprüft mit 1.500 Spielen einer überlegten Strategie (Quellen zuerst, Anliegen
-// folgen), ohne Flughafen: Ø 81 Punkte, Ziel in 21 %; Ökologie, Ökonomie und Soziales sind in 35 %, 29 % und 37 %
+// folgen): Ø 81 Punkte, Ziel in 21 %; Ökologie, Ökonomie und Soziales sind in 35 %, 29 % und 37 %
 // der Runden die schwächste Säule. Zufällige Spiele erreichen Ø 56 (Ziel unter 1 %), „immer nichts tun“ 26 Punkte.
 // Artenvielfalt in Runde 1: Soll 50 (so weit sinkt sie in Runde 1 ohne Maßnahmen), damit Runde 1 volle Punkte
 // erlauben kann.
 // Kein Fehlstart ist eine Sackgasse: Auch nach dem Kreuzfahrtanleger in Runde 1 bleibt das Ziel erreichbar (96 Punkte).
-// (Mit Flughafen, Stand vor dieser Abstimmung: Ø 82 Punkte, Ziel in 16 %, Zufall Ø 52.)
 export const KURS = {
   meeresgesundheit: [[0, 52],[1, 53],[2, 55],[3, 57],[4, 60],[5, 64],[6, 68],[7, 70],[8, 72],[9, 74],[10, 75]],
   artenvielfalt:    [[0, 50],[1, 50],[2, 52],[3, 53],[4, 57],[5, 61],[6, 65],[7, 69],[8, 72],[9, 74],[10, 75]],

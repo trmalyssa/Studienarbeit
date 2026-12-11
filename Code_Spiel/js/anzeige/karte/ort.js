@@ -8,7 +8,7 @@ import { istUmgesetzt } from "../../daten/massnahmen.js";
 // Hotel, Kiosk und Gästehäuser sowie die Fabriken sind deutlich größer gezeichnet als Fische und Tiere,
 // damit man sie auf der Karte gut erkennt.
 export const ORT_GROESSE = 1.75;
-export const FABRIK_GROESSE = 1.4;
+const FABRIK_GROESSE = 1.4;
 
 // Das Abwasserrohr führt von der Fabrik senkrecht zum Meer
 export const ABWASSER_X = 652;
@@ -54,10 +54,6 @@ export function fabriken(z) {
     return Object.assign({
       // Zeichenmaß → Karte: um die Mitte der Unterkante vergrößern und dorthin verschieben
       transform: "translate(" + mitte + "," + f.unten + ") scale(" + g + ") translate(" + (-(f.x + f.b / 2)) + "," + (-(f.y + f.h)) + ")",
-      // Punkt im Zeichenmaß auf die Karte umrechnen
-      aufKarte: function (px, py) {
-        return { x: mitte + (px - f.x - f.b / 2) * g, y: f.unten + (py - f.y - f.h) * g };
-      },
       flaeche: [mitte - f.b / 2 * g, f.unten - hoehe * g, (f.b + t * 0.3) * g, hoehe * g]
     }, f);
   });
