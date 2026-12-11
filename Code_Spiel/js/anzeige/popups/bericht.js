@@ -4,12 +4,10 @@
 
 import { massnahmeFinden } from "../../daten/massnahmen.js";
 import { KENNZAHLEN, KLIMA_TREND, MUELL_SCHWELLE, RUNDEN } from "../../daten/regeln.js";
-import { hinterDemKurs, zielFenster, zielZwischenstand } from "../../modell/bewertung.js";
-import { muellZielVerloren, vorausrechnen } from "../../modell/runde.js";
+import { hinterDemKurs } from "../../modell/bewertung.js";
 import { zustand } from "../../modell/zustand.js";
 import { begrenzen, el, euro, vorzeichen, zahl } from "../../werkzeuge.js";
-import { namenListe } from "../massnahmen.js";
-import { muellProzent, zielwert, ZIELWERTE } from "../zielwerte.js";
+import { muellProzent, zielwert } from "../zielwerte.js";
 import { popupOeffnen } from "./popup.js";
 
 // ---------- Rundenbericht: erklärt NACH der Entscheidung ----------
@@ -32,10 +30,8 @@ export function berichtZeigen(bericht) {
 
   html += wirkungenHtml(bericht);
 
-  // Veränderungen: Balken wie im Spiel, die von „vorher“ nach „jetzt“ wandern. Die Vorschau „Achtung: Ohne weitere
-  // Beschlüsse …“ erscheint nur, solange das Ziel noch erreichbar ist.
-  html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' +
-    (zielVerfehlt() ? "" : zielVorschauHtml(bericht)) + rundenwertungHtml(bericht.nachher) +
+  // Veränderungen: Balken wie im Spiel, die von „vorher“ nach „jetzt“ wandern
+  html += '<section class="bericht-block"><h3>Was sich verändert hat</h3>' + rundenwertungHtml(bericht.nachher) +
     veraenderungHtml(bericht) +
     '<p class="vb-legende"><span><span class="ziel-strich" aria-hidden="true"></span>Mindestwert</span>' +
     (bericht.runde < RUNDEN
@@ -102,28 +98,6 @@ function rundenwertungHtml(s) {
         return k.name + " " + zahl(k.wert) + k.einheit + " (volle Punkte " + (k.hoeher ? "ab " : "bis ") + zahl(k.soll) + k.einheit + ")";
       }).join(", ")
     : " · volle Punkte") + "</p>";
-}
-
-// In den Zielrunden: Ist das Ziel schon verfehlt (eine Bedingung in einer gespielten Zielrunde verfehlt oder der
-// Strandmüll-Schnitt nicht mehr erreichbar)? Dann warnt der Bericht nicht mehr vor einzelnen Werten.
-function zielVerfehlt() {
-  const zw = zielZwischenstand(zustand);
-  return zw.gespielt > 0 && (zw.verfehlt.length > 0 || muellZielVerloren(zustand));
-}
-
-// Vor den noch offenen Zielrunden: Welcher Wert läge ohne weitere Beschlüsse unter seiner Marke? (Vorausrechnung
-// mit allem Beschlossenen, Klimatrend und auslaufenden Wirkungen; der Strandmüll steht im Müll-Fenster.)
-function zielVorschauHtml(bericht) {
-  const f = zielFenster();
-  if (bericht.runde < f.von - 1 || bericht.runde >= f.bis) return "";
-  const ohne = vorausrechnen(zustand).verlauf.filter(function (x) { return x.runde >= f.von && x.runde > bericht.runde; });
-  const risiken = ZIELWERTE.filter(function (k) { return k.id !== "strandmuell"; }).map(function (k) {
-    const s = ohne.find(function (x) { return !k.erfuellt(x[k.id]); });
-    return s ? k.name + " in Runde " + s.runde + " bei " + s[k.id] + k.einheit + " (" + k.zielText + ")" : null;
-  }).filter(Boolean);
-  return risiken.length
-    ? '<p class="ziel-warnung">Achtung: Ohne weitere Beschlüsse ' + (risiken.length > 1 ? "lägen " : "läge ") +
-      namenListe(risiken) + ".</p>" : "";
 }
 
 // Geld einer Runde: Was ging raus, was kam rein?

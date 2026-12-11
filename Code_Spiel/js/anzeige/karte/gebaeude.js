@@ -238,6 +238,30 @@ export function brutSchildSvg(x, boden, tinte) {
   return s;
 }
 
+// Schild „Meeresschutzgebiet“ auf einem Pfahl im Wasser (Vorbild: Schild an deutschen Küsten): auf der Spitze stehendes
+// Dreieck mit blauem Rand, oben die Schrift, darunter ein springender Schweinswal. boden = Wasserlinie am Pfahl.
+const SCHWEINSWAL = "M100 22 C100 14 94 8 85 7 C76 6 67 8 60 11 L56 2 C54.5 6 53 10 51 14 C42 19 33 28 28 38 " +
+  "C24 46 21 54 19 60 L9 62 C13 63 16 67 17 74 C19 69 21 66 25 63 C28 56 32 49 38 43 C47 36 57 33 67 33 L64 44 " +
+  "C68 42 72 38 75 32 C85 31 94 28 100 24 Z";
+
+export function meeresSchildSvg(x, boden, tinte) {
+  const hw = 20, ht = 34, rand = 2.6;          // halbe Breite und Höhe des Dreiecks (Mitte des Rands), Randbreite
+  const oben = boden - 9 - rand * 2 - ht;
+  const d = "M" + (x - hw) + "," + oben + " L" + (x + hw) + "," + oben + " L" + x + "," + (oben + ht) + " Z";
+  // Pfahl mit Wellenring
+  let s = '<ellipse cx="' + x + '" cy="' + boden + '" rx="4" ry="1.3" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="0.8"/>' +
+    '<rect x="' + (x - 1.3) + '" y="' + (oben + ht - 4) + '" width="2.6" height="' + (boden - oben - ht + 4) +
+    '" rx="0.6" fill="#6B5A44" stroke="' + tinte + '" stroke-width="0.5"/>';
+  // Dreieck: grauer Außenrand, weißer Rand, blauer Rand, weiße Fläche
+  [["#7D8A93", rand * 2 + 3], ["#FFFFFF", rand * 2 + 2.2], ["#1F7FC1", rand * 2]].forEach(function (r) {
+    s += '<path d="' + d + '" fill="#FFFFFF" stroke="' + r[0] + '" stroke-width="' + r[1] + '" stroke-linejoin="round"/>';
+  });
+  s += '<text x="' + x + '" y="' + (oben + rand + 4.2) + '" text-anchor="middle" font-size="3.1" font-weight="700" ' +
+    'font-family="Barlow Semi Condensed, Barlow, sans-serif" fill="#141414">Meeresschutzgebiet</text>' +
+    '<path transform="translate(' + (x - 10.8) + "," + (oben + rand + 4.6) + ') scale(0.21)" fill="#141414" d="' + SCHWEINSWAL + '"/>';
+  return s;
+}
+
 // Fabrik: Halle mit Sheddach (Zacken laufen von vorne nach hinten), Oberlichter, Schornstein hinten
 // rechts auf dem Dach, Fensterband, Rolltor und Schild. x, y, b, h = Grundfläche wie früher,
 // zacken = Zahl der Dachzacken, schrift = Schriftgröße des Schilds
