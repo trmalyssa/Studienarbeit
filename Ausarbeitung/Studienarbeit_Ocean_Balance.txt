@@ -1,0 +1,570 @@
+1 Einleitung
+
+1.1 Motivation und Problemstellung
+
+Die Ozeane bedecken rund 71 % der Erdoberfläche. Sie haben seit 1970 mehr als 90 % der zusätzlichen Wärme im Klimasystem aufgenommen und seit den 1980er-Jahren 20 bis 30 % der vom Menschen verursachten CO₂-Emissionen gebunden (vgl. IPCC 2019). Der Wissenschaftliche Beirat der Bundesregierung Globale Umweltveränderungen bezeichnet das Meer deshalb als „Menschheitserbe“, dessen Nutzung gemeinsame Regeln und langfristige Verantwortung erfordert (vgl. WBGU 2013). Der Zustand der Meere zeigt jedoch, wie weit diese Verantwortung in der Praxis von ihrer Einlösung entfernt ist.
+
+Besonders deutlich wird das am Meeresmüll. Jambeck et al. (2015) schätzen, dass im Jahr 2010 zwischen 4,8 und 12,7 Millionen Tonnen Kunststoffabfall von Land in die Ozeane gelangten. Borrelle et al. (2020) beziffern den Eintrag in Gewässer für 2016 auf 19 bis 23 Millionen Tonnen und erwarten ohne zusätzliche Gegenmaßnahmen bis 2030 bis zu 53 Millionen Tonnen pro Jahr. Auch die Nordsee ist betroffen. Im Gebiet des Übereinkommens zum Schutz des Nordostatlantiks (OSPAR) lag der Median der Strandmüllzählungen von 2018 bis 2020 bei 252 Teilen pro 100 m Strand (vgl. OSPAR 2023). Der europäische Schwellenwert für einen guten Umweltzustand liegt bei 20 Teilen (vgl. Van Loon et al. 2020). Hinzu kommt die Übernutzung: 2021 wurden nur noch 62,3 % der marinen Fischbestände innerhalb biologisch nachhaltiger Grenzen befischt (vgl. FAO 2024). Die Vereinten Nationen haben den Meeresschutz deshalb als eigenes Ziel 14 „Leben unter Wasser“ in die Agenda 2030 aufgenommen (vgl. United Nations 2015).
+
+Die Zahlen machen das Problem messbar, aber noch nicht verständlich. Meeresschutz ist ein Geflecht aus ökologischen, wirtschaftlichen und sozialen Zusammenhängen. Ein Meeresschutzgebiet stärkt die Artenvielfalt, kann aber die Einnahmen der Küstenfischerei senken. Mehr Tourismus bringt Geld in eine Region und erhöht zugleich den Müll am Strand. Maßnahmen wirken oft erst nach Jahren, ihre Kosten fallen dagegen sofort an. Sterman (2000) zeigt, dass Menschen gerade solche verzögerten Rückkopplungen systematisch falsch einschätzen. Dörner (1989) beobachtete in computersimulierten Planspielen, dass Versuchspersonen vernetzte Probleme isoliert behandeln, Nebenwirkungen übersehen und zu spät gegensteuern.
+
+Für die Bildung folgt daraus eine Herausforderung. Fakten über Meeresmüll oder Überfischung lassen sich in Texten vermitteln. Das Verständnis für Zielkonflikte und Zeitverzögerungen entsteht dagegen erst, wenn Lernende selbst entscheiden und die Folgen beobachten können. Die UNESCO fordert für die Bildung für nachhaltige Entwicklung (BNE) deshalb handlungsorientierte und transformative Lernformen (vgl. UNESCO 2017; UNESCO 2020). Digitale Lernspiele bieten hierfür einen Zugang. Sie bilden ein vereinfachtes Modell eines Systems ab, in dem Spielende handeln und Folgen erleben. Bogost (2007) spricht von „prozeduraler Rhetorik“: Ein Spiel argumentiert über seine Regeln. Meta-Analysen zeigen, dass Serious Games den Lernerfolg im Mittel moderat verbessern können, der Effekt aber stark von der Gestaltung abhängt (vgl. Wouters et al. 2013; Clark et al. 2016). Die in der Fachliteratur dokumentierten Angebote zum Meeresschutz sind zudem überwiegend analoge Brett- und Kartenspiele (vgl. Arboleya-García & Miralles 2022; Torralba-Burrial & Dopico 2023).
+
+Die Problemstellung der Arbeit lässt sich daher so zusammenfassen: Es fehlt an niedrigschwelligen, digitalen und fachlich belegten Lernanwendungen, die Nachhaltigkeit am Beispiel des Meeresschutzes nicht nur als Faktenwissen, sondern als Abwägung zwischen ökologischen, ökonomischen und sozialen Zielen erfahrbar machen.
+
+1.2 Zielsetzung und Abgrenzung
+
+Ziel der Studienarbeit ist die Entwicklung einer spielerischen digitalen Lernanwendung zum Thema Nachhaltigkeit mit einem besonderen Fokus auf Ozeane und Meeresschutz.
+
+Ergebnis der Arbeit ist das browserbasierte Planspiel „Ocean Balance“. Die Spielenden übernehmen darin die Rolle einer Küstenmanagerin oder eines Küstenmanagers in einer fiktiven Region an der Nordsee, direkt am Wattenmeer. Über zwölf Runden entscheiden sie über Maßnahmen in den Bereichen Ökologie, Ökonomie und Soziales und verfolgen, wie sich Meer, Wirtschaft und Gesellschaft entwickeln. Aus dem Gesamtziel leiten sich folgende Teilziele ab:
+
+– Die Grundlagen zu Nachhaltigkeit, Meeresschutz, Bildung für nachhaltige Entwicklung und spielbasiertem Lernen werden aufgearbeitet und daraus Anforderungen abgeleitet.
+– Auf dieser Basis wird ein Spielkonzept mit Simulationsmodell, Bewertung und Lerninhalten entwickelt.
+– Das Konzept wird als Webanwendung umgesetzt, die ohne Installation im Browser spielbar ist.
+– Alle fachlichen Aussagen im Spiel werden mit nachprüfbaren Quellen belegt.
+– Das Ergebnis wird anhand der Anforderungen bewertet.
+Die Arbeit orientiert sich an drei Leitfragen. Erstens: Welche Anforderungen ergeben sich aus der Literatur für eine digitale Lernanwendung zum Meeresschutz? Zweitens: Wie lassen sich Zielkonflikte zwischen ökologischen, ökonomischen und sozialen Zielen in eine verständliche und belegte Spielmechanik übersetzen? Drittens: Welche Stärken und Grenzen weist die entwickelte Anwendung auf?
+
+Die Arbeit ist in drei Richtungen abgegrenzt. Erstens ist ein empirischer Nachweis, dass die Anwendung das Nachhaltigkeitsverständnis der Spielenden verbessert, nicht Gegenstand der Arbeit. Ein belastbarer Wirksamkeitsnachweis erfordert ein kontrolliertes Studiendesign mit Vor- und Nachtest und Vergleichsgruppe (vgl. Sitzmann 2011; Wouters et al. 2013), das den Rahmen einer Studienarbeit übersteigt. Die Gestaltung stützt sich stattdessen auf den Forschungsstand. Zweitens ist das Simulationsmodell keine Prognose. Start- und Zielwerte orientieren sich an realen Messgrößen, die Stärke der Maßnahmen beruht dagegen auf vereinfachten Annahmen. Drittens beschränkt sich das Spiel auf eine Küstenregion der Nordsee. Globale Themen wie Hochseefischerei oder Tiefseebergbau erscheinen nur als ergänzende Wissensinhalte.
+
+1.3 Vorgehensweise
+
+Die Arbeit folgt einem gestaltungsorientierten, iterativen Vorgehen, wie es die Bildungsforschung als Educational Design Research beschreibt. Dabei wird eine Lösung für ein praktisches Bildungsproblem entwickelt, theoretisch begründet und in Zyklen aus Analyse, Entwurf, Umsetzung und Überprüfung verbessert (vgl. McKenney & Reeves 2019). Fullerton (2019) beschreibt für die Spielentwicklung einen vergleichbaren spielzentrierten Prozess, in dem Prototypen früh gespielt, beobachtet und überarbeitet werden.
+
+Im ersten Schritt wurden die Grundlagen recherchiert. Herangezogen wurden vorrangig Fachbücher und wissenschaftliche Zeitschriftenartikel sowie Berichte von Behörden und internationalen Organisationen wie OSPAR, der Gemeinsamen Forschungsstelle der EU, dem Umweltbundesamt und der FAO. Internetquellen dienten dazu, aktuelle Messwerte zu ergänzen und die Aussagen der Fachliteratur kritisch zu prüfen. Im zweiten Schritt wurden Anforderungen abgeleitet. Im dritten und vierten Schritt wurden das Spielkonzept entwickelt und als Webanwendung umgesetzt. Im fünften Schritt wurde die Anwendung in mehreren Durchläufen überarbeitet. Bei der technischen Umsetzung wurde ein KI-Werkzeug eingesetzt, die Gestaltung der Lernanwendung erfolgte eigenständig (vgl. Abschnitt 4.5).
+
+1.4 Aufbau der Arbeit
+
+Kapitel 2 ordnet Nachhaltigkeit, Meeresschutz, Bildung für nachhaltige Entwicklung und spielbasiertes Lernen fachlich ein und leitet Anforderungen an die Lernanwendung ab. Kapitel 3 beschreibt die Konzeption des Spiels mit Ablauf, Simulationsmodell, Maßnahmen, Bewertung und Lerninhalten. Kapitel 4 erläutert die technische Umsetzung. Kapitel 5 bewertet das Ergebnis anhand der Anforderungen und diskutiert seine Grenzen. Kapitel 6 fasst die Ergebnisse zusammen und gibt einen Ausblick.
+
+2 Grundlagen
+
+2.1 Nachhaltigkeit
+
+2.1.1 Begriff
+
+Der Begriff der Nachhaltigkeit stammt aus der Forstwirtschaft. Hans Carl von Carlowitz forderte 1713 eine „continuirliche beständige und nachhaltende Nutzung“ (Carlowitz 1713, S. 105 f.) des Waldes, bei der nicht mehr Holz geschlagen wird, als nachwächst. Grober (2010) zeigt, wie sich dieser Gedanke von der Ressourcenökonomie bis in die Entwicklungspolitik verbreitet hat. Pufé (2017) und Grunwald und Kopfmüller (2022) sehen darin den Kern aller späteren Definitionen: die Erhaltung der Grundlagen, von denen eine Nutzung lebt.
+
+Die bis heute meistzitierte Definition stammt aus dem Bericht der Weltkommission für Umwelt und Entwicklung von 1987, dem Brundtland-Bericht:
+
+    „Dauerhafte Entwicklung ist Entwicklung, die die Bedürfnisse der Gegenwart befriedigt, ohne zu riskieren, daß künftige Generationen ihre eigenen Bedürfnisse nicht befriedigen können.“ (Hauff 1987, S. 46)
+
+Die Definition verbindet die Gerechtigkeit zwischen heute lebenden Menschen mit der Gerechtigkeit gegenüber künftigen Generationen (vgl. WCED 1987, S. 43; Grunwald & Kopfmüller 2022). Ihre Stärke ist ihre Anschlussfähigkeit, zugleich liegt darin ihre Schwäche. Egan-Krieger, Ott und Voget (2007) kritisieren, dass der Begriff durch seine Offenheit zu einer Leerformel zu werden droht. Pufé (2017) beobachtet, dass „nachhaltig“ im Alltag oft nur noch „langfristig“ bedeutet. Für eine Lernanwendung folgt daraus, dass der Begriff an messbare Größen und nachvollziehbare Regeln gebunden werden muss.
+
+2.1.2 Modelle der Nachhaltigkeit
+
+Das bekannteste Modell ist das Drei-Säulen-Modell mit einer ökologischen, einer ökonomischen und einer sozialen Dimension. In Deutschland wurde es maßgeblich durch die Enquete-Kommission „Schutz des Menschen und der Umwelt“ geprägt. Bemerkenswert ist, dass die Kommission das Säulenbild selbst relativiert:
+
+    „Dabei geht es – bildhaft gesprochen – nicht um die Zusammenführung dreier nebeneinander stehender Säulen, sondern um die Entwicklung einer dreidimensionalen Perspektive aus der Erfahrungswirklichkeit.“ (Enquete-Kommission 1998, S. 18)
+
+Für die ökologische Dimension formuliert die Kommission Managementregeln. Die erste lautet: „Die Abbaurate erneuerbarer Ressourcen soll deren Regenerationsrate nicht überschreiten.“ (Enquete-Kommission 1998, S. 25) Eine weitere verlangt, dass sich Stoffeinträge an der Belastbarkeit der Umweltmedien orientieren (vgl. ebd.). Beide Regeln, die auf Daly (1990) zurückgehen, lassen sich direkt auf Fangquoten und den Eintrag von Müll und Nährstoffen ins Meer übertragen.
+
+Die Kritik am Drei-Säulen-Modell betrifft die Gewichtung. Gelten die Dimensionen als gleichrangig und gegenseitig ausgleichbar, spricht die Literatur von schwacher Nachhaltigkeit. Ott und Döring (2008) setzen dem eine Theorie starker Nachhaltigkeit entgegen, nach der Naturkapital nur begrenzt durch Sach- oder Humankapital ersetzbar ist. Pufé (2017) beschreibt die daraus abgeleiteten Vorrangmodelle: Die Wirtschaft ist Teil der Gesellschaft, die Gesellschaft Teil der Natur. Naturwissenschaftlich unterlegt wird dieser Vorrang durch das Konzept der planetaren Grenzen. Rockström et al. (2009) bestimmen einen sicheren Handlungsraum für neun Erdsystemprozesse, darunter Klimawandel, Ozeanversauerung und neuartige Stoffe wie Kunststoffe. Nach Richardson et al. (2023) sind sechs dieser Grenzen bereits überschritten. Raworth (2017) ergänzt die ökologische Obergrenze um eine soziale Untergrenze. Tabelle 1 fasst die Modelle zusammen.
+
+Tabelle 1: Modelle der Nachhaltigkeit im Vergleich (eigene Darstellung nach Enquete-Kommission 1998; Ott & Döring 2008; Pufé 2017; Rockström et al. 2009; Raworth 2017)
+Modell	Grundgedanke	Verhältnis der Dimensionen	Kritik
+Drei-Säulen-Modell	drei gleichrangige Dimensionen	gegenseitig ausgleichbar	ökologische Verluste ausgleichbar; Gewichtung offen
+Integratives Modell (Enquete-Kommission)	drei Blickwinkel auf dieselbe Wirklichkeit, mit Managementregeln	integriert	ökonomische und soziale Regeln laut Kommission „weniger ausgereift“ (S. 19)
+Starke Nachhaltigkeit	Naturkapital nur begrenzt ersetzbar	Ökologie als Grenze	schwer zu operationalisieren
+Planetare Grenzen	sicherer Handlungsraum für neun Erdsystemprozesse	naturwissenschaftliche Obergrenze	Grenzwerte teils unsicher; soziale Seite fehlt
+Doughnut-Ökonomie	soziale Untergrenze und ökologische Obergrenze	Raum zwischen beiden Grenzen	regional wenig konkret
+Für die Lernanwendung ist diese Diskussion unmittelbar relevant. Ein Spiel, das die drei Säulen einfach mittelt, vermittelt schwache Nachhaltigkeit: Eine florierende Wirtschaft könnte ein krankes Meer ausgleichen. Wie „Ocean Balance“ mit diesem Problem umgeht, beschreibt Abschnitt 3.5.
+
+2.1.3 Agenda 2030 und Nachhaltigkeitsziel 14
+
+Mit der Agenda 2030 haben die Vereinten Nationen 2015 siebzehn Nachhaltigkeitsziele beschlossen. Ziel 14 verlangt unter anderem, die Meeresverschmutzung einschließlich Meeresmüll und Nährstoffbelastung zu verringern (14.1), die Überfischung zu beenden (14.4) und mindestens 10 % der Küsten- und Meeresgebiete unter Schutz zu stellen (14.5) (vgl. United Nations 2015). Grunwald und Kopfmüller (2022) sehen in der Agenda einen Fortschritt, weil ökologische und soziale Ziele in einem gemeinsamen Rahmen stehen. Nilsson, Griggs und Visbeck (2016) weisen jedoch darauf hin, dass sich die Ziele auch gegenseitig behindern können, und fordern, diese Wechselwirkungen systematisch zu erfassen. Regeln für eine solche Abwägung enthält die Agenda kaum. Genau diese Abwägung ist der Kern der Spielmechanik. International ist am 17. Januar 2026 mit dem BBNJ-Abkommen erstmals ein Vertrag in Kraft getreten, der Schutzgebiete auf der Hohen See ermöglicht (vgl. Europäische Kommission 2026). Seine Wirkung hängt von der Umsetzung durch die Vertragsstaaten ab.
+
+2.2 Meeresschutz an der Nordsee
+
+2.2.1 Belastungen der Meere
+
+Die Belastungen der Meere lassen sich in vier Gruppen einteilen: Müll, Übernutzung, Nährstoffe und Klimafolgen. Kunststoffmüll ist die sichtbarste Belastung. Ein großer Teil gelangt über Flüsse ins Meer. Meijer et al. (2021) zeigen, dass mehr als 1.000 Flüsse für rund 80 % der weltweiten Kunststoffemissionen aus Flüssen verantwortlich sind, und widersprechen damit der Vorstellung, wenige große Ströme seien die Hauptursache. Maßnahmen im Hinterland sind deshalb ebenso wichtig wie Maßnahmen an der Küste. Ein oft unterschätzter Teil stammt aus der Fischerei. Verlorene Fanggeräte fischen als sogenannte Geisternetze weiter (vgl. Macfadyen et al. 2009). Im Großen Pazifischen Müllstrudel machen Fischernetze nach Lebreton et al. (2018) mindestens 46 % der Kunststoffmasse aus, ein Befund, der die öffentliche Konzentration auf Verpackungen relativiert.
+
+Bei der Übernutzung ist der Anteil der Fischbestände, die außerhalb biologisch nachhaltiger Grenzen befischt werden, von rund 10 % im Jahr 1974 auf 37,7 % im Jahr 2021 gestiegen (vgl. FAO 2024). Damit wird die erste Managementregel der Enquete-Kommission verletzt. Die FAO betont zugleich, dass gut verwaltete Bestände sich erholen: 76,9 % der Anlandungen stammen aus nachhaltig bewirtschafteten Beständen (vgl. FAO 2024). Nährstoffe aus Landwirtschaft und Abwasser fördern übermäßiges Algenwachstum und sauerstoffarme Zonen. Das Umweltbundesamt zeigt, dass die deutschen Nährstoffeinträge in die Nordsee abnehmen, unter anderem durch Maßnahmen bei kommunalen und industriellen Einleitungen (vgl. Umweltbundesamt o. J.). Der Befund belegt, dass Meeresschutzpolitik wirken kann, aber erst über Jahre messbar wird. Klimafolgen wie Erwärmung und Versauerung lassen sich regional kaum beeinflussen, verstärken aber die übrigen Belastungen (vgl. IPCC 2019).
+
+2.2.2 Strandmüll: Messung und Schwellenwert
+
+Für Strandmüll hat sich in Europa ein einheitliches Verfahren durchgesetzt. Auf festgelegten Abschnitten von 100 m werden mehrmals im Jahr alle Müllteile gezählt und nach Kategorien erfasst. Die Ergebnisse werden als Median angegeben, weil einzelne stark vermüllte Zählungen den Mittelwert verzerren würden (vgl. OSPAR 2023). Für 2018 bis 2020 nennt OSPAR einen Median von 252 Teilen pro 100 m für das gesamte Gebiet, mit regionalen Werten von 50 bis 360 Teilen. In der Region Größere Nordsee liegt der Median bei 205 Teilen mit fallendem Trend. Einwegkunststoffe machen rund 26 % der Teile aus, Müll aus Fischerei und Aquakultur rund 21 %, in der Größeren Nordsee sogar 25 % (vgl. OSPAR 2023).
+
+Diesen Zählungen steht der Schwellenwert der EU von 20 Teilen pro 100 m gegenüber. Er entspricht dem 15. Perzentil der europäischen Zählungen von 2015 und 2016, beschreibt also einen Zustand, den heute nur die saubersten Strände erreichen. Die Autorinnen und Autoren halten ihn nur durch langfristige Maßnahmen für erreichbar und schlagen Zwischenziele vor (vgl. Van Loon et al. 2020). Ein zweiter Indikator ist der Eissturmvogel, der seine Nahrung auf See sucht. In rund 48 % der Mägen tot aufgefundener Vögel an der Nordseeküste finden sich mehr als 0,1 g Kunststoff, das OSPAR-Ziel liegt bei höchstens 10 % (vgl. Umweltbundesamt 2025).
+
+Die Nordseeküste trägt eine besondere Verantwortung, weil das Wattenmeer als größtes zusammenhängendes System von Sand- und Schlickwatten der Erde seit 2009 UNESCO-Weltnaturerbe ist (vgl. UNESCO o. J.). Die Lernanwendung verlegt ihr Szenario bewusst in diese Region, weil sich die Zahlen dort auf reale Messprogramme zurückführen lassen.
+
+2.2.3 Rechtlicher Rahmen
+
+Das zentrale europäische Instrument ist die Meeresstrategie-Rahmenrichtlinie (MSRL). Sie verpflichtet die Mitgliedstaaten, einen guten Umweltzustand ihrer Meeresgewässer zu erreichen, der über elf Deskriptoren bestimmt wird, darunter biologische Vielfalt, Fischbestände, Eutrophierung und als Deskriptor 10 die Abfälle im Meer (vgl. Europäisches Parlament & Rat der Europäischen Union 2008). Der Schwellenwert von 20 Teilen konkretisiert diesen Deskriptor für Strände (vgl. Van Loon et al. 2020). Der gute Umweltzustand ist damit rein ökologisch definiert. Ergänzend verbietet die Einwegkunststoffrichtlinie seit Juli 2021 bestimmte Einwegprodukte, schreibt Sammelquoten für Getränkeflaschen vor und führt eine erweiterte Herstellerverantwortung für Fanggeräte ein (vgl. Europäisches Parlament & Rat der Europäischen Union 2019a). Die Richtlinie über Hafenauffangeinrichtungen regelt, dass Schiffe ihre Abfälle im Hafen abgeben (vgl. Europäisches Parlament & Rat der Europäischen Union 2019b). Beide Regelungen finden sich als Maßnahmen im Spiel wieder.
+
+2.2.4 Meere als gemeinsame Ressource
+
+Meere sind in weiten Teilen Gemeinressourcen. Hardin (1968) beschreibt mit der „Tragik der Allmende“, dass jede Nutzerin und jeder Nutzer vollständig von einer zusätzlichen Entnahme profitiert, aber nur einen Bruchteil des Schadens trägt: „Freedom in a commons brings ruin to all.“ (Hardin 1968, S. 1244) Als Ausweg sah Hardin staatliche Regulierung oder Privatisierung. Ostrom (1990) hat dem empirisch widersprochen. Die Fallstudien von Ostrom, darunter Küstenfischereien, zeigen, dass Gemeinschaften gemeinsame Ressourcen über lange Zeit selbst verwalten können, wenn bestimmte Prinzipien erfüllt sind, etwa die Beteiligung der Betroffenen an der Regelsetzung, wirksame Überwachung und abgestufte Sanktionen. Ergänzend betont die Internationale Arbeitsorganisation, dass eine ökologische Transformation nur mit einem gerechten Übergang für die betroffenen Beschäftigten akzeptiert wird (vgl. ILO 2015). Meeresschutz scheitert demnach selten am fehlenden Wissen über Maßnahmen, sondern häufiger an Zielkonflikten, fehlender Akzeptanz und der zeitlichen Lücke zwischen Kosten und Nutzen.
+
+2.3 Bildung für nachhaltige Entwicklung und Ocean Literacy
+
+BNE soll Menschen befähigen, die Folgen ihres Handelns zu verstehen und verantwortungsvolle Entscheidungen zu treffen. Die Agenda 2030 verankert sie im Unterziel 4.7 (vgl. United Nations 2015). Die UNESCO (2020) betont mit dem Programm „BNE 2030“ den transformativen Anspruch, Werte und Handeln zu verändern. Im deutschsprachigen Raum ist das Konzept der Gestaltungskompetenz von de Haan (2008) prägend, zu dessen Teilkompetenzen das vorausschauende Denken und das Berücksichtigen von Zielkonflikten gehören. Die Kultusministerkonferenz ordnet die Kompetenzen den Bereichen Erkennen, Bewerten und Handeln zu (vgl. KMK & BMZ 2016). International haben Wiek, Withycombe und Redman (2011) fünf Schlüsselkompetenzen beschrieben: systemisches, vorausschauendes, normatives, strategisches und interpersonales Denken und Handeln. Die UNESCO (2017) erweitert diesen Rahmen auf acht Kompetenzen. Rieckmann (2018) räumt ein, dass solche Kompetenzen nicht direkt gelehrt, sondern nur durch geeignete Lernumgebungen gefördert werden können.
+
+Für den Meeresbereich hat sich das Konzept der Ocean Literacy etabliert. Cava et al. (2005) beschreiben es als Verständnis des Einflusses des Ozeans auf den Menschen und des Menschen auf den Ozean und formulieren sieben Grundprinzipien. Santoro et al. (2017) haben diese Prinzipien für die UNESCO aufbereitet und um eine Handlungsdimension erweitert: Eine ozeankundige Person kann informierte und verantwortungsvolle Entscheidungen treffen. Ahmad-Kamil, Syed Zakaria und Othman (2022) zeigen jedoch, dass Lehrkräfte häufig nur begrenzte Kenntnisse zu Ocean Literacy und Meeresverschmutzung haben. Anwendungen, die ohne Vorwissen nutzbar sind, können diese Lücke teilweise schließen, ersetzen aber keinen Unterricht.
+
+Kritisch ist die Lücke zwischen Wissen und Handeln. Kollmuss und Agyeman (2002) zeigen, dass Umweltwissen allein nur geringen Einfluss auf umweltgerechtes Verhalten hat, weil Werte, Gewohnheiten, soziale Normen und fehlende Infrastruktur dazwischenstehen. Boncu, Candel und Popa (2022) werten 29 Studien zu Umweltspielen und spielerischen Apps aus. Die meisten Interventionen waren erfolgreich, einige jedoch nur kurzfristig, und die Messverfahren unterschieden sich stark. Die Lernanwendung verzichtet deshalb auf den Anspruch, Alltagsverhalten zu verändern. Sie versetzt die Spielenden in die Rolle von Entscheidungstragenden und lenkt den Blick auf strukturelle Maßnahmen, deren Bedeutung Kollmuss und Agyeman (2002) gerade betonen.
+
+2.4 Spielbasiertes Lernen
+
+2.4.1 Spiel, Serious Game und Gamification
+
+Salen und Zimmerman (2004) definieren ein Spiel gestaltungsorientiert:
+
+    „A game is a system in which players engage in an artificial conflict, defined by rules, that results in a quantifiable outcome.“ (Salen & Zimmerman 2004, S. 80)
+
+Für Lernanwendungen ist das quantifizierbare Ergebnis entscheidend, weil es zwingt, das Lernziel in eine messbare Bewertung zu übersetzen. Der Begriff „Serious Game“ geht auf Abt (1970) zurück, der Spiele mit einem „explicit and carefully thought-out educational purpose“ (Abt 1970, S. 9) beschreibt. Michael und Chen (2006) übertragen den Begriff auf digitale Spiele, deren Hauptziel nicht Unterhaltung ist. Dörner et al. (2016) präzisieren, dass ein Serious Game ein charakterisierendes Ziel jenseits der Unterhaltung verfolgt, ohne auf Unterhaltung zu verzichten, denn ein Spiel ohne Spaß wird nicht freiwillig gespielt. Davon abzugrenzen ist Gamification, also „the use of game design elements in non-game contexts“ (Deterding et al. 2011, S. 9). „Ocean Balance“ ist ein Serious Game, weil das Lernziel über die Spielmechanik selbst vermittelt wird. Rangliste und Quiz haben jedoch gamifizierenden Charakter.
+
+2.4.2 Lern- und motivationspsychologische Grundlagen
+
+Malone (1981) nennt Herausforderung, Fantasie und Neugier als Quellen intrinsischer Motivation in Lernspielen. Die Selbstbestimmungstheorie erklärt Motivation über die Grundbedürfnisse nach Autonomie, Kompetenzerleben und sozialer Eingebundenheit (vgl. Ryan & Deci 2017). Csikszentmihalyi (1990) beschreibt mit dem Flow-Erleben eine vollständige Vertiefung, die entsteht, wenn Anforderungen und Fähigkeiten im Gleichgewicht sind. Zu leichte Aufgaben langweilen, zu schwere frustrieren. Daraus folgt, dass die Schwierigkeit mit der Erfahrung der Spielenden wachsen sollte.
+
+Dem steht die begrenzte Kapazität des Arbeitsgedächtnisses gegenüber. Sweller (1988) zeigt, dass komplexe Probleme ohne Hilfestellung eine hohe kognitive Belastung erzeugen, die das Lernen behindert. Mayer (2020) leitet daraus Gestaltungsprinzipien ab, etwa überflüssige Inhalte zu vermeiden und Neues schrittweise einzuführen. Für ein Simulationsspiel ist diese Spannung groß: Ein realistisches Modell des Meeresschutzes hätte Dutzende Variablen, ein lernförderliches Modell darf nicht überfordern. Ein weiteres Fundament bildet das erfahrungsbasierte Lernen. Kolb (1984) beschreibt Lernen als Kreislauf aus konkreter Erfahrung, reflektierender Beobachtung, abstrakter Begriffsbildung und aktivem Experimentieren. Rundenbasierte Spiele bilden diesen Kreislauf in ihrer Struktur ab.
+
+2.4.3 Simulation und Systemdenken
+
+Meadows (2008) beschreibt Systeme als verbundene Elemente, deren Verhalten sich aus Beständen, Flüssen und Rückkopplungen ergibt. Sterman (2000) zeigt, dass Menschen solche Systeme systematisch falsch einschätzen, weil sie auf kurzfristige Signale reagieren und spätere Wirkungen unterschätzen. Dörner (1989) untersuchte diese Schwierigkeiten mit simulierten Szenarien wie der fiktiven Stadt „Lohhausen“. Viele Versuchspersonen scheiterten, weil sie Ziele nicht klärten, Nebenwirkungen übersahen und hektisch reagierten. Simulationen machen solche Denkfehler sichtbar, führen ohne Unterstützung aber oft zu Frustration statt zu Einsicht. Bogost (2007) betont, dass die Regeln eines Spiels Annahmen über die Welt transportieren, die den Spielenden oft nicht bewusst sind. Eine fachlich verantwortungsvolle Lernanwendung muss diese Annahmen deshalb offenlegen.
+
+2.4.4 Empirische Befunde
+
+Die Wirksamkeit von Lernspielen ist gut untersucht, die Ergebnisse sind aber differenziert. Connolly et al. (2012) finden in einer Übersicht 129 empirische Arbeiten, die vor allem Wissenserwerb und motivationale Effekte untersuchen. Wouters et al. (2013) zeigen in einer Meta-Analyse, dass Serious Games gegenüber herkömmlichem Unterricht zu besserem Lernen (d = 0,29) und Behalten (d = 0,36) führen, aber nicht signifikant motivierender sind. Wirksamer sind sie in Kombination mit anderen Methoden und über mehrere Sitzungen. Sitzmann (2011) findet für Simulationsspiele höhere Werte beim deklarativen Wissen (11 %) und beim prozeduralen Wissen (14 %). Wurde die Vergleichsgruppe jedoch ebenfalls aktiv eingebunden, kehrte sich der Vorteil um. Clark, Tanner-Smith und Killingsworth (2016) bestätigen einen moderaten Vorteil und zeigen, dass die Gestaltung mehr erklärt als das Medium: Spiele mit Rückmeldungen und unterstützenden Gerüsten schnitten besser ab.
+
+Für Gamification fällt das Bild vorsichtiger aus. Hamari, Koivisto und Sarsa (2014) finden überwiegend positive, aber stark kontextabhängige Effekte, die teils auf einen Neuheitseffekt zurückgehen. Ein grundlegendes Gestaltungsproblem beschreibt Bruckman (1999) mit dem Bild des „mit Schokolade überzogenen Brokkolis“: Eine unattraktive Lernaufgabe wird in eine äußere Spielhülle verpackt. Habgood und Ainsworth (2011) zeigen experimentell, dass intrinsisch integrierte Lernspiele, bei denen der Inhalt in der Kernmechanik liegt, zu besseren Lernergebnissen und längerer freiwilliger Spielzeit führen. Für die Arbeit folgt daraus, dass die Abwägung zwischen den Säulen selbst die zentrale Spielhandlung sein muss und Wissensfragen nur eine Ergänzung sein dürfen.
+
+2.4.5 Rückmeldung und Bewertung
+
+Hattie und Timperley (2007) beschreiben wirksame Rückmeldung als Antwort auf drei Fragen: Wohin gehe ich? Wie komme ich voran? Was ist der nächste Schritt? Rückmeldungen zur Aufgabe und zum Vorgehen wirken stärker als Rückmeldungen zur Person, etwa allgemeines Lob. Shute (2008) ergänzt, dass wirksames formatives Feedback konkret ist und erklärt, warum ein Ergebnis zustande kam. Punkte und Ranglisten haben dagegen Nebenwirkungen. Deci, Koestner und Ryan (1999) zeigen, dass erwartete, leistungsgebundene Belohnungen die intrinsische Motivation untergraben können, während informative Rückmeldungen sie stärken. Hanus und Fox (2015) beobachteten in einem Hochschulkurs mit Abzeichen und Rangliste über ein Semester sinkende Motivation und schlechtere Prüfungsergebnisse als in der Vergleichsgruppe und führen dies unter anderem auf den sozialen Vergleich zurück. Eine Lernanwendung sollte Wettbewerb deshalb zurückhaltend einsetzen und Rückmeldungen auf Ursachen statt auf Punkte ausrichten.
+
+2.5 Gestaltungsrahmen
+
+Als Gestaltungsrahmen dient das MDA-Modell von Hunicke, LeBlanc und Zubek (2004). Es beschreibt ein Spiel auf drei Ebenen:
+
+    „Mechanics describes the particular components of the game, at the level of data representation and algorithms. Dynamics describes the run-time behavior of the mechanics acting on player inputs and each others’ outputs over time. Aesthetics describes the desirable emotional responses evoked in the player, when she interacts with the game system.“ (Hunicke et al. 2004, S. 2)
+
+Gestaltende beginnen bei der Mechanik, Spielende erleben das Spiel von der Ästhetik her. Für ein Lernspiel ist es daher sinnvoll, zuerst das gewünschte Erleben festzulegen und die Mechanik danach auszurichten. Schell (2019) ergänzt dieses Modell um Prüffragen, mit denen ein Spiel aus wechselnden Perspektiven betrachtet wird. Da das MDA-Modell Lernziele nicht berücksichtigt, haben Arnab et al. (2015) das Modell der Lern- und Spielmechaniken (LM-GM) entwickelt. Es ordnet Spielmechaniken wie Ressourcenmanagement oder Rückmeldung den Lernmechaniken zu, die sie unterstützen sollen, etwa Experimentieren oder Reflektieren. Für die Bedienung beschreibt die Norm ISO 9241-110:2020 sieben Interaktionsprinzipien, darunter Aufgabenangemessenheit, Selbstbeschreibungsfähigkeit, Erlernbarkeit und Robustheit gegen Benutzungsfehler (vgl. ISO 2020). Auf Spiele sind sie nur eingeschränkt übertragbar, weil ein Spiel bewusst herausfordern soll. Die Herausforderung muss jedoch im Inhalt liegen, nicht in der Bedienung.
+
+2.6 Vergleichbare Anwendungen und Anforderungen
+
+Lernspiele zum Meer gibt es in unterschiedlicher Form. Die Simulation „Fishbanks“ von Dennis Meadows, John Sterman und Andrew King lässt Teilnehmende konkurrierende Fischereiunternehmen leiten und macht die Übernutzung einer gemeinsamen Ressource erlebbar. Sie ist für Gruppen mit Moderation ausgelegt (vgl. MIT Sloan School of Management o. J.). Das Browserspiel „ecoOcean“ aus dem Kieler Exzellenzcluster „The Future Ocean“ lässt die Spielenden als Fischer eine Strategie finden, mit der sie viel fangen und den Ozean dennoch gesund halten (vgl. ecoOcean o. J.). Daneben stehen analoge Formate wie das Brettspiel „The Game of the Sea“ für Primar- und Sekundarstufe (vgl. Arboleya-García & Miralles 2022) und Spiele zur handwerklichen Fischerei (vgl. Torralba-Burrial & Dopico 2023). Tabelle 2 stellt die Ansätze gegenüber.
+
+Tabelle 2: Vergleich ausgewählter Lernanwendungen (eigene Darstellung nach MIT Sloan School of Management o. J.; ecoOcean o. J.; Arboleya-García & Miralles 2022; Torralba-Burrial & Dopico 2023)
+Anwendung	Form	Schwerpunkt	Einsatz
+Fishbanks	webbasierte Mehrspieler-Simulation	Fischerei als gemeinsame Ressource	Gruppen mit Moderation
+ecoOcean	Browserspiel	nachhaltige Fischerei	online und in Ausstellungen
+The Game of the Sea	Brettspiel	Meeresumwelt	Primar- und Sekundarstufe
+Spiele zur handwerklichen Fischerei	Brett- und Digitalspiele	Fischerei und Biodiversität	Umweltbildung
+Ocean Balance	Browserspiel, Einzelspiel	Müll, Fischerei, Wasserqualität, Tourismus, Wirtschaft, Akzeptanz	ohne Moderation und Installation
+Die meisten Anwendungen konzentrieren sich auf die Fischerei oder auf Wissen über Meereslebewesen. Ein Spiel, das Meeresmüll mit Fischerei, Wasserqualität, Tourismus und gesellschaftlicher Akzeptanz in einem gemeinsamen Modell verbindet und reale europäische Messgrößen verwendet, war in der gesichteten Literatur nicht zu finden. Einschränkend ist festzuhalten, dass dieser Vergleich keine systematische Marktanalyse ist. Aus den Grundlagen lassen sich die Anforderungen in Tabelle 3 ableiten.
+
+Tabelle 3: Anforderungen an die Lernanwendung (eigene Darstellung)
+Nr.	Anforderung	Grundlage
+A1	Nachhaltigkeit wird über messbare Kennzahlen in allen drei Dimensionen operationalisiert.	Enquete-Kommission 1998; Pufé 2017
+A2	Ökologische Defizite lassen sich nicht vollständig ausgleichen; die Grenzen des Modells werden offengelegt.	Ott & Döring 2008; Egan-Krieger et al. 2007
+A3	Start- und Zielwerte orientieren sich an realen Messgrößen der Nordsee.	OSPAR 2023; Van Loon et al. 2020
+A4	Zielkonflikte, Verzögerungen und der Unterschied zwischen Bestand und Eintrag werden erfahrbar.	Sterman 2000; Dörner 1989; Meadows 2008
+A5	Akzeptanz und die Perspektiven Betroffener sind Teil der Mechanik.	Ostrom 1990; ILO 2015
+A6	Der Lerninhalt liegt in der Kernmechanik, Wissensbausteine ergänzen sie.	Habgood & Ainsworth 2011; Arnab et al. 2015
+A7	Schwierigkeit und Rückmeldung unterstützen Motivation und Kompetenzerleben.	Csikszentmihalyi 1990; Ryan & Deci 2017; Hattie & Timperley 2007
+A8	Die kognitive Belastung bleibt durch wenige Entscheidungen und knappe Texte begrenzt.	Sweller 1988; Mayer 2020
+A9	Fachliche Aussagen sind mit Quellen belegt und im Spiel einsehbar.	Bogost 2007
+A10	Die Anwendung ist ohne Installation, Vorwissen und Moderation nutzbar.	ISO 2020; Ahmad-Kamil et al. 2022
+
+3 Konzeption der Lernanwendung
+
+3.1 Spielidee und Rolle
+
+„Ocean Balance“ ist ein rundenbasiertes Planspiel für eine Person. Die Spielenden übernehmen die Rolle einer Küstenmanagerin oder eines Küstenmanagers in einer fiktiven Gemeinde an der Nordsee. Die Karte zeigt drei Bereiche: den Strand mit Kiosk und Hotels, das Meer mit Hafen und Fischkuttern und das Land mit Fluss und Gewerbegebiet. Jeder Bereich steht für eine der drei Quellen des Strandmülls, die OSPAR unterscheidet: Strandbesucher, Fischerei und Schifffahrt sowie Flüsse und Hinterland (vgl. OSPAR 2023).
+
+Ausgangspunkt der Konzeption war das gewünschte Erleben im Sinne des MDA-Modells (vgl. Hunicke et al. 2004). Im Mittelpunkt steht die Herausforderung, ein Gleichgewicht zu finden, ergänzt um das Erleben der Entdeckung. Daraus folgt die gewünschte Dynamik: Jede Maßnahme verbessert einen Bereich und belastet einen anderen, und ihre Wirkungen treten verzögert ein. Die Mechanik setzt diese Dynamik um, und zwar über ein knappes Budget, eine Entscheidung je Säule und Runde, Kennzahlen, die sich nur schrittweise verändern, und eine Bewertung über einen Sollkurs. Die Rolle der Entscheidungsträgerin oder des Entscheidungsträgers ist bewusst gewählt. Sie lenkt den Blick von individuellem Verzicht auf strukturelle Maßnahmen (vgl. Kollmuss & Agyeman 2002) und erlaubt einen Perspektivwechsel, den das LM-GM-Modell als Verbindung von Rollenspiel und Reflexion beschreibt (vgl. Arnab et al. 2015).
+
+3.2 Spielablauf
+
+Das Spiel beginnt auf einem Startbildschirm mit den Punkten „Neues Spiel“, „Leaderboard“, „Spielinfo“ und „Quellen“. Nach der Eingabe eines Namens zeigt ein Ladebildschirm für acht Sekunden einen Fakt über das Meer mit Quellenangabe. Eine Einführung aus drei Seiten erklärt anschließend die Rolle, das Ziel und den Grundgedanken, die Küste vom Müll zu befreien. Danach beginnen die zwölf Spielrunden.
+
+Jede Runde folgt demselben Ablauf. Zuerst äußern Personen aus der Region ihre Anliegen. Auf der Karte erscheinen Infopunkte, von denen die beiden in der ersten Runde Pflicht sind. Im Entscheidungsfenster wählen die Spielenden in drei Reitern je eine Maßnahme für Ökologie, Ökonomie und Soziales oder stellen die Entscheidung zurück. Erst wenn alle Anliegen gelesen und alle drei Entscheidungen getroffen sind, lässt sich die Runde beenden. Es folgen das Quiz der Runde und der Rundenbericht, der die Folgen der Entscheidungen erklärt. Diese Abfolge bildet den Lernkreislauf nach Kolb (1984) ab: Entscheidung als aktives Experimentieren, die Veränderung auf der Karte als konkrete Erfahrung, der Bericht als reflektierende Beobachtung und die Planung der nächsten Runde als Begriffsbildung.
+
+Die Ökologie-Maßnahmen wechseln mit dem Bereich der Runde in der Folge Strand, Meer, Land. Welche Maßnahmen in welcher Runde zur Wahl stehen, legt eine feste Angebotstabelle mit drei Maßnahmen je Säule fest. Weil die Tabelle nicht von den eigenen Entscheidungen abhängt, ist das Etikett „Letzte Chance in dieser Runde“ immer zutreffend, und die Spielenden können gezielt auf eine Maßnahme sparen. Umgesetzte Maßnahmen fallen aus dem Angebot, wiederholbare bleiben. Maßnahmen, deren Wirkung erst nach dem Spielende einsetzen würde, werden nicht mehr angeboten. Die Runden sind in drei Level gegliedert (Tabelle 4).
+
+Tabelle 4: Level des Spiels (eigene Darstellung)
+Level	Runden	Preise	Gewicht im Score	Zweck
+Einarbeitung	1 bis 3	80 %	0,5	Ausprobieren ohne große Folgen
+Bewährung	4 bis 9	100 %	1	frühere Entscheidungen wirken; die Erwärmung nimmt ab Runde 4 zu
+Stabilisieren	10 bis 12	100 %	1,5	alle Mindestwerte in drei Runden halten
+Die Gliederung folgt dem Gedanken des Flow-Erlebens (vgl. Csikszentmihalyi 1990). Zu Beginn sind Maßnahmen günstiger und Fehler zählen nur halb, damit Ausprobieren nicht bestraft wird. Später steigen die Anforderungen. Zu Beginn eines neuen Levels erklärt ein kurzes Fenster, was sich ändert. Nach der zwölften Runde kündigt die Kegelrobbe ein Abschlussquiz an. Danach folgen die Auswertung und das Speichern des Ergebnisses in der Rangliste.
+
+3.3 Simulationsmodell
+
+3.3.1 Kennzahlen und Richtwerte
+
+Das Modell verfolgt sechs Kennzahlen, die den drei Säulen zugeordnet sind (Tabelle 5). Die Startwerte zeigen eine Region, die wirtschaftlich und gesellschaftlich stabil ist, deren Meer aber belastet ist. Tourismus und Akzeptanz liegen zu Beginn über dem Mindestwert. Die Herausforderung besteht also darin, das Meer zu verbessern, ohne Wirtschaft und Akzeptanz zu verlieren.
+
+Tabelle 5: Kennzahlen des Spiels (eigene Darstellung)
+Kennzahl	Startwert	Mindestwert des Ziels	Säule (Anteil)
+Meeresgesundheit	52 %	75 %	Ökologie (40 %)
+Artenvielfalt	52 %	75 %	Ökologie (30 %)
+Strandmüll	250 Teile pro 100 m	unter 20 Teile im Schnitt	Ökologie (30 %)
+Wirtschaft	50 %	55 %	Ökonomie (50 %)
+Tourismus	60 %	50 %	Ökonomie (50 %)
+Akzeptanz	70 %	55 %	Soziales (100 %)
+Die Kennzahlen springen nicht, sondern bewegen sich auf einen Richtwert zu, der sich aus dem Zustand der Region ergibt. Pro Runde schließt eine Kennzahl 60 % der Lücke zu ihrem Richtwert, höchstens aber 5 Punkte. Die Akzeptanz reagiert träger mit 30 % und höchstens 4 Punkten. Dadurch wirken Maßnahmen verzögert, aber nachvollziehbar, und die Spielenden sehen Trends statt Sprünge. Diese Struktur setzt die von Sterman (2000) beschriebenen Verzögerungen bewusst ein.
+
+Die Richtwerte sind miteinander verknüpft. Der Richtwert der Meeresgesundheit ergibt sich aus 100 Punkten abzüglich aller Belastungen. Dazu zählen die Belastung durch Müll, durch Abwasser, durch Fischerei und durch Erwärmung. Die Müllbelastung hängt zu einem größeren Teil vom laufenden Eintrag ab (bis zu 22 Punkte) als vom Bestand am Strand (bis zu 8 Punkte). Aufräumen hilft dem Meer deshalb nur wenig. Die Erwärmung nimmt ab Runde 4 jede Runde um 0,5 Punkte zu. Wer nur zu Beginn handelt und dann aufhört, fällt am Ende wieder unter das Ziel. Damit bildet das Modell ab, dass sich Klimafolgen regional nicht abstellen, sondern nur abfedern lassen. Starkes Wachstum belastet das Meer zusätzlich: Liegen Tourismus über 60 % oder Wirtschaft über 58 %, steigt die Wasserbelastung durch Abwasser, Schiffsverkehr und Bebauung.
+
+Die übrigen Richtwerte folgen dieser Logik. Die Artenvielfalt folgt der Meeresgesundheit mit einer Runde Verzögerung, die Fischerei belastet sie zusätzlich. Der Tourismus steigt mit sauberen Stränden und klarem Wasser. Die Wirtschaft hängt am Tourismus und an Auflagen für Betriebe. Die Akzeptanz steigt mit Arbeitsplätzen und sichtbaren Erfolgen am Strand und sinkt, wenn sich die Einheimischen ab einem Tourismus von 72 % überlaufen fühlen. So entstehen Gegenspieler: Mehr Gäste bringen Geld, aber auch Müll und Unmut. Schutz kostet oft Wirtschaft, Wachstum belastet das Meer.
+
+3.3.2 Strandmüll als Bestand und Fluss
+
+Der Strandmüll ist im Modell ein Bestand, der durch einen Zufluss und zwei Abflüsse verändert wird (vgl. Meadows 2008; Sterman 2000). In jeder Runde gilt:
+
+    Bestand (neu) = Bestand − Reinigung − natürlicher Abtrag + Eintrag
+
+Der Eintrag beträgt zu Beginn 43 Teile pro Runde: 15 Teile von Strandbesuchern, 12,5 Teile aus Fischerei und Schifffahrt und 15,5 Teile aus Flüssen und Hinterland. Der Anteil der Strandbesucher wächst mit dem Tourismus. Wellen, Wind und Gezeiten tragen jede Runde die Hälfte des verbliebenen Bestands ab. Das Spiel stellt diesen Abtrag bewusst nicht als Erfolg dar. Der Müll ist nicht verschwunden, sondern wieder im Meer. So wird das Fehlkonzept vermieden, ein sauberer Strand bedeute ein sauberes Meer.
+
+Aus dieser Struktur folgt eine zentrale Einsicht. Ohne Maßnahmen sinkt der Bestand zunächst von 250 auf 168 Teile und nähert sich dann einem Gleichgewicht von 86 Teilen, bei dem Abtrag und Eintrag gleich groß sind. Ohne maschinelle Reinigung fällt er erst dann unter den Schwellenwert von 20 Teilen, wenn der Eintrag pro Runde unter 10 Teile sinkt, also um mehr als drei Viertel. Eine Aufräumaktion entfernt zwar sofort 90 % des Bestands, ändert aber nichts am Nachschub. Nach wenigen Runden ist der Strand wieder auf dem alten Niveau. Das Spiel macht diesen Zusammenhang sichtbar: Das Fenster zum Strandmüll zeigt die Müllbilanz der letzten Runde und eine Prognose, bei welchem Bestand sich der Müll mit allen bisherigen Beschlüssen einpendelt. Der Unterschied zwischen Bestand und Eintrag ist damit nicht nur Wissen, sondern eine Regel, die das Spiel durchsetzt (vgl. Bogost 2007). Er entspricht der fachlichen Empfehlung, Meeresmüll an der Quelle zu vermeiden (vgl. OSPAR 2023).
+
+3.3.3 Budget und Förderprogramme
+
+Die Spielenden starten mit 8.000 €. In jeder Runde kommen 1.200 € als feste Einnahme hinzu sowie ein Anteil, der vom Produkt aus Tourismus und Wirtschaft abhängt. Zu Beginn ergibt das 3.150 € pro Runde. Hinzu kommen Zusatzeinnahmen, etwa aus einer Kurtaxe. Laufende Kosten einiger Maßnahmen werden abgezogen. Das Budget reicht nicht für alle Maßnahmen. In der ersten Runde kostet allein das Aufstellen von Mülleimern und Hinweisschildern 3.000 €, der Ausbau des Kreuzfahrtanlegers 4.200 €. Jede Runde verlangt deshalb eine Entscheidung darüber, was jetzt wichtig ist und was warten kann.
+
+Vier spielinterne Förderprogramme belohnen bestimmte Zustände mit regelmäßigen Zahlungen: 700 € je Runde, wenn ein Meeresschutzgebiet ausgewiesen ist, 400 €, wenn der Strandmüll unter 60 Teilen liegt, 500 € ab einer Artenvielfalt von 70 % und 600 €, wenn Wirtschaft und Meeresgesundheit gleichzeitig hoch sind. Die Förderung knüpft also an konkrete Bedingungen und nicht an gute Werte im Allgemeinen. Sie zeigt, dass ökologische Erfolge auch wirtschaftlich wirken können.
+
+3.4 Maßnahmen und Zielkonflikte
+
+Das Spiel enthält 25 Maßnahmen. Auf die Ökologie entfallen zwölf, je vier für Strand, Meer und Land. Die Ökonomie umfasst acht und das Soziale fünf Maßnahmen. Jede Maßnahme hat Kosten, eine Sofortwirkung auf die Akzeptanz und eine oder mehrere Wirkungen mit festem Beginn und gegebenenfalls begrenzter Dauer. Manche verursachen laufende Kosten. Die Wirkungen auf Kennzahlen wie Tourismus oder Wirtschaft verschieben deren Richtwert, die Wirkungen auf den Müll verändern den Eintrag einer Quelle um einen Faktor.
+
+Bei der Zusammenstellung galten drei Regeln. Erstens gibt es für jedes Problem mindestens zwei Lösungen mit unterschiedlichen Nebenwirkungen: hart gegen sanft, etwa Kontrollen gegen Hinweisschilder, Vorbeugen gegen Aufräumen, etwa ein Pfand gegen eine Aufräumaktion, und Wachstum gegen grüne Wirtschaft, etwa ein Gewerbegebiet gegen eine regionale Fischvermarktung. Zweitens gibt es keine Pflichtmaßnahme. Drittens hat nahezu jede Maßnahme einen Preis über das Geld hinaus. Tabelle 6 zeigt ausgewählte Beispiele.
+
+Tabelle 6: Ausgewählte Maßnahmen und ihre Zielkonflikte (eigene Darstellung)
+Maßnahme	Säule	Hauptwirkung	Nebenwirkung
+Mülleimer und Hinweisschilder	Ökologie	Müll von Strandbesuchern −40 %, dauerhaft	wirkt erst nach zwei Runden
+Strandkontrollen und Bußgelder	Ökologie	Müll von Strandbesuchern −50 % ab der nächsten Runde	Akzeptanz sofort −8, laufende Kosten, weniger Gäste
+Meeresschutzgebiet ausweisen	Ökologie	Fischereidruck −6, Artenvielfalt +8	Wirtschaft −3, Akzeptanz sofort −8
+Pfand auf Einwegverpackungen	Ökologie	Müll vom Strand und aus Flüssen −50 %	zwei Runden lang Wirtschaft −3 und Akzeptanz −2
+Kreuzfahrtanleger ausbauen	Ökonomie	Tourismus +4, Wirtschaft +4, Zusatzeinnahmen	Müll aus der Schifffahrt +30 %, Wasserbelastung
+Fangquoten anheben	Ökonomie	Wirtschaft +5 sofort, sehr günstig	Fischereidruck +5, dauerhaft
+Offshore-Windpark genehmigen	Ökonomie	Wirtschaft +6, Erwärmung −2	in den ersten zwei Runden Artenvielfalt −4
+Freiwillige Strand-Aufräumaktion	Soziales	entfernt sofort 90 % des Strandmülls	ändert nichts am Eintrag, wird bei Wiederholung teurer
+Ein Beispiel zeigt, wie diese Konflikte im Spiel erlebbar werden. Wer in der ersten Runde die Fangquoten anhebt, erhält für 600 € sofort mehr Wirtschaftskraft und sogar Zustimmung in der Bevölkerung. Der Fischereidruck steigt jedoch dauerhaft. Dadurch sinkt der Richtwert der Meeresgesundheit, und mit einer Runde Verzögerung auch die Artenvielfalt. Einige Runden später liegt die Ökologie hinter dem Sollkurs, obwohl in der aktuellen Runde keine schädliche Entscheidung getroffen wurde. Bricht die Säule dadurch deutlich ein, nennt die Auswertung am Ende den früheren Beschluss als Ursache. Diese Erfahrung entspricht der Beobachtung von Dörner (1989), dass Nebenwirkungen und Fernwirkungen besonders leicht übersehen werden.
+
+Die soziale Säule ist mehr als ein Beiwerk. Sieben Maßnahmen gelten als einschränkend, weil sie Bürgerinnen, Bürger oder Betriebe belasten, etwa Kontrollen, das Schutzgebiet, das Pfand oder das Abwasser-Einleitverbot. Sie lassen sich nur umsetzen, wenn die Akzeptanz mindestens 50 % beträgt. Maßnahmen wie ein Bürgerdialog, der die Akzeptanz sofort um 10 Punkte hebt, schaffen damit erst den Handlungsspielraum für ökologische Schritte. Wurde vorher eine Kooperation mit der Küstenfischerei eingegangen, kostet ein Meeresschutzgebiet nur noch 3 statt 8 Punkte Akzeptanz. Diese Regel setzt Ostroms (1990) Prinzip um, Betroffene an der Regelsetzung zu beteiligen. Die Umstiegshilfe für betroffene Betriebe stützt vier Runden lang Wirtschaft und Akzeptanz und greift den Gedanken eines gerechten Übergangs auf (vgl. ILO 2015).
+
+3.5 Bewertung
+
+3.5.1 Nachhaltigkeitsziel und Sollkurs
+
+Das Spiel unterscheidet zwischen dem Nachhaltigkeitsziel und dem Score. Das Ziel ist erreicht, wenn in den letzten drei Runden alle Mindestwerte aus Tabelle 5 gleichzeitig erfüllt sind. Für den Strandmüll zählt der Schnitt dieser Runden, weil er stark schwankt. Das Spiel verwendet für dieses Ziel bewusst nicht den Begriff „guter Umweltzustand“. Dieser ist in der MSRL rein ökologisch definiert (vgl. Europäisches Parlament & Rat der Europäischen Union 2008), das Ziel des Spiels umfasst dagegen alle drei Säulen. Nur für den Strandmüll gilt der EU-Schwellenwert (vgl. Van Loon et al. 2020).
+
+Der Score misst, wie gut die Spielenden auf dem Weg dorthin sind. Jede Kennzahl hat in jeder Runde einen Sollkurs. Er steigt anfangs flach, weil Maßnahmen verzögert wirken, und erreicht spätestens in Runde 10 die Mindestwerte des Ziels. Die Meeresgesundheit soll etwa von 52 % auf 75 % steigen, der Strandmüll von 250 auf 19 Teile sinken. Liegt eine Kennzahl auf oder über dem Kurs, erhält sie die volle Punktzahl. Darunter sinkt die Punktzahl linear und erreicht bei 8 Punkten Abstand null. Höhere Werte als der Kurs bringen keine Zusatzpunkte. Die Spielinfo begründet diese Regel mit dem Satz: „Ein Meer, das schon gesund ist, gleicht keine Armut aus.“ Der Strandmüll wird logarithmisch bewertet. Jede Halbierung zählt gleich viel, die Senkung von 250 auf 125 Teile also so viel wie die von 40 auf 20 Teile. Damit trägt die Bewertung dem Umstand Rechnung, dass die letzten Schritte zum Schwellenwert die schwierigsten sind (vgl. Van Loon et al. 2020).
+
+3.5.2 Säulen, Rundenscore und Endergebnis
+
+Aus den Kennzahlen werden drei Säulenwerte gebildet, gewichtet nach den Anteilen in Tabelle 5. Der Rundenscore ergibt sich zu 40 % aus dem Mittelwert der drei Säulen und zu 60 % aus der schwächsten Säule. Ein Rechenbeispiel zeigt die Wirkung. Erreichen Ökonomie und Soziales je 100 Punkte, die Ökologie aber nur 40 Punkte, ergäbe ein einfacher Mittelwert 80 Punkte. Im Spiel sind es 0,4 × 80 + 0,6 × 40 = 56 Punkte. Ein Defizit in einer Säule lässt sich also nur teilweise ausgleichen. Das Spiel setzt damit Mindeststandards für alle Säulen und vermeidet die schwache Nachhaltigkeit eines einfachen Mittelwerts (vgl. Abschnitt 2.1.2). Es bildet aber keine starke Nachhaltigkeit im Sinne von Ott und Döring (2008) ab, weil die Ökologie keine harte Grenze ist und ebenso wie die anderen Säulen ausgeglichen werden kann. Diesen Unterschied erklären die Spielinfo und eine Quizfrage in Runde 9. Das Spiel übernimmt so nicht unkritisch ein Modell, sondern macht die Modellwahl selbst zum Lerninhalt.
+
+Der Nachhaltigkeitsscore ist der nach Level gewichtete Durchschnitt aller Rundenscores. Hinzu kommt ein Wissensscore, der den Anteil richtig beantworteter Quizfragen angibt. Das Endergebnis besteht zu 80 % aus dem Nachhaltigkeitsscore und zu 20 % aus dem Wissensscore. Die Gewichtung folgt der Forderung, den Lerninhalt in die Kernmechanik zu legen und Wissensfragen nur ergänzend einzusetzen (vgl. Habgood & Ainsworth 2011). Wie streng die Bewertung ist, zeigt ein Spiel ganz ohne Maßnahmen. Der Strandmüll sinkt durch den Abtrag auf 86 Teile, die Meeresgesundheit bleibt bei rund 55 %, und es bleiben fast 47.000 € ungenutzt. Das Ergebnis liegt bei rund 26 Punkten.
+
+3.5.3 Kompetenzprofil
+
+Die Auswertung zeigt zusätzlich ein Kompetenzprofil. Es leitet aus dem Spielverhalten ab, wie gut die Spielenden Nachhaltigkeit anwenden, ohne dafür eigene Testfragen zu stellen. Dieses Vorgehen ist eine vereinfachte Form des Stealth Assessment, bei dem Kompetenzen unauffällig aus Handlungen im Spiel erschlossen werden (vgl. Shute 2011). Das Profil umfasst fünf Kompetenzen, die sich an den BNE-Schlüsselkompetenzen orientieren (vgl. Wiek et al. 2011): „Ursachen statt Symptome“ misst, wie stark der Mülleintrag pro Runde gesenkt wurde. „Vorausschauend handeln“ misst die Ökologie in den Runden 4 bis 9, in denen frühere Entscheidungen wirken. „Säulen abwägen“ misst die schwächste Säule im Schnitt, „Menschen mitnehmen“ die soziale Säule und „Wissen anwenden“ das Ergebnis im Quiz. Jede Kompetenz nennt ihren Beleg, etwa um wie viel Prozent der Eintrag gesunken ist. Das Profil ist eine Rückmeldung zum Vorgehen im Sinne von Hattie und Timperley (2007), keine Kompetenzmessung im testtheoretischen Sinn.
+
+3.6 Rückmeldung und Lerninhalte
+
+3.6.1 Rückmeldung im Spiel
+
+Die Rückmeldung orientiert sich an den drei Fragen von Hattie und Timperley (2007). Die Frage „Wohin gehe ich?“ beantwortet die Zielanzeige. Sie zeigt in der Einführung und in der Kopfleiste die sechs Kennzahlen mit ihren Mindestwerten und färbt sie nach einer Ampel: grün bei erreichtem Mindestwert, gelb bei bis zu 20 Punkten Abstand und rot darüber.
+
+Die Frage „Wie komme ich voran?“ beantwortet der Rundenbericht. Er nennt die Wirkungen, die in der Runde begonnen oder geendet haben, die Müllbilanz, die Veränderung der Kennzahlen und die Geldbilanz. Die Rundenwertung zeigt, welche Kennzahl hinter dem Sollkurs lag und ab welchem Wert es volle Punkte gegeben hätte. Weil Maßnahmen verzögert wirken, nennt der Bericht neben den Entscheidungen der Runde auch die Wirkungen früherer Beschlüsse, die in dieser Runde einsetzen oder enden. Damit erklärt er Ursachen, wie Shute (2008) es für wirksames Feedback fordert.
+
+Die Frage „Was ist der nächste Schritt?“ beantwortet die Kegelrobbe, die links unten auf einem Stein im Wasser sitzt. In der ersten Runde erklärt sie in einer Sprechblase, was als Nächstes zu tun ist. In den Runden 3, 6 und 9 erscheint über ihr ein Ausrufezeichen. Wer sie anklickt, erhält den Zwischenstand, vor den Zielrunden das Ziel und einen Tipp. Dafür vergleicht sie jede Kennzahl mit ihrem Sollkurs und rechnet auf einer Kopie des Spielstands voraus, ob der Strandmüll in den Zielrunden ohne weitere Beschlüsse unter dem Schwellenwert läge. Der Zwischenstand ist freiwillig und ohne Strafe. Er unterstützt das vorausschauende Denken und begegnet dem von Dörner (1989) beschriebenen Problem, dass Fehlentwicklungen zu spät erkannt werden.
+
+Eine weitere Form der Rückmeldung sind die Anliegen der drei Personen: Merle betreibt den Strandkiosk, Jannik ist Kutterfischer im Hafen und Ole Schichtleiter im Gewerbegebiet. Ihre Aussagen hängen vom Zustand der Region und von den bisherigen Entscheidungen ab. Steht eine passende Maßnahme im Angebot, nennt das Anliegen sie. Die Personen machen die Folgen von Entscheidungen aus Sicht der Betroffenen sichtbar und sprechen damit die interpersonale Kompetenz an (vgl. Wiek et al. 2011).
+
+3.6.2 Infopunkte, Quiz und Quellen
+
+Wissen wird über 13 Infopunkte auf der Karte vermittelt, die jeweils in einer bestimmten Runde erscheinen. Acht stehen in direktem Bezug zum Spiel, etwa zur Frage, wie viel Müll zu viel ist, zur Überfischung, zum Müll aus Flüssen, zum Schweinswal, zu Nährstoffen, zu Seegraswiesen, zur Versauerung und zum Sandregenpfeifer. Fünf weitere sind Bonuswissen, etwa zur Kegelrobbe oder zum versunkenen Doggerland. Jeder Infopunkt nennt seine Quelle. Die Infopunkte greifen Grundprinzipien der Ocean Literacy auf, etwa die Vielfalt des Lebens im Meer und die Verbindung von Mensch und Ozean (vgl. Cava et al. 2005).
+
+Das Quiz fragt in der ersten Runde die beiden Pflicht-Infopunkte ab. Danach gibt es höchstens eine Frage pro Runde. Fragen mit Bezug zur Spielmechanik haben Vorrang, etwa zu den drei Säulen, zu Zielkonflikten, zum Unterschied von Bestand und Eintrag oder zu starker und schwacher Nachhaltigkeit. In den übrigen Runden erscheinen Bonusfragen, die sich nur raten lassen und getrennt gezählt werden. Das Abschlussquiz stellt eine Frage zu jedem der sechs freiwilligen Infopunkte mit Spielbezug. Jede Antwort wird erklärt und mit einer Quelle belegt. Das Abschlussquiz belohnt so das Lesen der Infopunkte. Damit lohnt sich die freiwillige Beschäftigung mit dem Wissen, ohne dass sie erzwungen wird.
+
+Ein eigenes Fenster „Quellen“ legt offen, auf welchen Daten das Modell beruht, etwa der Startwert des Strandmülls, der Schwellenwert oder der Begriff des guten Umweltzustands. Die Spielinfo erklärt die Bewertungsregeln. Beides setzt die Forderung von Bogost (2007) um, die Annahmen hinter den Regeln offenzulegen.
+
+3.6.3 Auswertung und Reflexion
+
+Die Auswertung am Ende zeigt zuerst, ob das Ziel erreicht wurde und welche Bedingungen verfehlt sind. Darunter stehen Endergebnis, Nachhaltigkeits- und Wissensscore sowie das Kompetenzprofil. Ein eigener Abschnitt nennt die größten Zielkonflikte des Spiels. Das sind die Runden, in denen eine Säule um mindestens 8 Punkte nachgab, zusammen mit den Maßnahmen, die in dieser Runde gegen sie wirkten. Die Spielenden sehen so, welche frühere Entscheidung einen späteren Einbruch verursacht hat. Diese Rückschau unterstützt die reflektierende Beobachtung im Lernkreislauf (vgl. Kolb 1984) und lädt zu einem zweiten Spiel mit anderer Strategie ein.
+
+3.7 Visuelle Gestaltung
+
+Die Karte zeigt die Region in einer Schrägansicht vom Meer aus. Die Grafiken sind flach gezeichnet, mit weichen Kanten und Licht von links oben. Wichtiger als der Stil ist, dass die Karte den Zustand der Region zeigt. Die Wasserfarbe steht für die Meeresgesundheit. Der Müll am Strand entspricht dem Bestand, seine Art dem nächsten Verursacher: Glas beim Gewerbegebiet, Essensreste bei den Hotels und Plastik an Flussmündung und Kiosk. Müll im Fluss und auf dem Meer steht für den Eintrag. Fische und Landtiere stehen für die Artenvielfalt. Zu Beginn schwimmen nur die häufigsten Arten wie Hering und Sandgrundel. Erholt sich die Artenvielfalt, kommen weitere Arten hinzu, deren Auswahl sich an der Darstellung der Schutzstation Wattenmeer orientiert (vgl. Schutzstation Wattenmeer o. J.).
+
+Auch Maßnahmen werden sichtbar. Hinweisschilder und Mülleimer erscheinen am Strand, eine Müllauffangstation im Fluss und Windräder auf dem Meer. Nach der Renaturierung der Flussaue schlängelt sich der Fluss. Die drei Bereiche haben eigene Farben, damit sofort klar ist, für welchen Bereich die Ökologie-Maßnahmen einer Runde gelten. Die Karte unterstützt damit die Signalisierung im Sinne von Mayer (2020) und macht die prozedurale Aussage des Spiels auch visuell erfahrbar (vgl. Bogost 2007).
+
+4 Technische Umsetzung
+
+4.1 Technologiewahl und Bereitstellung
+
+Die Lernanwendung ist mit HTML, CSS und JavaScript umgesetzt, ohne Frameworks, Bibliotheken oder Build-Schritt. Der Code ist als JavaScript-Module organisiert, die ein aktueller Browser direkt lädt. Diese Entscheidung folgt aus der Anforderung A10: Die Anwendung soll ohne Installation laufen und auch auf Rechnern mit eingeschränkten Rechten, etwa in Schulen, nutzbar sein. Zudem bleibt der Code ohne Abhängigkeiten von Fremdpaketen langfristig wartbar. Kerres (2018) betont, dass digitale Lernangebote von den Voraussetzungen der Lernenden her zu planen sind und nicht von der verfügbaren Technik. Eine schlanke Technik ohne Installationshürde entspricht diesem Grundsatz.
+
+Der Umfang beträgt rund 8.300 Zeilen JavaScript in 47 Modulen, rund 3.400 Zeilen CSS und eine HTML-Seite. Alle Grafiken der Karte werden im Code als Vektorgrafik (SVG) erzeugt, sodass keine Bilddateien nötig sind. Die Anwendung wird als statische Website über Cloudflare bereitgestellt.
+
+4.2 Architektur
+
+Der Code ist in Schichten gegliedert, deren Abhängigkeiten nur in eine Richtung zeigen: Daten, Modell, Anzeige, Ablauf und Einstiegspunkt. Daten und Modell kennen die Anzeige nicht. Tabelle 7 zeigt die Schichten.
+
+Tabelle 7: Schichten der Anwendung (eigene Darstellung)
+Schicht	Inhalt	Beispiele
+Daten	Spielregeln, Maßnahmen, Personen, Wissen, ohne Logik	Stellschrauben des Balancings, 25 Maßnahmen, Infopunkte und Quizfragen
+Modell	Simulation als reine Rechenfunktionen, ohne Bildschirmzugriff	Spielzustand, Müllbilanz, Richtwerte, Bewertung, Rundenabschluss
+Anzeige	alles, was auf dem Bildschirm erscheint	Karte, Entscheidungsfenster, Rundenbericht, Kegelrobbe, Startbildschirm
+Ablauf	Abfolge der Spielschritte	Rundenende, Quiz, Bericht, neues Spiel
+Dienste	Verbindung nach außen	Rangliste lokal oder online
+Diese Trennung hat drei Vorteile. Erstens lässt sich das Modell ohne Browser ausführen und prüfen, etwa mit Node.js. Zweitens liegen alle Stellschrauben des Balancings in einer einzigen Datei. Startwerte, Schwellen, Preise und Gewichte lassen sich so ändern, ohne die Logik anzufassen. Drittens sind die Maßnahmen reine Datenobjekte. Ihre Wirkungen werden deklarativ beschrieben, also mit Beginn, Dauer und betroffener Größe. Eine neue Maßnahme erfordert deshalb keine Änderung an der Simulation.
+
+Der Spielzustand ist ein einfaches Datenobjekt mit Runde, Budget, Kennzahlen, Strandmüll, umgesetzten Maßnahmen, aktiven Wirkungen und dem Verlauf aller Runden. Ein Rundenabschluss durchläuft immer dieselben Schritte: Maßnahmen verbuchen, aktive Wirkungen bestimmen, Müllbilanz berechnen, Kennzahlen bewegen, Einnahmen gutschreiben, Verlauf speichern und die nächste Runde vorbereiten. Die Simulation enthält keinen Zufall. Gleiche Entscheidungen führen immer zum gleichen Ergebnis, was Ergebnisse in der Rangliste vergleichbar macht. Für die Prognosen der Kegelrobbe wird der Zustand kopiert und auf der Kopie weitergerechnet, ohne das laufende Spiel zu verändern.
+
+4.3 Darstellung der Spielwelt
+
+Die Karte wird aus mehreren Modulen zusammengesetzt, unter anderem für Sichtbereich, Ort, Fluss, Landschaft, Gebäude, Hafen, Tiere, Müll und sichtbare Maßnahmen. Jedes Modul liest den aktuellen Zustand und zeichnet seinen Teil. So bleibt die Darstellung immer konsistent mit dem Modell. Für die Verteilung des Mülls am Strand nutzt das Spiel eine gleichmäßige mathematische Folge statt Zufallszahlen. Dadurch liegen die Müllteile gleichmäßig verteilt, und ein bestimmter Bestand sieht bei jedem Neuzeichnen gleich aus.
+
+Bei der Bedienung wurden Grundsätze der Barrierefreiheit berücksichtigt. Wechselnde Texte wie die Sprechblasen der Kegelrobbe werden für Bildschirmleseprogramme angekündigt, und bei der Systemeinstellung für reduzierte Bewegung entfallen Animationen und Übergänge. Das Layout passt sich in mehreren Stufen an kleinere Bildschirme an. Das Hauptmenü ist auf Deutsch und Englisch verfügbar, die Spielinhalte liegen bislang nur auf Deutsch vor.
+
+4.4 Datenhaltung und Rangliste
+
+Die Anwendung benötigt keinen eigenen Server. Der Spielzustand liegt im Arbeitsspeicher des Browsers. Dauerhaft gespeichert werden nur die Sprachwahl und die Rangliste, und zwar im lokalen Speicher des Browsers. Optional kann die Rangliste über den Datenbankdienst Supabase online geführt werden. Die Tabelle ist dann mit Zugriffsregeln abgesichert, die nur Lesen und Eintragen erlauben. Antwortet der Dienst nicht innerhalb von acht Sekunden, nutzt das Spiel die lokale Tabelle. Gespeichert werden der selbst gewählte Name, die Scores, das Erreichen des Ziels und die Endwerte der Kennzahlen. Weitere personenbezogene Daten werden nicht erhoben. Die Online-Anbindung ist standardmäßig ausgeschaltet. Nach einer Änderung der Bewertung wird ein neuer Speicherschlüssel verwendet, weil ältere Einträge nicht mehr vergleichbar sind.
+
+4.5 Einsatz von KI-Werkzeugen
+
+Bei der technischen Umsetzung wurde ein KI-Werkzeug eingesetzt (Claude, Anthropic). Die Gestaltung der Lernanwendung erfolgte eigenständig. Dazu zählen die Spielidee, der Spielablauf, die Regeln und die Bewertungslogik, die Auswahl der Maßnahmen und Lerninhalte sowie die visuelle Gestaltung. Das KI-Werkzeug diente dazu, diese Vorgaben in Programmcode umzusetzen, Fehler zu finden und den Code zu strukturieren. Die erzeugten Ergebnisse wurden geprüft, im Spiel getestet und bei Bedarf überarbeitet. Der Einsatz ist entsprechend den Leitlinien der DHBW in der Anmerkung zur Nutzung von Künstlicher Intelligenz dokumentiert (vgl. Seemann & Kibler 2025). Die Leitlinien stellen zugleich klar, dass KI-Werkzeuge keine zitierfähigen Quellen sind. Alle fachlichen Aussagen der Arbeit und des Spiels sind deshalb auf die im Literaturverzeichnis genannten Quellen zurückgeführt.
+
+4.6 Test und Abstimmung
+
+Die Anwendung wurde in mehreren Durchläufen getestet und überarbeitet. Grundlage waren eigene Testspiele, Rückmeldungen der Betreuung und Prüfungen der Texte auf Verständlichkeit für Spielende ohne Vorwissen. In diesen Durchläufen wurden die Schwierigkeit abgestimmt, Erklärtexte gekürzt, die Zielanzeige verständlicher gestaltet und Elemente entfernt, die vom Kern des Spiels ablenkten. Ein Beispiel sind zufällige Rundenereignisse wie Sturmfluten oder Algenblüten. Sie waren umgesetzt, wurden aber abgeschaltet, damit sich das Grundkonzept ungestört prüfen ließ, und später aus dem Code entfernt.
+
+Die Abstimmung verfolgte drei Ziele. Das Nachhaltigkeitsziel soll erreichbar, aber nicht selbstverständlich sein. Mehrere unterschiedliche Wege sollen zum Ziel führen, damit das Spiel keine einzelne Lösung vorgibt. Und kein ungünstiger Start soll das Spiel unwiderruflich entscheiden. Wichtige Maßnahmen werden deshalb mehrfach angeboten, das Schutzgebiet etwa in vier Runden, sodass sich ein Fehlstart nachholen lässt. Auch nach dem Ausbau des Kreuzfahrtanlegers in der ersten Runde bleibt das Ziel erreichbar. Dieses Vorgehen entspricht dem iterativen, spielzentrierten Prozess nach Fullerton (2019) und dem Grundsatz der Robustheit gegen Benutzungsfehler (vgl. ISO 2020).
+
+5 Bewertung und Diskussion
+
+5.1 Abgleich mit den Anforderungen
+
+Tabelle 8 stellt die Umsetzung den Anforderungen aus Abschnitt 2.6 gegenüber.
+
+Tabelle 8: Abgleich der Umsetzung mit den Anforderungen (eigene Darstellung)
+Nr.	Umsetzung	Bewertung
+A1	sechs Kennzahlen in drei Säulen mit Mindestwerten	erfüllt
+A2	Rundenscore zu 60 % aus der schwächsten Säule, keine Zusatzpunkte über dem Kurs, Grenzen in Spielinfo und Quiz erklärt	teilweise erfüllt: keine harte ökologische Grenze
+A3	Strandmüll startet nahe dem OSPAR-Median, Ziel ist der EU-Schwellenwert	teilweise erfüllt: übrige Kennzahlen sind Indexwerte
+A4	Richtwerte mit Verzögerung, Müll als Bestand und Fluss, wachsende Erwärmung	erfüllt
+A5	Akzeptanz als Kennzahl, Sperre für einschränkende Maßnahmen, drei Personen, Kooperation und Umstiegshilfe	erfüllt
+A6	Abwägung als Kernhandlung, Wissen zählt 20 %	erfüllt
+A7	drei Level, Rundenbericht, Kegelrobbe, Kompetenzprofil	erfüllt, Wirkung nicht empirisch geprüft
+A8	drei Entscheidungen pro Runde, Wechsel der Bereiche, kurze Texte	teilweise erfüllt: viele Regeln im Hintergrund
+A9	Quellen bei Infopunkten, Fakten und Quizfragen, Fenster „Quellen“	erfüllt
+A10	Browser ohne Installation, Einführung, Hinweise in Runde 1	erfüllt, Spielinhalte nur auf Deutsch
+Die Anforderungen A1 und A4 bis A6 sind vollständig umgesetzt. Besonders der Unterschied zwischen Bestand und Eintrag des Mülls ist als Regel im Spiel verankert und nicht nur als Text. Wer allein aufräumt, sieht den Strand nach wenigen Runden wieder vermüllt. Die soziale Säule wirkt als Voraussetzung für ökologische Maßnahmen und nicht als bloßes Gegengewicht. Damit beantwortet die Konzeption die zweite Leitfrage: Zielkonflikte lassen sich in eine Spielmechanik übersetzen, wenn Maßnahmen mehrere Kennzahlen gleichzeitig und verzögert verändern und die Bewertung keinen Ausgleich über eine einzelne Säule zulässt.
+
+Drei Anforderungen sind nur teilweise erfüllt. Bei A2 setzt das Spiel Mindeststandards, aber keine starke Nachhaltigkeit im Sinne von Ott und Döring (2008). Das ist eine bewusste Entscheidung. Eine harte ökologische Grenze, bei der jede Unterschreitung das Spiel beendet, wäre fachlich konsequenter, didaktisch aber riskant, weil sie frühe Fehler hart bestraft und dem Gedanken der Einarbeitung widerspricht. Das Spiel löst diesen Konflikt, indem es die Modellwahl offenlegt. Bei A3 beruht nur der Strandmüll auf einer realen Messgröße. Meeresgesundheit, Artenvielfalt, Wirtschaft, Tourismus und Akzeptanz sind Indexwerte ohne direkte Entsprechung in einem Messprogramm. Bei A8 hält die Oberfläche die Zahl der Entscheidungen gering, im Hintergrund wirken aber viele Regeln. Der Rundenbericht ist deshalb umfangreich, und Spielende ohne Vorwissen brauchen einige Runden, um die Zusammenhänge zu erkennen.
+
+5.2 Grenzen
+
+Die erste Grenze betrifft das Modell. Die Zusammenhänge zwischen den Kennzahlen und die Stärke der Maßnahmen sind vereinfachte Annahmen. Sie zeigen die Richtung von Wirkungen, nicht deren genaue Größe. Ein Pfand senkt im Spiel den Müll vom Strand und aus Flüssen um die Hälfte. In der Wirklichkeit hängt die Wirkung von der Ausgestaltung, den Produkten und dem Verhalten der Menschen ab. Bogost (2007) weist darauf hin, dass Spielende die Regeln eines Spiels leicht für Aussagen über die Welt halten. Die Offenlegung der Quellen verringert diese Gefahr, kann sie aber nicht beseitigen.
+
+Die zweite Grenze betrifft die Bewertung. Jede Bewertung verdichtet ein komplexes Geschehen auf wenige Zahlen. Spielende können lernen, die Punktzahl zu optimieren, ohne die Zusammenhänge zu verstehen. Die feste Angebotstabelle macht das Spiel planbar und Ergebnisse vergleichbar. Bei wiederholtem Spielen kann sie aber dazu führen, dass Spielende einen bekannten Weg nachspielen, statt neu abzuwägen. Auch die Rangliste birgt die von Hanus und Fox (2015) beschriebenen Risiken des sozialen Vergleichs. Sie ist deshalb nur ein ergänzendes Element und standardmäßig lokal.
+
+Die dritte Grenze ist didaktischer Natur. Das Spiel ist für das Einzelspiel ohne Moderation ausgelegt. Wouters et al. (2013) zeigen jedoch, dass Lernspiele in Kombination mit anderen Methoden wirksamer sind. Eine Nachbesprechung, in der Spielende ihre Strategien vergleichen, würde die Reflexion stärken, ist aber nicht Teil der Anwendung. Zudem bleibt die Lücke zwischen Wissen und Handeln bestehen (vgl. Kollmuss & Agyeman 2002). Selbst wenn das Spiel Zusammenhänge verständlich macht, folgt daraus kein verändertes Verhalten.
+
+Die vierte Grenze betrifft die Arbeit selbst. Die Gestaltung ist theoretisch begründet, aber nicht an Lernenden überprüft. Die Arbeit kann zeigen, dass die Anwendung die abgeleiteten Anforderungen weitgehend erfüllt. Ob sie das Verständnis für Nachhaltigkeit und Meeresschutz verbessert, bleibt offen. Damit ist die dritte Leitfrage beantwortet: Die Stärken liegen in der fachlich belegten, intrinsisch integrierten Abbildung von Zielkonflikten, die Grenzen in der Vereinfachung des Modells, der fehlenden harten ökologischen Grenze und dem fehlenden empirischen Nachweis.
+
+6 Fazit und Ausblick
+
+6.1 Fazit
+
+Ziel der Studienarbeit war die Entwicklung einer spielerischen digitalen Lernanwendung zum Thema Nachhaltigkeit mit einem besonderen Fokus auf Ozeane und Meeresschutz. Mit dem Planspiel „Ocean Balance“ ist dieses Ziel erreicht.
+
+Die Arbeit zeigt, dass sich Nachhaltigkeit spielerisch vermitteln lässt, ohne sie auf Faktenwissen zu verkürzen. Aus der Literatur ergaben sich zehn Anforderungen. Die wichtigsten sind die Operationalisierung über messbare Kennzahlen, der begrenzte Ausgleich zwischen den Säulen, die Abbildung von Verzögerungen und der Unterschied zwischen Bestand und Eintrag. Hinzu kommen die Einbindung von Akzeptanz und Betroffenen sowie die Integration des Lerninhalts in die Kernmechanik. Das Spiel setzt diese Anforderungen weitgehend um. Seine zentrale Aussage, dass Vorbeugen wirksamer ist als Aufräumen und dass Meeresschutz Akzeptanz braucht, vermittelt es über seine Regeln und nicht über Texte. Die Grenzen liegen in der Vereinfachung des Modells und im fehlenden Nachweis der Lernwirkung.
+
+6.2 Ausblick
+
+Der wichtigste nächste Schritt ist eine empirische Evaluation. Sie sollte das Verständnis von Zielkonflikten und Verzögerungen vor und nach dem Spiel messen und mit einer Vergleichsgruppe arbeiten (vgl. Sitzmann 2011; Wouters et al. 2013). Da das Spiel den Verlauf jeder Runde im Spielzustand festhält, ließen sich zusätzlich Spielverläufe auswerten, etwa ob Spielende im zweiten Spiel früher an den Quellen des Mülls ansetzen.
+
+Für den Einsatz im Unterricht wären Begleitmaterialien für Lehrkräfte sinnvoll, etwa Fragen für eine Nachbesprechung. Sie würden die von Wouters et al. (2013) beschriebene Kombination mit anderen Methoden ermöglichen und Lehrkräfte unterstützen, die sich mit Meeresthemen wenig vertraut fühlen (vgl. Ahmad-Kamil et al. 2022). Inhaltlich bieten sich die bereits entworfenen Rundenereignisse an. Eine Sturmflut, eine Algenblüte oder ein Konjunktureinbruch würden prüfen, wie widerstandsfähig die aufgebaute Region ist. Bei der Algenblüte hinge die Stärke davon ab, ob vorher das Abwasser-Einleitverbot umgesetzt wurde. Das Ereignis würde vorausschauendes Handeln also sichtbar belohnen. Damit Ergebnisse in der Rangliste vergleichbar bleiben, müssten alle Spielenden denselben Ereignisplan erhalten. Weitere Erweiterungen sind eine vollständige Übersetzung der Spielinhalte und zusätzliche Regionen, etwa an der Ostsee, die andere Belastungen in den Vordergrund stellen.
+
+Literaturverzeichnis
+
+Abt, C. C. (1970) Serious Games. New York: Viking Press.
+
+Ahmad-Kamil, E. I., Syed Zakaria, S. Z. und Othman, M. (2022) ‘What Teachers Should Know for Effective Marine Litter Education: A Scoping Review’, Sustainability, 14(7), 4308. doi:10.3390/su14074308. Online verfügbar unter: https://www.mdpi.com/2071-1050/14/7/4308 (Zugriff: 23.12.2026).
+
+Arboleya-García, E. und Miralles, L. (2022) ‘“The Game of the Sea”: An Interdisciplinary Educational Board Game on the Marine Environment and Ocean Awareness for Primary and Secondary Students’, Education Sciences, 12(1), 57. doi:10.3390/educsci12010057. Online verfügbar unter: https://www.mdpi.com/2227-7102/12/1/57 (Zugriff: 23.12.2026).
+
+Arnab, S. et al. (2015) ‘Mapping learning and game mechanics for serious games analysis’, British Journal of Educational Technology, 46(2), S. 391–411.
+
+Bogost, I. (2007) Persuasive Games: The Expressive Power of Videogames. Cambridge, MA: MIT Press.
+
+Boncu, Ș., Candel, O.-S. und Popa, N. L. (2022) ‘Gameful Green: A Systematic Review on the Use of Serious Computer Games and Gamified Mobile Apps to Foster Pro-Environmental Information, Attitudes and Behaviors’, Sustainability, 14(16), 10400. doi:10.3390/su141610400. Online verfügbar unter: https://www.mdpi.com/2071-1050/14/16/10400 (Zugriff: 23.12.2026).
+
+Borrelle, S. B. et al. (2020) ‘Predicted growth in plastic waste exceeds efforts to mitigate plastic pollution’, Science, 369(6510), S. 1515–1518.
+
+Bruckman, A. (1999) ‘Can Educational Be Fun?’, Vortrag auf der Game Developers Conference 1999. San Jose, CA.
+
+Carlowitz, H. C. von (1713) Sylvicultura oeconomica, oder haußwirthliche Nachricht und Naturmäßige Anweisung zur wilden Baum-Zucht. Leipzig: Johann Friedrich Braun.
+
+Cava, F. et al. (2005) Science Content and Standards for Ocean Literacy: A Report on Ocean Literacy. o. O.
+
+Clark, D. B., Tanner-Smith, E. E. und Killingsworth, S. S. (2016) ‘Digital Games, Design, and Learning: A Systematic Review and Meta-Analysis’, Review of Educational Research, 86(1), S. 79–122.
+
+Connolly, T. M. et al. (2012) ‘A systematic literature review of empirical evidence on computer games and serious games’, Computers & Education, 59(2), S. 661–686.
+
+Csikszentmihalyi, M. (1990) Flow: The Psychology of Optimal Experience. New York: Harper & Row.
+
+Daly, H. E. (1990) ‘Toward some operational principles of sustainable development’, Ecological Economics, 2(1), S. 1–6.
+
+Deci, E. L., Koestner, R. und Ryan, R. M. (1999) ‘A meta-analytic review of experiments examining the effects of extrinsic rewards on intrinsic motivation’, Psychological Bulletin, 125(6), S. 627–668.
+
+Deterding, S. et al. (2011) ‘From Game Design Elements to Gamefulness: Defining “Gamification”’, in Proceedings of the 15th International Academic MindTrek Conference: Envisioning Future Media Environments. New York: ACM, S. 9–15.
+
+Dörner, D. (1989) Die Logik des Mißlingens: Strategisches Denken in komplexen Situationen. Reinbek bei Hamburg: Rowohlt.
+
+Dörner, R. et al. (Hrsg.) (2016) Serious Games: Foundations, Concepts and Practice. Cham: Springer.
+
+ecoOcean (o. J.) ecoOcean – Browserspiel zur nachhaltigen Fischerei. Kiel: Exzellenzcluster „The Future Ocean“, Christian-Albrechts-Universität zu Kiel. Online verfügbar unter: https://www.ecoocean.de/ (Zugriff: 23.12.2026).
+
+Egan-Krieger, T. von, Ott, K. und Voget, L. (2007) ‘Der Schutz des Naturerbes als Postulat der Zukunftsverantwortung’, Aus Politik und Zeitgeschichte: Ökologische Gerechtigkeit. Bonn: Bundeszentrale für politische Bildung. Online verfügbar unter: https://www.bpb.de/apuz/30431/der-schutz-des-naturerbes-als-postulat-der-zukunftsverantwortung (Zugriff: 23.12.2026).
+
+Enquete-Kommission „Schutz des Menschen und der Umwelt“ des 13. Deutschen Bundestages (1998) Abschlußbericht: Konzept Nachhaltigkeit – Vom Leitbild zur Umsetzung. Bundestagsdrucksache 13/11200. Bonn: Deutscher Bundestag. Online verfügbar unter: https://dserver.bundestag.de/btd/13/112/1311200.pdf (Zugriff: 23.12.2026).
+
+Europäische Kommission (2026) High Seas Treaty enters into force, a milestone for ocean conservation. Brüssel: Generaldirektion Maritime Angelegenheiten und Fischerei, Meldung vom 16.01.2026. Online verfügbar unter: https://oceans-and-fisheries.ec.europa.eu/news/high-seas-treaty-enters-force-milestone-ocean-conservation-2026-01-16_en (Zugriff: 23.12.2026).
+
+Europäisches Parlament und Rat der Europäischen Union (2008) ‘Richtlinie 2008/56/EG vom 17. Juni 2008 zur Schaffung eines Ordnungsrahmens für Maßnahmen der Gemeinschaft im Bereich der Meeresumwelt (Meeresstrategie-Rahmenrichtlinie)’, Amtsblatt der Europäischen Union, L 164 vom 25.06.2008, S. 19–40.
+
+Europäisches Parlament und Rat der Europäischen Union (2019a) ‘Richtlinie (EU) 2019/904 vom 5. Juni 2019 über die Verringerung der Auswirkungen bestimmter Kunststoffprodukte auf die Umwelt’, Amtsblatt der Europäischen Union, L 155 vom 12.06.2019, S. 1–19.
+
+Europäisches Parlament und Rat der Europäischen Union (2019b) ‘Richtlinie (EU) 2019/883 vom 17. April 2019 über Hafenauffangeinrichtungen für die Entladung von Abfällen von Schiffen’, Amtsblatt der Europäischen Union, L 151 vom 07.06.2019, S. 116–142.
+
+FAO (2024) The State of World Fisheries and Aquaculture 2024: Blue Transformation in action. Rom: Food and Agriculture Organization of the United Nations. Online verfügbar unter: https://openknowledge.fao.org/server/api/core/bitstreams/1273bc36-339b-43d2-8163-af4d805f2ad2/content/sofia/2024/key-messages.html (Zugriff: 23.12.2026).
+
+Fullerton, T. (2019) Game Design Workshop: A Playcentric Approach to Creating Innovative Games. 4. Aufl. Boca Raton: CRC Press.
+
+Grober, U. (2010) Die Entdeckung der Nachhaltigkeit: Kulturgeschichte eines Begriffs. München: Antje Kunstmann.
+
+Grunwald, A. und Kopfmüller, J. (2022) Nachhaltigkeit. 3., aktualisierte und erweiterte Aufl. Frankfurt am Main/New York: Campus.
+
+Haan, G. de (2008) ‘Gestaltungskompetenz als Kompetenzkonzept für Bildung für nachhaltige Entwicklung’, in Bormann, I. und de Haan, G. (Hrsg.) Kompetenzen der Bildung für nachhaltige Entwicklung: Operationalisierung, Messung, Rahmenbedingungen, Befunde. Wiesbaden: VS Verlag für Sozialwissenschaften, S. 23–43.
+
+Habgood, M. P. J. und Ainsworth, S. E. (2011) ‘Motivating Children to Learn Effectively: Exploring the Value of Intrinsic Integration in Educational Games’, Journal of the Learning Sciences, 20(2), S. 169–206.
+
+Hamari, J., Koivisto, J. und Sarsa, H. (2014) ‘Does Gamification Work? – A Literature Review of Empirical Studies on Gamification’, in Proceedings of the 47th Hawaii International Conference on System Sciences. Waikoloa, HI: IEEE, S. 3025–3034.
+
+Hanus, M. D. und Fox, J. (2015) ‘Assessing the effects of gamification in the classroom: A longitudinal study on intrinsic motivation, social comparison, satisfaction, effort, and academic performance’, Computers & Education, 80, S. 152–161.
+
+Hardin, G. (1968) ‘The Tragedy of the Commons’, Science, 162(3859), S. 1243–1248.
+
+Hattie, J. und Timperley, H. (2007) ‘The Power of Feedback’, Review of Educational Research, 77(1), S. 81–112.
+
+Hauff, V. (Hrsg.) (1987) Unsere gemeinsame Zukunft: Der Brundtland-Bericht der Weltkommission für Umwelt und Entwicklung. Greven: Eggenkamp.
+
+Hunicke, R., LeBlanc, M. und Zubek, R. (2004) ‘MDA: A Formal Approach to Game Design and Game Research’, in Proceedings of the AAAI Workshop on Challenges in Game AI. San Jose, CA: AAAI Press, S. 1–5. Online verfügbar unter: https://users.cs.northwestern.edu/~hunicke/MDA.pdf (Zugriff: 23.12.2026).
+
+ILO (2015) Guidelines for a just transition towards environmentally sustainable economies and societies for all. Genf: International Labour Organization.
+
+IPCC (2019) IPCC Special Report on the Ocean and Cryosphere in a Changing Climate. Hrsg. von H.-O. Pörtner et al. Cambridge/New York: Cambridge University Press.
+
+ISO (2020) ISO 9241-110:2020 Ergonomics of human-system interaction – Part 110: Interaction principles. 2. Aufl. Genf: International Organization for Standardization. Online verfügbar unter: https://cdn.standards.iteh.ai/samples/75258/83c8cf072187487686645aad04eff40e/ISO-9241-110-2020.pdf (Leseprobe, Zugriff: 23.12.2026).
+
+Jambeck, J. R. et al. (2015) ‘Plastic waste inputs from land into the ocean’, Science, 347(6223), S. 768–771.
+
+Kerres, M. (2018) Mediendidaktik: Konzeption und Entwicklung digitaler Lernangebote. 5. Aufl. Berlin/Boston: De Gruyter Oldenbourg.
+
+KMK und BMZ (Hrsg.) (2016) Orientierungsrahmen für den Lernbereich Globale Entwicklung im Rahmen einer Bildung für nachhaltige Entwicklung. 2., aktualisierte und erweiterte Aufl. Bonn: Engagement Global.
+
+Kolb, D. A. (1984) Experiential Learning: Experience as the Source of Learning and Development. Englewood Cliffs, NJ: Prentice Hall.
+
+Kollmuss, A. und Agyeman, J. (2002) ‘Mind the Gap: Why do people act environmentally and what are the barriers to pro-environmental behavior?’, Environmental Education Research, 8(3), S. 239–260.
+
+Lebreton, L. et al. (2018) ‘Evidence that the Great Pacific Garbage Patch is rapidly accumulating plastic’, Scientific Reports, 8, 4666.
+
+Macfadyen, G., Huntington, T. und Cappell, R. (2009) Abandoned, lost or otherwise discarded fishing gear. UNEP Regional Seas Reports and Studies 185, FAO Fisheries and Aquaculture Technical Paper 523. Rom: UNEP/FAO.
+
+Malone, T. W. (1981) ‘Toward a Theory of Intrinsically Motivating Instruction’, Cognitive Science, 5(4), S. 333–369.
+
+Mayer, R. E. (2020) Multimedia Learning. 3. Aufl. Cambridge: Cambridge University Press.
+
+McKenney, S. und Reeves, T. C. (2019) Conducting Educational Design Research. 2. Aufl. London/New York: Routledge.
+
+Meadows, D. H. (2008) Thinking in Systems: A Primer. Hrsg. von D. Wright. White River Junction, VT: Chelsea Green.
+
+Meijer, L. J. J. et al. (2021) ‘More than 1000 rivers account for 80% of global riverine plastic emissions into the ocean’, Science Advances, 7(18), eaaz5803.
+
+Michael, D. und Chen, S. (2006) Serious Games: Games That Educate, Train, and Inform. Boston, MA: Thomson Course Technology.
+
+MIT Sloan School of Management (o. J.) Fishbanks: A Renewable Resource Management Simulation. Cambridge, MA: MIT Sloan Teaching Resources Library. Online verfügbar unter: https://mitsloan.mit.edu/teaching-resources-library/fishbanks-a-renewable-resource-management-simulation (Zugriff: 23.12.2026).
+
+Nilsson, M., Griggs, D. und Visbeck, M. (2016) ‘Policy: Map the interactions between Sustainable Development Goals’, Nature, 534(7607), S. 320–322.
+
+OSPAR (2023) Quality Status Report 2023: Marine Litter – Pressures. London: OSPAR Commission. Online verfügbar unter: https://oap.ospar.org/en/ospar-assessments/quality-status-reports/qsr-2023/thematic-assessments/marine-litter/pressures/ (Zugriff: 23.12.2026).
+
+Ostrom, E. (1990) Governing the Commons: The Evolution of Institutions for Collective Action. Cambridge: Cambridge University Press.
+
+Ott, K. und Döring, R. (2008) Theorie und Praxis starker Nachhaltigkeit. 2. Aufl. Marburg: Metropolis.
+
+Pufé, I. (2017) Nachhaltigkeit. 3., überarbeitete und erweiterte Aufl. Konstanz/München: UVK.
+
+Raworth, K. (2017) Doughnut Economics: Seven Ways to Think Like a 21st-Century Economist. London: Random House Business.
+
+Richardson, K. et al. (2023) ‘Earth beyond six of nine planetary boundaries’, Science Advances, 9(37), eadh2458.
+
+Rieckmann, M. (2018) ‘Learning to transform the world: key competencies in Education for Sustainable Development’, in Leicht, A., Heiss, J. und Byun, W. J. (Hrsg.) Issues and Trends in Education for Sustainable Development. Paris: UNESCO, S. 39–59.
+
+Rockström, J. et al. (2009) ‘A safe operating space for humanity’, Nature, 461(7263), S. 472–475.
+
+Ryan, R. M. und Deci, E. L. (2017) Self-Determination Theory: Basic Psychological Needs in Motivation, Development, and Wellness. New York: Guilford Press.
+
+Salen, K. und Zimmerman, E. (2004) Rules of Play: Game Design Fundamentals. Cambridge, MA: MIT Press.
+
+Santoro, F. et al. (2017) Ocean Literacy for All: A Toolkit. IOC Manuals and Guides 80. Paris: UNESCO.
+
+Schell, J. (2019) The Art of Game Design: A Book of Lenses. 3. Aufl. Boca Raton: CRC Press.
+
+Schutzstation Wattenmeer (o. J.) Fische der Nordsee. Online verfügbar unter: https://www.schutzstation-wattenmeer.de/wissen/tiere/fische/ (Zugriff: 23.12.2026).
+
+Seemann, T. und Kibler, T. (2025) Leitlinien für Wissenschaftliche Arbeiten in Bachelorstudiengängen Studienbereich Technik. Stand: 10.11.2025. Stuttgart: Duale Hochschule Baden-Württemberg.
+
+Shute, V. J. (2008) ‘Focus on Formative Feedback’, Review of Educational Research, 78(1), S. 153–189.
+
+Shute, V. J. (2011) ‘Stealth assessment in computer-based games to support learning’, in Tobias, S. und Fletcher, J. D. (Hrsg.) Computer Games and Instruction. Charlotte, NC: Information Age Publishing, S. 503–524.
+
+Sitzmann, T. (2011) ‘A meta-analytic examination of the instructional effectiveness of computer-based simulation games’, Personnel Psychology, 64(2), S. 489–528.
+
+Sterman, J. D. (2000) Business Dynamics: Systems Thinking and Modeling for a Complex World. Boston: Irwin/McGraw-Hill.
+
+Sweller, J. (1988) ‘Cognitive Load During Problem Solving: Effects on Learning’, Cognitive Science, 12(2), S. 257–285.
+
+Torralba-Burrial, A. und Dopico, E. (2023) ‘Promoting the Sustainability of Artisanal Fishing through Environmental Education with Game-Based Learning’, Sustainability, 15(17), 12905. doi:10.3390/su151712905. Online verfügbar unter: https://www.mdpi.com/2071-1050/15/17/12905 (Zugriff: 23.12.2026).
+
+Umweltbundesamt (2025) Indikator: Kunststoffmüll in der Nordsee. Dessau-Roßlau: Umweltbundesamt, Stand: 28.07.2025. Online verfügbar unter: https://www.umweltbundesamt.de/daten/umweltindikatoren/indikator-kunststoffmuell-in-der-nordsee (Zugriff: 23.12.2026).
+
+Umweltbundesamt (o. J.) Flusseinträge und direkte Einträge in die Nordsee. Dessau-Roßlau: Umweltbundesamt. Online verfügbar unter: https://www.umweltbundesamt.de/daten/wasser/nordsee/flusseintraege-direkte-eintraege-in-die-nordsee (Zugriff: 23.12.2026).
+
+UNESCO (2017) Education for Sustainable Development Goals: Learning Objectives. Paris: UNESCO.
+
+UNESCO (2020) Education for Sustainable Development: A Roadmap. Paris: UNESCO.
+
+UNESCO (o. J.) The Wadden Sea. World Heritage List, Nr. 1314. Paris: UNESCO World Heritage Centre. Online verfügbar unter: https://whc.unesco.org/en/list/1314 (Zugriff: 23.12.2026).
+
+United Nations (2015) Transforming our world: the 2030 Agenda for Sustainable Development. Resolution der Generalversammlung A/RES/70/1. New York: United Nations.
+
+Van Loon, W. et al. (2020) A European Threshold Value and Assessment Method for Macro Litter on Coastlines. EUR 30347 EN. Luxemburg: Publications Office of the European Union. doi:10.2760/54369.
+
+WBGU (2013) Welt im Wandel: Menschheitserbe Meer. Hauptgutachten. Berlin: Wissenschaftlicher Beirat der Bundesregierung Globale Umweltveränderungen.
+
+WCED (1987) Our Common Future. Oxford: Oxford University Press.
+
+Wiek, A., Withycombe, L. und Redman, C. L. (2011) ‘Key competencies in sustainability: a reference framework for academic program development’, Sustainability Science, 6(2), S. 203–218.
+
+Wouters, P. et al. (2013) ‘A Meta-Analysis of the Cognitive and Motivational Effects of Serious Games’, Journal of Educational Psychology, 105(2), S. 249–265.
+
+Anmerkung zur Nutzung von Künstlicher Intelligenz (Vorlage)
+
+Die Leitlinien des Studienbereichs Technik verlangen, den Einsatz von KI-Werkzeugen transparent zu dokumentieren, zum Beispiel in tabellarischer Form (Seemann & Kibler 2025). Die folgende Tabelle ist eine Vorlage und vor der Abgabe vollständig an den tatsächlichen Einsatz anzupassen.
+
+Tabelle 9: Übersicht über die verwendeten KI-basierten Werkzeuge
+Werkzeug	Beschreibung der Nutzung
+Claude (Anthropic)	Technische Umsetzung der Lernanwendung „Ocean Balance“ nach eigenen Gestaltungsvorgaben: Programmierung in HTML, CSS und JavaScript, Fehlersuche, Strukturierung des Codes (Kapitel 1.3 und 4.5)
+Claude (Anthropic)	[Bitte prüfen und ergänzen: Unterstützung bei Recherche, Gliederung und Formulierung der Kapitel 1 bis 6, sofern Textteile aus einem KI-Entwurf übernommen oder daran angelehnt wurden]
