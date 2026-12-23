@@ -436,7 +436,7 @@ export const QUELLEN_MODELL = [
     url: "https://oap.ospar.org/media/filer_public/41/1b/411b78c2-cb52-46e6-b239-a38a00c38ed1/p00878_qsr2023_marine_litter_ta.pdf" },
   { thema: "Drei Säulen der Nachhaltigkeit", name: "Brundtland-Bericht „Our Common Future“, 1987",
     url: "https://sustainabledevelopment.un.org/content/documents/5987our-common-future.pdf" },
-  { thema: "Starke und schwache Nachhaltigkeit", name: "Ott und Döring (bpb, APuZ)",
+  { thema: "Starke und schwache Nachhaltigkeit", name: "von Egan-Krieger, Ott und Voget (bpb, APuZ), 2007",
     url: "https://www.bpb.de/apuz/30431/der-schutz-des-naturerbes-als-postulat-der-zukunftsverantwortung" }
 ];
 

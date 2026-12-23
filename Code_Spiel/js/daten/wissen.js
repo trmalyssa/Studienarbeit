@@ -272,7 +272,7 @@ export const FRAGEN = [
       "Einheimischen und Gästen auf Widerstand, und wer die Last trägt, ist nicht immer derjenige, der " +
       "profitiert. Im Spiel kostet ein solcher Beschluss deshalb dauerhaft Zustimmung." },
   { id: "starke", runde: 9, art: "spiel",
-    quelle: { name: "Ott und Döring, Der Schutz des Naturerbes als Postulat der Zukunftsverantwortung (bpb, APuZ)", url: "https://www.bpb.de/apuz/30431/der-schutz-des-naturerbes-als-postulat-der-zukunftsverantwortung" },
+    quelle: { name: "von Egan-Krieger, Ott und Voget, Der Schutz des Naturerbes als Postulat der Zukunftsverantwortung (bpb, APuZ)", url: "https://www.bpb.de/apuz/30431/der-schutz-des-naturerbes-als-postulat-der-zukunftsverantwortung" },
     frage: "Was unterscheidet starke von schwacher Nachhaltigkeit?",
     antworten: [
       "Bei starker Nachhaltigkeit gilt Naturkapital als nicht durch Geld oder Technik ersetzbar.",
