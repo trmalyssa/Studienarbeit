@@ -14,7 +14,7 @@ Für die Bildung ist das eine Herausforderung. Fakten über Meeresmüll oder Üb
 
 Einen Zugang dazu bieten digitale Lernspiele. Bogost (2007, S. 29) spricht von „prozeduraler Rhetorik“: Ein Spiel argumentiert über seine Regeln. In Meta-Analysen zeigen Lernspiele im Mittel kleine bis moderate Vorteile, die vom Einsatz (vgl. Wouters et al. 2013) und von der Gestaltung (vgl. Clark et al. 2016) abhängen. Viele der in der Fachliteratur beschriebenen Lernspiele zum Meer richten sich allerdings vor allem an Schulkinder (vgl. Arboleya-García & Miralles 2022; Torralba-Burrial & Dopico 2023) oder an moderierte Gruppen (vgl. Abschnitt 2.6). Angebote für junge Erwachsene, die ohne Vorbereitung im Browser spielbar und zugleich in der Hochschullehre einsetzbar sind, fanden sich in der gesichteten Literatur kaum.
 
-Daraus ergibt sich die Problemstellung dieser Arbeit: Für junge Erwachsene fehlt es an niedrigschwelligen, digitalen und fachlich belegten Lernanwendungen, die Nachhaltigkeit am Beispiel des Meeresschutzes nicht nur als Faktenwissen, sondern als Abwägung zwischen ökologischen, ökonomischen und sozialen Zielen erfahrbar machen.
+Daraus ergibt sich die Problemstellung dieser Arbeit: Gesucht ist eine niedrigschwellige, digitale und fachlich belegte Lernanwendung für junge Erwachsene, die Nachhaltigkeit am Beispiel des Meeresschutzes nicht nur als Faktenwissen, sondern als Abwägung zwischen ökologischen, ökonomischen und sozialen Zielen erfahrbar macht.
 
 1.2 Zielsetzung und Abgrenzung
 
@@ -42,11 +42,11 @@ Die Arbeit folgt einem gestaltungsorientierten, iterativen Vorgehen, das sich an
 
 Die Anforderungen an das Spiel stützen sich vorrangig auf Fachbücher und wissenschaftliche Zeitschriftenartikel. Berichte von Behörden und internationalen Organisationen sowie Internetquellen liefern aktuelle Messwerte und dienen dazu, die Fachliteratur kritisch zu prüfen.
 
-Konzeption, Umsetzung und Überarbeitung liefen in mehreren Zyklen ab. Geprüft wurde auf vier Wegen: in eigenen Testrunden im Browser, in Testpartien mit festen, im Simulationsmodell nachgerechneten Entscheidungen, in automatisierten Simulationen, in denen ein Programm viele Partien durchspielte, und durch KI-Agenten in vorgegebenen Prüfrollen (vgl. Abschnitt 4.7). Hinzu kamen Rückmeldungen der Betreuerin. Eine Erprobung mit der Zielgruppe war nicht Teil der Arbeit. KI-Werkzeuge unterstützten die Recherche, das Schreiben, die Programmierung und die Simulationen. Die Entscheidungen über die Gestaltung der Lernanwendung wurden eigenständig getroffen (vgl. Abschnitt 4.8).
+Konzeption, Umsetzung und Überarbeitung liefen in mehreren Zyklen ab. Geprüft wurde auf vier Wegen: in eigenen Testrunden im Browser, in Testpartien mit festen, im Simulationsmodell nachgerechneten Entscheidungen, in automatisierten Simulationen, in denen ein Programm viele Partien durchspielte, und durch KI-Agenten in vorgegebenen Prüfrollen (vgl. Abschnitt 4.7). Hinzu kamen Rückmeldungen der Betreuerin. Eine Erprobung mit der Zielgruppe war nicht Teil der Arbeit. KI-Werkzeuge unterstützten die Recherche, das Schreiben, die Programmierung und die Simulationen (vgl. Abschnitt 4.8).
 
 1.4 Aufbau der Arbeit
 
-Kapitel 2 klärt die fachlichen Grundlagen und leitet daraus in Abschnitt 2.7 die Anforderungen ab. Darauf baut die Konzeption des Spiels in Kapitel 3 auf, die in Abschnitt 3.8 auch zeigt, wie sich das Spiel entwickelt hat. Kapitel 4 erläutert die technische Umsetzung und ihre Alternativen. Kapitel 5 bewertet das Ergebnis anhand der Anforderungen, bevor Kapitel 6 die Leitfragen zusammenfassend beantwortet und einen Ausblick gibt.
+Kapitel 2 klärt die fachlichen Grundlagen und leitet daraus in Abschnitt 2.7 die Anforderungen ab. Darauf baut die Konzeption des Spiels in Kapitel 3 auf, die in Abschnitt 3.8 auch zeigt, wie sich das Spiel entwickelt hat. Kapitel 4 erläutert die technische Umsetzung und ihre Alternativen. Kapitel 5 bewertet das Ergebnis anhand der Anforderungen, bevor Kapitel 6 die Leitfragen zusammenfassend beantwortet und einen Ausblick gibt. Der Anhang enthält die Rechenregeln des Simulationsmodells und die Testpartien.
 
 2 Grundlagen
 
@@ -68,9 +68,9 @@ Das bekannteste Modell ist das Drei-Säulen-Modell mit einer ökologischen, eine
 
     „Dabei geht es – bildhaft gesprochen – nicht um die Zusammenführung dreier nebeneinander stehender Säulen, sondern um die Entwicklung einer dreidimensionalen Perspektive aus der Erfahrungswirklichkeit.“ (Enquete-Kommission 1998, S. 18)
 
-Für die ökologische Dimension formuliert die Kommission Managementregeln. „Die Abbaurate erneuerbarer Ressourcen soll deren Regenerationsrate nicht überschreiten“, lautet die erste (Enquete-Kommission 1998, S. 25). Nach einer weiteren dürfen Luft, Wasser und Boden nur so viele Schadstoffe aufnehmen müssen, wie sie verkraften (vgl. ebd.). Beide Regeln gehen auf Daly (1990, S. 2) zurück und lassen sich direkt auf das Meer übertragen, die eine auf Fangquoten, die andere auf den Eintrag von Müll und Nährstoffen.
+Für die ökologische Dimension formuliert die Kommission Managementregeln. „Die Abbaurate erneuerbarer Ressourcen soll deren Regenerationsrate nicht überschreiten“, lautet die erste (Enquete-Kommission 1998, S. 25). Nach einer weiteren dürfen Luft, Wasser und Boden nur so viele Schadstoffe aufnehmen müssen, wie sie verkraften (vgl. ebd.). Beide Regeln gehen auf Daly (1990, S. 2) zurück. Die eine passt zu Fangquoten, die andere zu Nährstoffen. Kunststoffe baut die Natur dagegen kaum ab, ihr Eintrag müsste nach dieser Regel gegen null gehen.
 
-Die Kritik am Drei-Säulen-Modell betrifft vor allem die Gewichtung. Gelten die Dimensionen als gleichrangig und gegenseitig ausgleichbar, spricht die Literatur von schwacher Nachhaltigkeit. Ott und Döring (2008, S. 145 ff.) setzen dem eine Theorie starker Nachhaltigkeit entgegen, nach der Naturkapital wie Fischbestände nur begrenzt durch Sach- oder Humankapital ersetzbar ist. Auch Pufé (2017, S. 107) beschreibt den Erhalt ökologischer Systeme als Kern der starken Nachhaltigkeit. Dazu passt das Konzept der planetaren Grenzen, mit dem Rockström et al. (2009) einen sicheren Handlungsraum für neun Erdsystemprozesse bestimmen. Sechs dieser Grenzen sind nach Richardson et al. (2023) inzwischen überschritten, auch die für neuartige Stoffe, zu denen Kunststoffe zählen. Raworth (2017, S. 38 und 79) ergänzt die ökologische Obergrenze in ihrer Doughnut-Ökonomie um eine soziale Untergrenze und versteht die Wirtschaft als Teil der Gesellschaft und diese als Teil der Natur. Tabelle 1 fasst die Modelle zusammen.
+Die Kritik am Drei-Säulen-Modell betrifft vor allem die Gewichtung. Gelten die Dimensionen als gleichrangig und gegenseitig ausgleichbar, spricht die Literatur von schwacher Nachhaltigkeit. Ott und Döring (2008, S. 145 ff.) setzen dem eine Theorie starker Nachhaltigkeit entgegen, nach der Naturkapital wie Fischbestände nur begrenzt durch Sach- oder Humankapital ersetzbar ist. Auch Pufé (2017, S. 107) beschreibt den Erhalt ökologischer Systeme als Kern der starken Nachhaltigkeit. Dazu passt das Konzept der planetaren Grenzen, mit dem Rockström et al. (2009) einen sicheren Handlungsraum für neun Erdsystemprozesse bestimmen. Sechs dieser Grenzen waren 2023 überschritten, auch die für neuartige Stoffe wie Kunststoffe (vgl. Richardson et al. 2023), seit 2025 gilt das auch für die Ozeanversauerung (vgl. Kitzmann et al. 2025). Raworth (2017, S. 38 und 79) ergänzt die ökologische Obergrenze in ihrer Doughnut-Ökonomie um eine soziale Untergrenze und versteht die Wirtschaft als Teil der Gesellschaft und diese als Teil der Natur. Tabelle 1 fasst die Modelle zusammen.
 
 Tabelle 1: Modelle der Nachhaltigkeit im Vergleich (eigene Darstellung nach Enquete-Kommission 1998; Ott & Döring 2008; Pufé 2017; Rockström et al. 2009; Raworth 2017, generiert mit KI)
 Modell	Grundgedanke	Verhältnis der Dimensionen	Kritik
@@ -83,7 +83,7 @@ Für die Lernanwendung hat das Folgen. Ein Spiel, das nur den Durchschnitt der d
 
 2.1.3 Agenda 2030 und Nachhaltigkeitsziel 14
 
-Mit der Agenda 2030 haben die Vereinten Nationen 2015 siebzehn Nachhaltigkeitsziele beschlossen. Ziel 14 verlangt unter anderem, die Meeresverschmutzung zu verringern, die Überfischung zu beenden und mindestens 10 % der Küsten- und Meeresgebiete unter Schutz zu stellen (vgl. United Nations 2015). Grunwald und Kopfmüller (2022, Abschn. 2.5) zählen sie zu den Meilensteinen der Nachhaltigkeitspolitik, denn sie vereint ökologische, wirtschaftliche und soziale Ziele in einem Rahmen. Nilsson et al. (2016) geben jedoch zu bedenken, dass sich die Ziele auch gegenseitig behindern können. Regeln dafür, wie zwischen ihnen abzuwägen ist, enthält die Agenda kaum. Genau diese Abwägung ist der Kern der Spielmechanik.
+Mit der Agenda 2030 haben die Vereinten Nationen 2015 siebzehn Nachhaltigkeitsziele beschlossen. Ziel 14 verlangt unter anderem, die Meeresverschmutzung zu verringern, die Überfischung zu beenden und bis 2020 mindestens 10 % der Küsten- und Meeresgebiete unter Schutz zu stellen (vgl. United Nations 2015). Seit 2022 gelten weltweit 30 % bis 2030 als Ziel (vgl. CBD 2022). Grunwald und Kopfmüller (2022, Abschn. 2.5) zählen die Agenda zu den Meilensteinen der Nachhaltigkeitspolitik, denn sie vereint ökologische, wirtschaftliche und soziale Ziele in einem Rahmen. Nilsson et al. (2016) geben jedoch zu bedenken, dass sich die Ziele auch gegenseitig behindern können. Regeln dafür, wie zwischen ihnen abzuwägen ist, enthält die Agenda kaum. Diese Abwägung überlässt das Spiel den Spielenden.
 
 2.2 Meeresschutz an der Nordsee
 
@@ -105,7 +105,7 @@ Bei den Nährstoffen aus Landwirtschaft und Abwasser, die Algenwachstum und saue
 
 Für Strandmüll hat sich in Europa ein einheitliches Verfahren durchgesetzt. Auf festgelegten Abschnitten von 100 m werden viermal im Jahr alle Müllteile gezählt. Angegeben wird der Median, damit einzelne stark vermüllte Zählungen das Ergebnis nicht verzerren (vgl. Lacroix et al. 2022). Für 2018 bis 2020 nennt OSPAR (2023) einen Median von 252 Teilen pro 100 m für das gesamte Gebiet und von 205 Teilen mit leicht fallendem Trend für die Größere Nordsee (Abbildung 3). Kunststoffteile aus maritimen Tätigkeiten wie der Fischerei machen dort 25 % aus (vgl. ebd.). Dass dieser Anteil kleiner ist als die 47,4 % bei Fleet et al. (2017), dürfte vor allem daran liegen, dass OSPAR nur bestimmte Kunststoffteile erfasst, Fleet et al. dagegen alle Materialien und die Schifffahrt insgesamt.
 
-Diesen Zählungen steht der Schwellenwert der EU von 20 Teilen pro 100 m gegenüber. Van Loon et al. (2020) erläutern, dass er dem 15. Perzentil der europäischen Zählungen von 2015 und 2016 entspricht, also einem Zustand, den nur die saubersten Strände erreichen. Sie halten ihn nur durch langfristige Maßnahmen für erreichbar und schlagen Zwischenziele vor. Auch beim Strandmüll gibt es damit Fortschritte, doch der Abstand zum Ziel ist groß.
+Diesen Zählungen steht der Schwellenwert der EU von 20 Teilen pro 100 m gegenüber. Van Loon et al. (2020) erläutern, dass er dem 15. Perzentil der europäischen Zählungen von 2015 und 2016 entspricht, also einem Zustand, den nur die saubersten Strände erreichen. Sie halten ihn nur durch langfristige Maßnahmen für erreichbar und schlagen Zwischenziele vor. Der Trend fällt zwar leicht, doch der Abstand zum Ziel ist groß.
 
 [Abbildung 3: Median der Strandmüllzählungen 2018 bis 2020 je OSPAR-Region in Teilen pro 100 m; Region II ist die Größere Nordsee (Quelle: Lacroix et al. 2022, Figure d, CC BY 4.0)]
 
@@ -131,7 +131,7 @@ Der Orientierungsrahmen der Kultusministerkonferenz (KMK) und des Bundesentwickl
 
 Für den Meeresbereich hat sich das Konzept der Ocean Literacy etabliert. Cava et al. (2005) beschreiben es als Verständnis dafür, wie Ozean und Mensch einander beeinflussen. Eine ozeankundige Person kann demnach informierte und verantwortungsvolle Entscheidungen über das Meer treffen. Die sieben Grundprinzipien von Cava et al. haben Santoro et al. (2017) für die UNESCO mit Lehrmethoden verbunden. Weil auch bei Lehrkräften Wissenslücken zu Ocean Literacy und Meeresverschmutzung festgestellt wurden (vgl. Ahmad-Kamil et al. 2022), sind Anwendungen hilfreich, die ohne Vorwissen nutzbar sind.
 
-Wissen führt allerdings noch nicht zum Handeln. Kollmuss und Agyeman (2002, S. 249 f.) legen dar, dass Umweltwissen allein nur geringen Einfluss auf umweltgerechtes Verhalten hat, weil Werte, Gewohnheiten, soziale Normen und fehlende Infrastruktur dazwischenstehen. Von 29 Studien zu Umweltspielen und spielerischen Apps, die Boncu et al. (2022) auswerten, fanden die meisten zwar Verbesserungen, die aber überwiegend nur kurz anhielten. Die Lernanwendung erhebt deshalb nicht den Anspruch, Alltagsverhalten zu verändern, und bleibt damit bewusst hinter dem transformativen Anspruch der UNESCO zurück. Sie lenkt den Blick stattdessen auf strukturelle Maßnahmen, also auf die Bedingungen, die umweltgerechtes Verhalten erst möglich machen.
+Wissen führt allerdings noch nicht zum Handeln. Kollmuss und Agyeman (2002, S. 249 f.) legen dar, dass Umweltwissen allein nur geringen Einfluss auf umweltgerechtes Verhalten hat, weil Werte, Gewohnheiten, soziale Normen und fehlende Infrastruktur dazwischenstehen. Von 29 Studien zu Umweltspielen und spielerischen Apps, die Boncu et al. (2022) auswerten, fanden die meisten zwar Verbesserungen, beim Ressourcenverbrauch hielten sie aber selten lange an. Die Lernanwendung erhebt deshalb nicht den Anspruch, Alltagsverhalten zu verändern, und bleibt damit bewusst hinter dem transformativen Anspruch der UNESCO zurück. Sie lenkt den Blick stattdessen auf strukturelle Maßnahmen, also auf die Bedingungen, die umweltgerechtes Verhalten erst möglich machen.
 
 2.4 Spielbasiertes Lernen
 
@@ -157,19 +157,19 @@ Kolb (1984, S. 42) beschreibt Lernen als Kreislauf aus konkreter Erfahrung, re
 
 Meadows (2008, S. 11 ff.) beschreibt ein System als Verbund von Elementen, dessen Verhalten sich aus Beständen, Flüssen und Rückkopplungen ergibt. Nach Sterman (2000, Abschn. 1.3) reagieren Menschen in solchen Systemen auf kurzfristige Signale und unterschätzen spätere Wirkungen. Dörner (2003, S. 32–47) zeigte das mit simulierten Szenarien wie der fiktiven Stadt „Lohhausen“, an denen viele Versuchspersonen scheiterten, weil sie Ziele nicht klärten, Nebenwirkungen übersahen und hektisch reagierten.
 
-Auch eine gute Vorbildung schützt davor nicht. Von Studierenden des MIT lösten nur 36 % eine einfache Badewannenaufgabe, bei der aus Zu- und Abfluss der Verlauf eines Bestands zu bestimmen war (vgl. Sterman 2002, S. 506 f.). Viele nahmen an, der Bestand folge dem Zufluss. Eine zweite Aufgabe zeigte, dass die Ursache nicht das Lesen von Grafiken war, sondern ein fehlendes Verständnis dafür, wie sich Bestände aufbauen (vgl. ebd., S. 510). Der Umgang mit Beständen, Flüssen und Verzögerungen lässt sich mit Übung und Simulationen jedoch lernen (vgl. ebd., S. 511). Für eine Lernanwendung, die sich an Studierende richtet, ist dieser Befund zentral.
+Auch eine gute Vorbildung schützt davor nicht. In einer Studie von Booth Sweeney und Sterman lösten nur 36 % der Studierenden am MIT eine einfache Badewannenaufgabe, bei der aus Zu- und Abfluss der Verlauf eines Bestands zu bestimmen war (vgl. Sterman 2002, S. 506 f.). Viele nahmen an, der Bestand folge dem Zufluss. Eine zweite Aufgabe zeigte, dass die Ursache nicht das Lesen von Grafiken war, sondern ein fehlendes Verständnis dafür, wie sich Bestände aufbauen (vgl. ebd., S. 510). Der Umgang mit Beständen, Flüssen und Verzögerungen lässt sich mit Übung und Simulationen jedoch lernen (vgl. ebd., S. 511). Auch Studierende brauchen diese Übung also.
 
 Die Regeln eines Spiels transportieren allerdings Annahmen über die Welt (vgl. Bogost 2007, S. 29). Eine fachlich verantwortungsvolle Lernanwendung muss sie deshalb offenlegen. Für Einzelplanspiele fordert Ballin (2015, S. 103), dass das Modell durchschaubar ist und Hilfen die Wirkungszusammenhänge erklären, weil keine Spielleitung diese Aufgabe übernimmt.
 
 2.4.4 Empirische Befunde
 
-Ob Lernspiele wirken, ist gut untersucht, eine einfache Antwort gibt es aber nicht. In der Meta-Analyse von Wouters et al. (2013) führen Serious Games zu besserem Lernen (Effektstärke d = 0,29) und Behalten (d = 0,36) als herkömmlicher Unterricht, motivieren aber nicht signifikant stärker. Wirksamer werden sie, wenn sie mit anderen Methoden kombiniert und über mehrere Sitzungen eingesetzt werden. Sitzmann (2011) findet für Simulationsspiele ebenfalls Vorteile, die sich jedoch umkehrten, wenn auch die Vergleichsgruppe aktiv eingebunden war. Clark et al. (2016) betonen, dass neben dem Medium vor allem die Gestaltung zählt. Für Planspiele gibt es kaum Studien mit Vergleichsgruppe (vgl. Blötz 2015a, S. 211). Ein Planspiel ohne Nachbesprechung gilt in der Fachliteratur durchweg als wenig wirksam (vgl. ebd., S. 233; Crookall 2010, S. 907 f.).
+Die Befunde zur Wirkung von Lernspielen sind gemischt. In der Meta-Analyse von Wouters et al. (2013) führen Serious Games zu besserem Lernen (Effektstärke d = 0,29) und Behalten (d = 0,36) als herkömmlicher Unterricht, motivieren aber nicht signifikant stärker. Wirksamer werden sie, wenn sie mit anderen Methoden kombiniert und über mehrere Sitzungen eingesetzt werden. Sitzmann (2011) findet für Simulationsspiele ebenfalls Vorteile, die sich jedoch umkehrten, wenn auch die Vergleichsgruppe aktiv eingebunden war. Clark et al. (2016) betonen, dass neben dem Medium vor allem die Gestaltung zählt. Für Planspiele gibt es kaum Studien mit Vergleichsgruppe (vgl. Blötz 2015a, S. 211). Ein Planspiel ohne Nachbesprechung gilt in der Fachliteratur durchweg als wenig wirksam (vgl. ebd., S. 233; Crookall 2010, S. 907 f.).
 
-Vorsichtiger fallen die Befunde bei der Gamification aus. Hamari et al. (2014) finden überwiegend positive, aber stark kontextabhängige Effekte. Ein grundlegendes Gestaltungsproblem beschreibt Bruckman (1999) mit dem Bild vom Brokkoli mit Schokoladenüberzug: Eine unattraktive Lernaufgabe erhält nur eine äußere Spielhülle. Dasselbe Muster beobachten Unger et al. (2015, S. 158) beim älteren Edutainment für Kinder und Jugendliche. Dass es anders geht, zeigen Habgood und Ainsworth (2011, S. 169) in Experimenten mit Grundschulkindern: Lernspiele, bei denen der Inhalt in der Kernmechanik liegt, führten zu besseren Lernergebnissen und längerer freiwilliger Spielzeit. Für Studierende ist das nicht belegt, der Gedanke lässt sich aber übertragen. Die Abwägung zwischen den Säulen muss deshalb selbst die zentrale Spielhandlung sein, Wissensfragen dürfen sie nur ergänzen.
+Vorsichtiger fallen die Befunde bei der Gamification aus. Hamari et al. (2014) finden überwiegend positive, aber stark kontextabhängige Effekte. Ein grundlegendes Gestaltungsproblem beschreibt Bruckman (1999) mit dem Bild vom Brokkoli mit Schokoladenüberzug: Eine unattraktive Lernaufgabe erhält nur eine äußere Spielhülle. Dasselbe Muster beobachten Unger et al. (2015, S. 158) beim älteren Edutainment für Kinder und Jugendliche. Dass es anders geht, zeigen Habgood und Ainsworth (2011, S. 169) in Experimenten mit Grundschulkindern: Lernspiele, bei denen der Inhalt in der Kernmechanik liegt, führten zu besseren Lernergebnissen und längerer freiwilliger Spielzeit. Für Studierende ist das nicht belegt, der Gedanke lässt sich aber übertragen. Der Lerninhalt muss deshalb selbst in der zentralen Spielhandlung liegen, Wissensfragen dürfen sie nur ergänzen.
 
 2.4.5 Rückmeldung und Bewertung
 
-Wirksame Rückmeldung beantwortet nach Hattie und Timperley (2007, S. 86) drei Fragen: Wohin gehe ich? Wie komme ich voran? Was ist der nächste Schritt? Shute (2008, S. 177) ergänzt, dass wirksames Feedback konkret ist und erklärt, warum ein Ergebnis zustande kam. Punkte und Ranglisten haben dagegen Nebenwirkungen. Nach Deci et al. (1999) können erwartete materielle Belohnungen die intrinsische Motivation untergraben, was sich auf Punkte nur mit Vorsicht übertragen lässt. In einem Hochschulkurs mit Abzeichen und Rangliste beobachteten Hanus und Fox (2015) sinkende Motivation und schlechtere Prüfungsergebnisse als in der Vergleichsgruppe, was sie unter anderem auf den sozialen Vergleich zurückführen. Eine Lernanwendung sollte Wettbewerb deshalb zurückhaltend einsetzen und Rückmeldungen auf Ursachen statt auf Punkte ausrichten.
+Wirksame Rückmeldung beantwortet nach Hattie und Timperley (2007, S. 86) drei Fragen: Wohin gehe ich? Wie komme ich voran? Was ist der nächste Schritt? Shute (2008, S. 177) ergänzt, dass wirksames Feedback konkret ist und erklärt, warum ein Ergebnis zustande kam. Punkte und Ranglisten haben dagegen Nebenwirkungen. Nach Deci et al. (1999) können erwartete materielle Belohnungen die intrinsische Motivation untergraben, was sich auf Punkte nur mit Vorsicht übertragen lässt. In einem Hochschulkurs mit Abzeichen und Rangliste beobachteten Hanus und Fox (2015) sinkende Motivation und dadurch schlechtere Prüfungsergebnisse als in der Vergleichsgruppe. Eine Lernanwendung sollte Wettbewerb deshalb zurückhaltend einsetzen und Rückmeldungen auf Ursachen statt auf Punkte ausrichten.
 
 2.5 Gestaltungsrahmen
 
@@ -189,19 +189,19 @@ Für die Bedienung beschreibt die Norm ISO 9241-110:2020 sieben Interaktionspri
 
 Lernspiele zum Meer gibt es in unterschiedlicher Form. In der Simulation „Fishbanks“ leiten Teilnehmende konkurrierende Fischereiunternehmen und erleben, wie eine gemeinsame Ressource übernutzt wird. Sie ist für Gruppen mit Moderation ausgelegt (vgl. MIT Sloan School of Management o. J.). Um einen gemeinsamen Fischbestand geht es auch in „ecoOcean“, einem Spieltisch aus dem Kieler Exzellenzcluster „The Future Ocean“ für eine Ausstellung im Deutschen Museum, zu dem es auch eine Online-Fassung gibt (vgl. ecoOcean o. J.).
 
-Näher am Gegenstand dieser Arbeit liegt die „MSP Challenge“. In dem digitalen Rollenspiel planen Gruppen die Nutzung eines Meeresraums, unter anderem der Nordsee, und sehen in einer Simulation die Folgen (vgl. Abspoel et al. 2021). Vor allem auf Schulkinder zielen das Brettspiel „The Game of the Sea“, das auch mit Erwachsenen erprobt wurde (vgl. Arboleya-García & Miralles 2022, Abschn. 2.3), und die Spiele zur handwerklichen Fischerei, die Torralba-Burrial und Dopico (2023) vorstellen. Abbildung 5 zeigt zwei Beispiele, Tabelle 2 stellt die Ansätze gegenüber.
+Näher am Gegenstand dieser Arbeit liegt die „MSP Challenge“. In dem digitalen Rollenspiel planen Gruppen die Nutzung eines Meeresraums, unter anderem der Nordsee, und sehen in einer Simulation die Folgen (vgl. Abspoel et al. 2021). Vor allem auf Schulkinder zielen das Brettspiel „The Game of the Sea“, das auch mit Erwachsenen erprobt wurde (vgl. Arboleya-García & Miralles 2022, Abschn. 2.3), und die Spiele zur handwerklichen Fischerei, die Torralba-Burrial und Dopico (2023) vorstellen. Allein spielbar ist Vesters „ecopolicy“, die digitale Fassung des Brettspiels „Ökolopoly“, die Umwelt, Wirtschaft und Politik vernetzt, das Meer aber nicht behandelt (vgl. Vester o. J.). Abbildung 5 zeigt zwei Beispiele, Tabelle 2 stellt die Ansätze gegenüber.
 
 [Abbildung 5: Vergleichbare Lernspiele: Spieloberfläche des Spieltischs „ecoOcean“ (links, Gestaltung: Michel Magens) und Brettspiel „The Game of the Sea“ (rechts, Ausschnitt) (Quellen: ecoOcean o. J.; Arboleya-García & Miralles 2022, Figure 1, CC BY 4.0)]
 
-Tabelle 2: Vergleich ausgewählter Lernanwendungen (eigene Darstellung nach MIT Sloan School of Management o. J.; ecoOcean o. J.; Abspoel et al. 2021; Arboleya-García & Miralles 2022; Torralba-Burrial & Dopico 2023, generiert mit KI)
+Tabelle 2: Vergleich ausgewählter Lernanwendungen (eigene Darstellung nach MIT Sloan School of Management o. J.; ecoOcean o. J.; Abspoel et al. 2021; Arboleya-García & Miralles 2022; Vester o. J., generiert mit KI)
 Anwendung	Form	Schwerpunkt	Einsatz
 Fishbanks	webbasierte Mehrspieler-Simulation	Fischerei als gemeinsame Ressource	Gruppen mit Moderation
 ecoOcean	Spieltisch für vier Personen, auch online	Fischerei als gemeinsame Ressource	Ausstellung im Museum
 MSP Challenge	digitales Rollenspiel mit Simulation	Raumplanung auf dem Meer, unter anderem in der Nordsee	Gruppen mit Moderation
 The Game of the Sea	Brettspiel	Meeresumwelt	Primar- und Sekundarstufe, auch Erwachsene
-Spiele zur handwerklichen Fischerei	Brett- und Digitalspiele	Fischerei und Biodiversität	Umweltbildung in der Primarstufe
+ecopolicy	digitales Strategiespiel	Umwelt, Wirtschaft und Politik eines Staates	allein oder in Gruppen
 Ocean Balance	Browserspiel, Einzelspiel	Müll, Fischerei, Wasserqualität, Tourismus, Wirtschaft, Akzeptanz	junge Erwachsene; allein oder in Lehrveranstaltungen
-Die meisten Anwendungen konzentrieren sich auf die Fischerei oder setzen eine moderierte Gruppe voraus. Ein Spiel für Einzelne, das Meeresmüll mit Fischerei, Wasserqualität, Tourismus und gesellschaftlicher Akzeptanz in einem gemeinsamen Modell verbindet und für den Strandmüll reale europäische Messgrößen verwendet, war in der gesichteten Literatur nicht zu finden. Eine systematische Marktanalyse ist dieser Vergleich allerdings nicht.
+Die meisten Anwendungen zum Meer konzentrieren sich auf die Fischerei oder setzen eine moderierte Gruppe voraus. Ein Spiel für Einzelne, das Meeresmüll mit Fischerei, Wasserqualität, Tourismus und gesellschaftlicher Akzeptanz in einem gemeinsamen Modell verbindet und für den Strandmüll reale europäische Messgrößen verwendet, war in der gesichteten Literatur nicht zu finden. Eine systematische Marktanalyse ist dieser Vergleich allerdings nicht.
 
 2.7 Anforderungen an die Lernanwendung
 
@@ -215,11 +215,11 @@ A3	Start- und Zielwerte orientieren sich an realen Messgrößen der Nordsee.	OSP
 A4	Zielkonflikte, Verzögerungen und der Unterschied zwischen Bestand und Eintrag sind in der Mechanik abgebildet, sodass die Spielhandlung systemisches und vorausschauendes Denken im Sinne der BNE verlangt.	Sterman 2000; Dörner 2003; Meadows 2008; Wiek et al. 2011
 A5	Akzeptanz und die Perspektiven Betroffener sind Teil der Mechanik.	Ostrom 1990; FAO 2011; ILO 2015
 A6	Der Lerninhalt liegt in der Kernmechanik, Wissensbausteine ergänzen sie.	Habgood & Ainsworth 2011; Arnab et al. 2015
-A7	Die Schwierigkeit steigt gestuft, und die Rückmeldung bezieht sich auf Ursachen statt nur auf Punkte, um Motivation und Kompetenzerleben zu unterstützen.	Csikszentmihalyi 1990; Ryan & Deci 2017; Hattie & Timperley 2007
+A7	Die Schwierigkeit steigt gestuft, die Rückmeldung nennt Ursachen statt nur Punkte, und Wettbewerb wird zurückhaltend eingesetzt.	Csikszentmihalyi 1990; Ryan & Deci 2017; Hattie & Timperley 2007; Hanus & Fox 2015
 A8	Die kognitive Belastung bleibt durch wenige Entscheidungen und knappe Texte begrenzt.	Sweller 1988; Sweller et al. 2011; Mayer 2021
 A9	Fachliche Aussagen sind mit Quellen belegt, die Annahmen des Modells sind für die Spielenden nachvollziehbar.	Bogost 2007; Ballin 2015
 A10	Die Anwendung ist ohne Installation und Vorwissen allein spielbar, eine Partie passt zeitlich in eine Lehrveranstaltung, und die Ergebnisse lassen sich in einer Nachbesprechung gemeinsam auswerten.	ISO 2020; Ahmad-Kamil et al. 2022; Wouters et al. 2013
-Damit ist die erste Leitfrage beantwortet. Die Anforderungen A1 bis A5 betreffen den fachlichen Gehalt des Modells, A6 bis A9 die didaktische Gestaltung und A10 den Einsatz bei der Zielgruppe. Ob sie in der Gestaltung umgesetzt sind, prüft Abschnitt 5.1 am fertigen Spiel.
+Damit ist die erste Leitfrage beantwortet. Die Anforderungen A1 bis A5 betreffen den fachlichen Gehalt des Modells, A6 bis A9 die didaktische Gestaltung und A10 den Einsatz bei der Zielgruppe. Abschnitt 5.1 wertet eine Anforderung nur dann als erfüllt, wenn jeder ihrer Teile im fertigen Spiel nachweisbar ist.
 
 3 Konzeption der Lernanwendung
 
@@ -229,7 +229,7 @@ Damit ist die erste Leitfrage beantwortet. Die Anforderungen A1 bis A5 betreff
 
 [Abbildung 6: Hauptansicht des Spiels in Runde 1 mit Kopfleiste, Fenster „Zustand der Region“, Infopunkten, der Kegelrobbe als Begleitfigur und Maßnahmenfenster (Quelle: eigenes Spiel „Ocean Balance“, Bildschirmfoto mit KI aufgenommen)]
 
-Ausgangspunkt der Konzeption war das gewünschte Erleben, wie es das MDA-Modell nahelegt (vgl. Hunicke et al. 2004, S. 2). Im Mittelpunkt steht die Herausforderung, ein Gleichgewicht zu finden. Daraus folgt die gewünschte Dynamik: Viele Maßnahmen verbessern eine Kennzahl und belasten eine andere, und ihre Wirkungen treten verzögert ein. Die Mechanik setzt das mit einem knappen Budget um, mit einer Entscheidung je Säule und Runde, mit Kennzahlen, die sich nur schrittweise verändern, und mit einem Sollkurs, also einem Sollwert für jede Runde (Abschnitt 3.5.1).
+Vom gewünschten Erleben her lässt sich das Konzept mit dem MDA-Modell beschreiben (vgl. Hunicke et al. 2004, S. 2). Im Mittelpunkt steht die Herausforderung, ein Gleichgewicht zu finden. Daraus folgt die gewünschte Dynamik: Viele Maßnahmen verbessern eine Kennzahl und belasten eine andere, und ihre Wirkungen treten verzögert ein. Die Mechanik setzt das mit einem knappen Budget um, mit einer Entscheidung je Säule und Runde, mit Kennzahlen, die sich nur schrittweise verändern, und mit einem Sollkurs, also einem Sollwert für jede Runde (Abschnitt 3.5.1).
 
 Die Rolle der Küstenmanagerin oder des Küstenmanagers lenkt den Blick vom individuellen Verzicht auf strukturelle Maßnahmen (vgl. Abschnitt 2.3) und erlaubt einen Perspektivwechsel (vgl. Weber et al. 2025, S. 246). Nach Blötz et al. (2015, S. 27) erzeugt schon die Identifikation mit einer Spielrolle Lernmotivation.
 
@@ -238,9 +238,9 @@ Aus der Problemstellung und den BNE-Kompetenzen (vgl. Wiek et al. 2011; Brund
 Tabelle 4: Lernziele, Spielmechanik und Kompetenzprofil (eigene Darstellung in Anlehnung an Arnab et al. 2015, generiert mit KI)
 Lernziel	Kompetenz nach Wiek et al.	Spielmechanik	Kompetenzprofil	Anf.
 erklären, warum einmaliges Aufräumen den Strandmüll nur kurzfristig senkt und erst ein geringerer Eintrag ihn dauerhaft unter den Schwellenwert bringt	systemisch	Strandmüll als Bestand und Fluss (3.3.2)	„Ursachen statt Symptome“: Senkung des Eintrags	A4
-Zielkonflikte zwischen Meeresschutz, Wirtschaft und Akzeptanz benennen und begründet abwägen	normativ, strategisch	Nebenwirkungen der Maßnahmen (3.4), Gewicht der schwächsten Säule (3.5.2)	„Säulen abwägen“: schwächste Säule im Schnitt	A1, A2
+Zielkonflikte zwischen Meeresschutz, Wirtschaft und Akzeptanz benennen und begründet abwägen	normativ, strategisch	Nebenwirkungen der Maßnahmen (3.4), Gewicht der schwächsten Säule (3.5.2)	„Säulen abwägen“: schwächste Säule im Schnitt	A2, A4
 verzögerte Wirkungen einbeziehen und früh an den Ursachen ansetzen	vorausschauend	Richtwerte, verzögerter Wirkungsbeginn, wachsende Erwärmung (3.3.1, 3.4)	„Vorausschauend handeln“: Ökologie in den Runden 4 bis 9	A4
-begründen, warum die Beteiligung Betroffener Voraussetzung für einschränkende Maßnahmen ist	interpersonal	Akzeptanzsperre, Kooperation, Bürgerdialog, Anliegen (3.4, 3.6.1)	„Menschen mitnehmen“: soziale Säule im Schnitt	A5
+erklären, warum Auflagen Akzeptanz kosten und Beteiligung diesen Verlust mindert	interpersonal	Akzeptanzsperre, Kooperation, Bürgerdialog, Anliegen (3.4, 3.6.1)	„Menschen mitnehmen“: soziale Säule im Schnitt	A5
 reale Messgrößen wie den Schwellenwert von 20 Teilen pro 100 m einordnen	–	Startwert und Ziel des Strandmülls (3.3.1), Infopunkte und Quiz (3.6.2)	„Wissen anwenden“: Ergebnis im Quiz	A3, A6
 
 3.2 Spielablauf
@@ -251,7 +251,7 @@ Jede der zwölf Runden folgt demselben Ablauf. Zuerst erscheinen auf der Karte 
 
 [Abbildung 7: Maßnahmenfenster in Runde 1 mit den drei Reitern, aufgeklappter Maßnahme, „Nichts tun“ und Budgetzeile (Quelle: eigenes Spiel „Ocean Balance“, Bildschirmfoto mit KI aufgenommen)]
 
-Nach den Entscheidungen folgen das Quiz der Runde und der Rundenbericht, der die Folgen erklärt. Diese Abfolge bildet den Lernkreislauf nach Kolb (1984, S. 42) ab. Die Entscheidung entspricht dem aktiven Experimentieren, die Veränderung auf der Karte der konkreten Erfahrung, der Bericht der reflektierenden Beobachtung und die Planung der nächsten Runde der Begriffsbildung. Weil das Spiel im Zeitraffer abläuft, zeigen sich auch späte und indirekte Folgen der eigenen Entscheidungen (vgl. Blötz 2015b, S. 18).
+Nach den Entscheidungen folgen das Quiz der Runde und der Rundenbericht, der die Folgen erklärt. Diese Abfolge bildet den Lernkreislauf nach Kolb (1984, S. 42) ab. Die Entscheidung entspricht dem aktiven Experimentieren, die Veränderung auf der Karte der konkreten Erfahrung, der Blick in den Bericht der reflektierenden Beobachtung, und seine Erklärungen unterstützen die Begriffsbildung. Weil das Spiel im Zeitraffer abläuft, zeigen sich auch späte und indirekte Folgen der eigenen Entscheidungen (vgl. Blötz 2015b, S. 18).
 
 Die Ökologie-Maßnahmen wechseln von Runde zu Runde den Bereich, in der Folge Strand, Meer, Land. Welche Maßnahmen wann zur Wahl stehen, regelt eine feste Angebotstabelle mit drei Maßnahmen je Säule und Runde. Ein Etikett kennzeichnet die letzte Gelegenheit für eine Maßnahme. Die Runden sind in drei Level gegliedert (Tabelle 5).
 
@@ -267,7 +267,7 @@ Stabilisieren	10 bis 12	100 %	1,5	alle Zielwerte in drei Runden halten
 
 3.3.1 Kennzahlen und Richtwerte
 
-Das Modell verfolgt sechs Kennzahlen, die den drei Säulen zugeordnet sind (Tabelle 6). Ihre Startwerte zeigen eine Region, deren Gesellschaft stabil ist, deren Wirtschaft knapp unter dem Zielwert liegt und deren Meer deutlich belastet ist. Beim Strandmüll liegt der Startwert mit 250 Teilen nahe am Median des gesamten OSPAR-Gebiets von 252 Teilen. Für die Region selbst sind die Mediane niedriger, mit 205 Teilen in der Größeren Nordsee (vgl. OSPAR 2023) und 166 Teilen auf den Wattenmeerinseln, wo der Mittelwert allerdings bei 247,4 Teilen liegt (vgl. Fleet et al. 2017, Abschn. 2.1). Die Herausforderung besteht darin, das Meer deutlich zu verbessern und die Wirtschaft leicht zu stärken, ohne die Akzeptanz zu verlieren.
+Das Modell verfolgt sechs Kennzahlen, die den drei Säulen zugeordnet sind (Tabelle 6). Zu Beginn ist das Meer deutlich belastet, die Wirtschaft liegt knapp unter dem Zielwert, und die Akzeptanz ist hoch, fällt ohne Maßnahmen aber auf 53 %. Beim Strandmüll liegt der Startwert mit 250 Teilen nahe am Median des gesamten OSPAR-Gebiets von 252 Teilen. Für die Region selbst sind die Mediane niedriger, mit 205 Teilen in der Größeren Nordsee (vgl. OSPAR 2023) und 166 Teilen auf den Wattenmeerinseln, wo der Mittelwert allerdings bei 247,4 Teilen liegt (vgl. Fleet et al. 2017, Abschn. 2.1). Die Herausforderung besteht darin, das Meer deutlich zu verbessern und die Wirtschaft leicht zu stärken, ohne die Akzeptanz zu verlieren.
 
 Tabelle 6: Kennzahlen des Spiels (eigene Darstellung, generiert mit KI)
 Kennzahl	Startwert	Zielwert	Säule (Anteil)
@@ -281,7 +281,7 @@ Die Kennzahlen springen nicht, sondern bewegen sich auf einen Richtwert zu, der 
 
 Die Richtwerte sind miteinander verknüpft. Der Richtwert der Meeresgesundheit ergibt sich aus 100 Punkten abzüglich der Belastungen durch Müll, Abwasser, Fischerei (Fischereidruck) und Erwärmung. Die Müllbelastung hängt dabei stärker vom laufenden Eintrag ab (bis zu 22 Punkte) als vom Bestand am Strand (bis zu 8 Punkte), sodass Aufräumen dem Meer nur wenig hilft. Die Erwärmung nimmt ab Runde 4 jede Runde um 0,5 Punkte zu, weil sich Klimafolgen regional nicht abstellen, sondern nur abfedern lassen. Auch starkes Wachstum belastet das Meer: Liegt der Tourismus über 60 % oder die Wirtschaft über 58 %, steigt die Wasserbelastung.
 
-Die übrigen Richtwerte folgen dieser Logik. Die Artenvielfalt folgt der Meeresgesundheit mit einer Runde Verzögerung und sinkt durch Fischerei. Der Tourismus steigt mit sauberen Stränden und klarem Wasser, die Wirtschaft hängt von Tourismus und Auflagen für Betriebe ab. Die Akzeptanz steigt mit Arbeitsplätzen und sichtbaren Erfolgen am Strand und sinkt, sobald der Tourismus über 72 % steigt, weil der Ort den Einheimischen dann zu voll ist. So entstehen Zielkonflikte: Mehr Gäste bringen Geld, aber auch Müll und Unmut.
+Die übrigen Richtwerte folgen dieser Logik, alle Gleichungen stehen im Anhang (Abschnitt A.1). Die Artenvielfalt folgt der Meeresgesundheit mit einer Runde Verzögerung und sinkt durch Fischerei. Der Tourismus steigt mit sauberen Stränden und klarem Wasser, die Wirtschaft hängt von Tourismus und Auflagen für Betriebe ab. Die Akzeptanz steigt mit Arbeitsplätzen und sichtbaren Erfolgen am Strand und sinkt, sobald der Tourismus über 72 % steigt, weil der Ort den Einheimischen dann zu voll ist. So entstehen Zielkonflikte: Mehr Gäste bringen Geld, aber auch Müll und Unmut.
 
 3.3.2 Strandmüll als Bestand und Fluss
 
@@ -295,7 +295,7 @@ Wellen, Wind und Gezeiten tragen jede Runde die Hälfte des verbliebenen Bestand
 
 Was das für den Strand bedeutet, zeigt zuerst ein Spiel ohne Maßnahmen. In Runde 1 sinkt der Bestand von 250 auf 168 Teile, danach nähert er sich einem Gleichgewicht von 86 Teilen, dem Doppelten des Eintrags. Ohne Reinigung fällt er erst dann dauerhaft unter den Schwellenwert von 20 Teilen, wenn der Eintrag pro Runde unter 10 Teile sinkt, also um mehr als drei Viertel (vgl. Abschnitt 4.4). Eine Aufräumaktion entfernt zwar sofort 90 % des Bestands, ändert aber nichts am Nachschub.
 
-Abbildung 8 zeigt dies an drei Testpartien. Wer nur aufräumt, senkt den Bestand in Runde 1 auf 55 Teile, doch in Runde 3 liegt er wieder bei 79 Teilen. Auch mit maschineller Strandreinigung ab Runde 4 und weiteren Aufräumaktionen in fast jeder Runde bleibt er bei rund 45 Teilen. Nur die Partie, die zuerst den Eintrag senkt, liegt in den Zielrunden (Runden 10 bis 12) im Schnitt unter dem Schwellenwert. Dafür braucht sie in Runde 10 zusätzlich eine Aufräumaktion, ohne die es 21 Teile wären. Aufräumen ist also nicht wertlos: Ist der Eintrag gesenkt, kann es den letzten Schritt unter 20 Teile bringen.
+Abbildung 8 zeigt dies an drei Testpartien. Wer nur aufräumt, senkt den Bestand in Runde 1 auf 55 Teile, doch in Runde 3 liegt er wieder bei 79 Teilen. Auch mit maschineller Strandreinigung ab Runde 4 und weiteren Aufräumaktionen in fast jeder Runde bleibt er bei rund 45 Teilen. Nur die Partie, die zuerst den Eintrag senkt, liegt in den Zielrunden (Runden 10 bis 12) im Schnitt unter dem Schwellenwert. Dafür braucht sie in Runde 10 zusätzlich eine Aufräumaktion, ohne die der Schnitt bei 21 Teilen läge. Aufräumen ist also nicht wertlos: Ist der Eintrag gesenkt, kann es den letzten Schritt unter 20 Teile bringen.
 
 [Abbildung 8: Strandmüll in drei Testpartien. „Nur Aufräumen“: Aufräumaktion in Runde 1 und in fast allen Runden ab Runde 5, Strandreinigung ab Runde 4; „Ursachen zuerst“: Aufräumaktion nur in Runde 10 (Quelle: eigene Darstellung mit dem Simulationsmodell des Spiels, generiert mit KI)]
 
@@ -313,7 +313,7 @@ Vier spielinterne Förderprogramme zahlen je Runde zwischen 400 € und 700 �
 
 Das Spiel enthält 25 Maßnahmen, zwölf für die Ökologie (je vier für Strand, Meer und Land), acht für die Ökonomie und fünf für das Soziale. Jede Maßnahme hat Kosten, und fast jede verändert sofort die Akzeptanz. Dazu kommen meist eine oder mehrere Wirkungen mit festem Beginn und gegebenenfalls begrenzter Dauer. Wirkungen auf Kennzahlen wie Tourismus oder Wirtschaft verschieben deren Richtwert, Wirkungen auf den Müll verändern den Eintrag einer Quelle um einen Faktor.
 
-Bei der Zusammenstellung galten drei Regeln. Erstens gibt es für jedes Problem mindestens zwei Lösungen mit unterschiedlichen Nebenwirkungen. Kontrollen stehen Hinweisschildern gegenüber, ein Pfand einer Aufräumaktion und ein Gewerbegebiet einer regionalen Fischvermarktung. Zweitens gibt es keine Pflichtmaßnahme. Drittens kosten die meisten Maßnahmen mehr als nur Geld, etwa Akzeptanz oder Wirtschaftskraft. Tabelle 7 zeigt ausgewählte Beispiele.
+Bei der Zusammenstellung galten drei Regeln. Erstens gibt es für jedes Problem mindestens zwei Lösungen mit unterschiedlichen Nebenwirkungen. Kontrollen stehen Hinweisschildern gegenüber, ein Pfand einer Aufräumaktion und ein Gewerbegebiet einer regionalen Fischvermarktung. Zweitens gibt es keine Pflichtmaßnahme. Drittens kosten die meisten Maßnahmen mehr als nur Geld, etwa Akzeptanz oder Wirtschaftskraft. Tabelle 7 zeigt ausgewählte Beispiele, Tabelle A1 im Anhang alle Maßnahmen.
 
 Tabelle 7: Ausgewählte Maßnahmen und ihre Zielkonflikte, Zahlen ohne Einheit in Punkten (eigene Darstellung, generiert mit KI)
 Maßnahme	Säule	Hauptwirkung	Nebenwirkung oder Nachteil
@@ -335,9 +335,9 @@ Die soziale Säule entscheidet mit, was umsetzbar ist. Sieben Maßnahmen gelten 
 
 Das Spiel unterscheidet zwischen dem Nachhaltigkeitsziel und dem Score. Das Ziel ist erreicht, wenn in den letzten drei Runden alle Zielwerte aus Tabelle 6 gleichzeitig erfüllt sind. Beim stark schwankenden Strandmüll zählt der Schnitt dieser Runden. Den Begriff „guter Umweltzustand“ verwendet das Spiel dafür bewusst nicht, denn er bezieht sich in der MSRL auf die Meeresumwelt (vgl. Europäisches Parlament & Rat der Europäischen Union 2008), das Ziel des Spiels umfasst dagegen auch die Wirtschaft und die Akzeptanz in der Region.
 
-Der Score misst, wie gut die Spielenden auf dem Weg dorthin sind. Dafür hat jede Kennzahl in jeder Runde einen Sollkurs. Bei Meeresgesundheit und Artenvielfalt verläuft er anfangs flach, weil Maßnahmen verzögert wirken. Beim Strandmüll fällt er von Beginn an, weil der natürliche Abtrag den Bestand schon ohne Maßnahmen senkt. Alle drei Kurse erreichen spätestens in Runde 10 die Zielwerte. Bei Tourismus und Akzeptanz liegt der Kurs deutlich über den Zielwerten, beim Tourismus etwa bei 58 bis 62 % statt 50 %, sodass der Score schon vor einer Unterschreitung sinkt.
+Der Score misst, wie gut die Spielenden auf dem Weg dorthin sind. Dafür hat jede Kennzahl in jeder Runde einen Sollkurs. Bei Meeresgesundheit und Artenvielfalt verläuft er anfangs flach, weil Maßnahmen verzögert wirken. Beim Strandmüll fällt er von Beginn an, weil der natürliche Abtrag den Bestand schon ohne Maßnahmen senkt. Alle drei Kurse erreichen spätestens in Runde 10 die Zielwerte (Tabelle A2 im Anhang). Bei Tourismus und Akzeptanz liegt der Kurs deutlich über den Zielwerten, beim Tourismus etwa bei 58 bis 62 % statt 50 %, sodass der Score schon vor einer Unterschreitung sinkt.
 
-Erreicht eine Kennzahl ihren Kurs, erhält sie die volle Punktzahl. Verfehlt sie ihn, sinkt die Punktzahl linear und erreicht bei 8 Punkten Abstand null. Bessere Werte als der Kurs bringen keine Zusatzpunkte. Die Spielinfo begründet das mit dem Satz: „Ein Meer, das schon gesund ist, gleicht keine Armut aus.“ Der Strandmüll wird logarithmisch bewertet, sodass jede Halbierung gleich viel zählt. Dahinter steht die Annahme, dass weitere Verbesserungen umso schwerer werden, je sauberer ein Strand schon ist. Während der Entscheidung ist der Sollkurs nicht sichtbar. Erst der Rundenbericht nennt ihn, und zwar nur für Kennzahlen, die dahinter lagen (zu den Gründen vgl. Abschnitt 3.8.2).
+Erreicht eine Kennzahl ihren Kurs, erhält sie die volle Punktzahl. Verfehlt sie ihn, sinkt die Punktzahl linear und erreicht bei 8 Punkten Abstand null. Bessere Werte als der Kurs bringen keine Zusatzpunkte. Die Spielinfo begründet das mit dem Satz: „Ein Meer, das schon gesund ist, gleicht keine Armut aus.“ Der Strandmüll wird logarithmisch bewertet, sodass jede Halbierung gleich viel zählt. Dahinter steht die Annahme, dass weitere Verbesserungen umso schwerer werden, je sauberer ein Strand schon ist. In den Zielrunden gibt es volle Punkte bis 19 Teile und keine mehr ab 24 Teilen. Während der Entscheidung ist der Sollkurs nicht sichtbar. Erst der Rundenbericht nennt ihn, und zwar nur für Kennzahlen, die dahinter lagen (zu den Gründen vgl. Abschnitt 3.8.2).
 
 3.5.2 Säulen, Rundenscore und Endergebnis
 
@@ -345,13 +345,13 @@ Aus den Kennzahlen werden drei Säulenwerte gebildet, gewichtet nach den Anteile
 
 Das Spiel vermeidet damit die schwache Nachhaltigkeit eines einfachen Mittelwerts (vgl. Abschnitt 2.1.2). Starke Nachhaltigkeit im Sinne von Ott und Döring (2008, S. 145 ff.) bildet es trotzdem nicht ab, weil die Ökologie keinen Vorrang vor den anderen Säulen hat. Diesen Unterschied erklären die Spielinfo und eine Quizfrage in Runde 9, sodass die Modellwahl selbst zum Lerninhalt wird.
 
-Der Nachhaltigkeitsscore ist der nach Level gewichtete Durchschnitt aller Rundenscores. Er macht 80 % des Endergebnisses aus, die übrigen 20 % ergeben sich aus dem Anteil richtiger Quizantworten, Bonusfragen zählen nicht. Diese Gewichtung ist eine eigene Festlegung. Sie knüpft an Habgood und Ainsworth (2011, S. 169) an, nach denen Lernspiele wirksamer sind, wenn der Inhalt in der Kernmechanik liegt.
+Der Nachhaltigkeitsscore ist der nach Level gewichtete Durchschnitt aller Rundenscores. Er macht 80 % des Endergebnisses aus, die übrigen 20 % ergeben sich aus dem Anteil richtiger Quizantworten, Bonusfragen zählen nicht. Diese Gewichtung ist eine eigene Festlegung. Sie folgt dem Gedanken, dass der Lerninhalt in der Kernmechanik liegen soll (vgl. Abschnitt 2.4.4).
 
 Wie streng die Bewertung ist, zeigt eine Testpartie ganz ohne Maßnahmen, die im Sinne von Sterman (2002, S. 521) als Extremwerttest des Modells dient. Die Meeresgesundheit kommt nicht über 58 % hinaus, fast 47.000 € bleiben ungenutzt, und der Nachhaltigkeitsscore liegt bei rund 26 Punkten.
 
 3.5.3 Kompetenzprofil
 
-Die Auswertung zeigt zusätzlich ein Kompetenzprofil. Vier seiner fünf Werte leitet es aus dem Spielverlauf ab, den fünften aus dem Quiz. Das ist eine vereinfachte Form des Stealth Assessment, bei dem Kompetenzen unauffällig aus Handlungen im Spiel erschlossen werden (vgl. Shute 2011, S. 504). „Ursachen statt Symptome“ gibt volle Punkte ab einer Senkung des Mülleintrags um 70 %, etwas weniger, als ohne Reinigung für den Schwellenwert nötig wäre. „Vorausschauend handeln“ übernimmt den Wert der Ökologie in den Runden 4 bis 9, in denen frühere Entscheidungen wirken. „Säulen abwägen“ und „Menschen mitnehmen“ beruhen auf dem Schnitt der schwächsten beziehungsweise der sozialen Säule. Eine Kompetenzmessung im testtheoretischen Sinn ist das nicht, denn das Profil schließt überwiegend vom Zustand der Region auf das Vorgehen.
+Die Auswertung zeigt zusätzlich ein Kompetenzprofil. Vier seiner fünf Werte leitet es aus dem Spielverlauf ab, den fünften aus dem Quiz. Anders als das Stealth Assessment, das Kompetenzen aus Handlungen im Spiel erschließt (vgl. Shute 2011, S. 504), beschreibt es vor allem Ergebnisse. „Ursachen statt Symptome“ gibt volle Punkte ab einer Senkung des Mülleintrags um 70 %, etwas weniger, als ohne Reinigung für den Schwellenwert nötig wäre. „Vorausschauend handeln“ übernimmt den Wert der Ökologie in den Runden 4 bis 9, in denen frühere Entscheidungen wirken. „Säulen abwägen“ und „Menschen mitnehmen“ beruhen auf dem Schnitt der schwächsten beziehungsweise der sozialen Säule. Eine Kompetenzmessung im testtheoretischen Sinn ist das nicht.
 
 3.6 Rückmeldung und Lerninhalte
 
@@ -423,13 +423,13 @@ Am aufwendigsten war die Abstimmung der Zahlenwerte, im Spieldesign als Balancin
 
 Nach jeder größeren Änderung folgten neue Testrunden. Dabei erwiesen sich die gewählten Werte mehrfach als ungeeignet. In manchen Fassungen kamen die Kennzahlen trotz sinnvoller Entscheidungen nie deutlich über 50 % hinaus, sodass das Ziel praktisch unerreichbar war. In anderen Fassungen blieb am Ende auch bei sinnvoller Spielweise viel Geld übrig, bis zu 39.000 €, sodass Abwägen kaum nötig war. In beiden Fällen mussten die Werte neu skaliert und die Testrunden wiederholt werden. Hunicke und Chapman (2004, S. 91) beschreiben dieses Abstimmen über wiederholte Testspiele als üblich, aber mühsam und zeitaufwendig, und für Fullerton (2019, S. 17 f.) ist es der Kern eines spielzentrierten Entwicklungsprozesses.
 
-Eigene Testrunden decken allerdings immer nur wenige Wege ab. Vor allem wenn mehrere Maßnahmen hinzugekommen oder weggefallen waren, wurde das Modell deshalb zusätzlich mit automatisierten Simulationen geprüft, die mit dem KI-Werkzeug Claude erstellt und ausgeführt wurden. Ein Programm spielte je Strategie 1.500 Partien durch, einmal mit zufälligen Entscheidungen und einmal mit einer überlegten Strategie, die zuerst den Mülleintrag senkt und dann den Anliegen der Personen folgt, und suchte außerdem gezielt nach Wegen, die das Ziel erreichen. Das half auf zwei Arten:
+Eigene Testrunden decken allerdings immer nur wenige Wege ab. Vor allem wenn mehrere Maßnahmen hinzugekommen oder weggefallen waren, wurde das Modell deshalb zusätzlich mit automatisierten Simulationen geprüft, die mit dem KI-Werkzeug Claude erstellt und ausgeführt wurden. Ein Programm spielte je Strategie 1.500 Partien durch, einmal mit zufälligen Entscheidungen und einmal mit einer überlegten Strategie, die zuerst den Mülleintrag senkt, dann den Anliegen der Personen folgt und sonst zufällig wählt, und suchte außerdem gezielt nach Wegen, die das Ziel erreichen. Das half auf zwei Arten:
 
 – Fehler finden: Nach einem frühen Ausbau des Kreuzfahrtanlegers fand die Suche keinen Weg zum Ziel mehr, weshalb seine Wirkung abgeschwächt wurde. Eine Testpartie, die ihn schon in Runde 1 ausbaut, erreicht das Ziel seitdem mit einem Nachhaltigkeitsscore von rund 94. Der zweite Fehler betraf die Kegelrobbe: Weil ihre Prognose Aufräumaktionen nicht mitzählte, warnte sie in fast allen erfolgreichen Partien zu Unrecht vor zu viel Strandmüll.
-– Skalierung anpassen: Mit dem Flughafen und seinen fünf Maßnahmen erreichte die überlegte Strategie das Ziel zunächst nur in rund 7 % der Partien, nach dem Anpassen der Werte in rund 16 %. Im Endstand gelingt es ihr in etwa jeder fünften Partie, mit zufälligen Entscheidungen in weniger als 1 %. Das Ziel ist damit erreichbar, aber nicht selbstverständlich, und die Suche fand mehrere Hundert verschiedene Wege dorthin.
+– Skalierung anpassen: Mit dem Flughafen und seinen fünf Maßnahmen erreichte die überlegte Strategie das Ziel zunächst nur in rund 7 % der Partien, nach dem Anpassen der Werte in rund 16 %. Im Endstand gelingt es ihr in etwa jeder fünften Partie, mit zufälligen Entscheidungen in weniger als 1 %. Das Ziel ist damit auf mehreren Hundert Wegen erreichbar. Auch wer zuerst die Ursachen angeht, verfehlt es aber meist. Für das Kompetenzerleben (vgl. Abschnitt 2.4.2) ist das eher zu schwer.
 Tabelle 8 zeigt die wichtigsten Stellschrauben, die zwischen Ausgangsfassung und Endstand geändert wurden. Die meisten Änderungen waren schon in der ersten archivierten Fassung vom 5. November enthalten. Weil das Ziel auf keinem der erprobten Wege erreichbar war, wurden die ökologischen Zielwerte gesenkt. Die Einnahmen brauchten zwei Anläufe. Zuerst wurde der feste Anteil kleiner und der Anteil aus Tourismus und Wirtschaft größer. Weil danach zu viel Geld übrig blieb, wurde der Faktor für diesen zweiten Anteil wieder gesenkt.
 
-Auch die Bewertung selbst änderte sich. In der Ausgangsfassung war der Score ein gewichteter Mittelwert der Kennzahlen. Weil schon ein Spiel ohne Maßnahmen 53 Punkte ergab und 100 Punkte rechnerisch unmöglich waren, wurde er durch die Bewertung am Sollkurs ersetzt (vgl. Abschnitt 3.5). Im Endstand kommt ein solches Spiel nur noch auf rund 26 Punkte.
+Auch die Bewertung selbst änderte sich. In der Ausgangsfassung war der Score ein gewichteter Mittelwert der Kennzahlen. Er ließ einen Ausgleich zwischen den Säulen zu, ergab schon ohne Maßnahmen 53 Punkte und konnte 100 Punkte nie erreichen. Die Bewertung am Sollkurs hat ihn ersetzt (vgl. Abschnitt 3.5). Ohne Maßnahmen sind es im Endstand nur noch rund 26 Punkte.
 
 Tabelle 8: Geänderte Stellschrauben zwischen Ausgangsfassung (30.10.2026) und Endstand (eigene Darstellung nach den Fassungen des Spiels, generiert mit KI)
 Stellschraube	Ausgangsfassung	Endstand	Anlass (soweit dokumentiert)
@@ -450,18 +450,19 @@ Abbildung 17 zeigt am Beispiel des Mülleintrags, warum eine einzelne Stellschr
 
 Die Lernanwendung ist auf Empfehlung der Betreuerin mit HTML und CSS umgesetzt. HTML beschreibt die Struktur einer Seite, CSS ihre Gestaltung (vgl. Duckett 2011). Weil beide keine Programmiersprachen sind, stehen Spiellogik, Simulationsmodell und alle Reaktionen auf Klicks in JavaScript, das jeder Browser ausführt (vgl. Flanagan 2020; Haverbeke 2024).
 
-Diese Wahl passt zur Anforderung A10. Die Anwendung läuft in aktuellen Browsern, ohne Installation und ohne Konto, und Lehrbeauftragte können sie über einen Link teilen. Das entspricht dem Rat von Kerres (2018), digitale Lernangebote vom Bildungsanliegen und nicht von der Technik her zu planen.
+Diese Wahl passt zur Anforderung A10. Die Anwendung läuft in aktuellen Browsern, ohne Installation und ohne Konto, und Lehrbeauftragte können sie über einen Link teilen.
 
 Der Code verzichtet auf Frameworks, Programmbibliotheken und einen Build-Schritt, bei dem ein Werkzeug (Bundler) den Code vor der Auslieferung zusammenfasst. Insgesamt umfasst das Spiel rund 8.300 Zeilen JavaScript in 47 Modulen, davon rund 860 für den Simulationskern, und rund 3.400 Zeilen CSS.
 
 Versioniert wurde der Code in einem Git-Projektarchiv. Die Fassungen in Abschnitt 3.8 sind durch dieses Archiv und eigene Bildschirmaufnahmen belegt, die Ausgangsfassung durch die gespeicherten Protokolle der Entwicklungssitzungen. Die Anwendung ist unter [Adresse des Spiels ergänzen] erreichbar, der Quellcode liegt [Ablageort ergänzen].
 
-4.2 Alternativen bei Recherche und Umsetzung
+4.2 Alternativen bei der Umsetzung
 
-Tabelle 9 fasst die wichtigsten Alternativen zusammen, die geprüft wurden.
+Tabelle 9 stellt den gewählten Lösungen naheliegende Alternativen gegenüber.
 
 Tabelle 9: Alternativen bei der technischen Umsetzung (eigene Darstellung, generiert mit KI)
 Frage	Gewählt	Alternative	Begründung
+Grundgerüst	reines JavaScript	Spielbibliothek wie Phaser oder Framework wie React	wenige Ansichten, kaum Echtzeitgrafik, keine Abhängigkeiten zu pflegen; Nachteil: Aktualisierung der Oberfläche selbst programmiert
 Aufbau des Codes	JavaScript-Module ohne Build-Schritt	eine einzige Datei oder ein Bundler	Module sind übersichtlich und einzeln prüfbar; Nachteil: lokal ist ein Webserver nötig
 Grafik	Vektorgrafik (SVG) für die Karte, Canvas für die bewegte Startszene	Bilddateien oder nur Canvas	bleibt bei jeder Größe scharf und wird direkt aus dem Spielzustand erzeugt
 Modell	eigenes Modell in JavaScript	System-Dynamics-Programm wie Vensim	läuft direkt im Spiel; keine Übertragung des Modells nötig
@@ -469,17 +470,17 @@ Rangliste	lokaler Speicher, online optional	nur Online-Datenbank	funktioniert oh
 Bereitstellung	statische Website beim Hosting-Dienst Cloudflare	Kurs in Moodle	per Link ohne Anmeldung erreichbar und aus Moodle verlinkbar; Nachteil: außerhalb der Hochschulinfrastruktur
 Der Aufbau des Codes hat sich im Lauf der Arbeit verändert. Die erste archivierte Fassung war eine einzige JavaScript-Datei mit über 5.000 Zeilen, die bis Ende November auf fast 7.800 Zeilen wuchs. Am 1. Dezember wurde sie ohne Änderung des Verhaltens in 47 Module aufgeteilt, die ihre Abhängigkeiten mit import und export deklarieren (vgl. Haverbeke 2024, Kap. 10).
 
-Klickbare Elemente liegen als HTML-Schaltflächen über der Karte. Nur die Startszene mit Brandung und Möwen besteht aus sehr vielen kleinen bewegten Elementen, bei denen Canvas, eine Zeichenfläche aus Bildpunkten, im Vorteil ist (vgl. Haverbeke 2024, Kap. 17).
+Canvas, eine Zeichenfläche aus Bildpunkten, nutzt nur die Startszene. Bei ihren vielen kleinen bewegten Elementen, etwa Brandung und Möwen, ist diese Technik im Vorteil (vgl. Haverbeke 2024, Kap. 17).
 
-System-Dynamics-Programme wie Powersim oder Vensim sind für Bestands- und Flussmodelle gemacht, und mit ihnen lassen sich auch realitätsnahe Planspiele erstellen (vgl. Blötz 2015a, S. 205). Angebotstabelle, Akzeptanzsperre und Bewertung gehören aber nicht zu einem solchen Modell und hätten ohnehin in JavaScript geschrieben werden müssen.
+Mit System-Dynamics-Programmen wie Powersim oder Vensim lassen sich realitätsnahe Planspiele erstellen (vgl. Blötz 2015a, S. 205). Angebotstabelle, Akzeptanzsperre und Bewertung hätten aber ohnehin in JavaScript geschrieben werden müssen.
 
 4.3 Architektur
 
 Der Code ist in Schichten gegliedert, deren Abhängigkeiten nur in eine Richtung zeigen (Tabelle 10). Daten und Modell importieren nichts aus den übrigen Schichten. Außerhalb der fünf Schichten liegen nur der Einstiegspunkt, der das Spiel startet, und ein Modul mit Hilfsfunktionen.
 
-Diese Trennung hat drei Vorteile. Der erste betrifft das Testen, denn das Modell lässt sich ohne Browser ausführen und prüfen, etwa mit der Laufzeitumgebung Node.js. Auch Haverbeke (2024) empfiehlt, Code, der nur Werte berechnet, von Code mit Außenbezug zu trennen, weil sich reiner Rechencode leichter testen (Kap. 8) und besser wiederverwenden lässt (Kap. 10).
+Durch diese Trennung lässt sich das Modell ohne Browser ausführen und prüfen, etwa mit der Laufzeitumgebung Node.js. Auch Haverbeke (2024) empfiehlt, Code, der nur Werte berechnet, von Code mit Außenbezug zu trennen, weil sich reiner Rechencode leichter testen (Kap. 8) und besser wiederverwenden lässt (Kap. 10).
 
-Der zweite Vorteil betrifft die Abstimmung. Die globalen Stellschrauben des Balancings, also Startwerte, Schwellen, Gewichte, Preisniveau und Sollkurs, liegen in einer Datei und lassen sich ändern, ohne die Logik zu ändern. Das erleichterte das wiederholte Neuskalieren (vgl. Abschnitt 3.8.3).
+Auch die Abstimmung wird einfacher. Die globalen Stellschrauben des Balancings, also Startwerte, Schwellen, Gewichte, Preisniveau und Sollkurs, liegen in einer Datei und lassen sich ändern, ohne die Logik zu ändern. Das erleichterte das wiederholte Neuskalieren (vgl. Abschnitt 3.8.3).
 
 Tabelle 10: Schichten der Anwendung (eigene Darstellung, generiert mit KI)
 Schicht	Inhalt	Beispiele
@@ -488,7 +489,7 @@ Modell	Simulation und Bewertung ohne Bildschirmzugriff	Spielzustand, Müllbilanz
 Anzeige	alles, was auf dem Bildschirm erscheint	Karte, Maßnahmenfenster, Rundenbericht, Kegelrobbe, Startbildschirm
 Dienste	Verbindung nach außen	Rangliste lokal oder online, einschließlich ihrer Tabelle
 Ablauf	Abfolge der Spielschritte	Rundenende, Quiz, Bericht, neues Spiel
-Der dritte Vorteil zeigt sich beim Erweitern, denn die Maßnahmen sind reine Datenobjekte. Ihre Wirkungen werden deklarativ beschrieben, also mit Beginn, Dauer und betroffener Größe (Listing 1).
+Leicht erweitern lässt sich das Spiel, weil die Maßnahmen reine Datenobjekte sind. Ihre Wirkungen werden deklarativ beschrieben, also mit Beginn, Dauer und betroffener Größe (Listing 1).
 
 Listing 1: Maßnahme „Mülleimer und Hinweisschilder“ als Datenobjekt (Auszug aus js/daten/massnahmen.js, gekürzt)
     {
@@ -530,7 +531,7 @@ Die Funktion „schritt“ entspricht, von der Rundung abgesehen, einem Tiefpass
 
     x(k+1) = x(k) + a · (R − x(k))    (2)
 
-Dabei ist a = 0,6, bei der Akzeptanz a = 0,3. Das gilt bis zu einer Lücke von rund 8 Punkten, bei der Akzeptanz bis rund 13 Punkte. Bleibt der Richtwert R konstant, ist nach k Runden noch der Anteil (1 − a)ᵏ der Lücke offen, nach drei Runden also 6 % beziehungsweise 34 %. Sterman (2000, Kap. 11) beschreibt das als Verzögerung erster Ordnung. Größere Lücken werden als Rampe geschlossen, weil die Änderung auf 5 Punkte je Runde begrenzt ist, bei der Akzeptanz auf 4. Der spätere Wirkungsbeginn der Maßnahmen kommt als Totzeit von meist einer bis drei Runden hinzu.
+Dabei ist a = 0,6, bei der Akzeptanz a = 0,3. Das gilt bis zu einer Lücke von rund 8 Punkten, bei der Akzeptanz bis rund 13 Punkte. Bleibt der Richtwert R konstant, ist nach k Runden noch der Anteil (1 − a)ᵏ der Lücke offen, nach drei Runden also 6 % beziehungsweise 34 %. Sterman (2000, Kap. 11) beschreibt das als Verzögerung erster Ordnung. Größere Lücken werden als Rampe geschlossen, weil die Änderung auf 5 Punkte je Runde begrenzt ist, bei der Akzeptanz auf 4. Die Rundung wirkt als kleine Totzone: Die Akzeptanz bleibt einen Punkt vor ihrem Richtwert stehen. Der spätere Wirkungsbeginn der Maßnahmen kommt als Totzeit von meist einer bis drei Runden hinzu.
 
 Weil die Richtwerte von anderen Kennzahlen abhängen, sind die Glieder hintereinandergeschaltet und teilweise rückgekoppelt. So reagiert die Artenvielfalt auf einen geringeren Mülleintrag erst über die Meeresgesundheit und mit einer weiteren Runde Verzögerung. Eine schwache Gegenkopplung entsteht über den Tourismus: Mehr Gäste erhöhen Mülleintrag und Wasserbelastung, das verschlechtert Meer und Strand und senkt wieder den Richtwert des Tourismus. Das Zusammenspiel aller Größen lässt sich deshalb nur in durchgespielten Partien prüfen. Weil das Modell selbst keinen Zufall enthält, führen gleiche Entscheidungen dabei immer zum gleichen Ergebnis.
 
@@ -548,15 +549,15 @@ In der Rangliste stehen der selbst gewählte Name, die Scores und Endwerte der P
 
 4.7 Test
 
-Neben den eigenen Testrunden im Browser (vgl. Abschnitt 3.8.3) wurde das Modell rechnerisch geprüft. Weil es ohne Browser läuft, ließen sich Partien in Node.js durchspielen. Testpartien mit festen Entscheidungen zeigen, ob das Modell seine Regeln wie vorgesehen umsetzt. So pendelt sich der Strandmüll ohne Maßnahmen bei den 86 Teilen ein, die Abschnitt 4.4 berechnet. Aus ihnen stammen auch die Diagramme in Abbildung 8, Abbildung 17 und Abbildung 18 sowie Tabelle 12. Automatisierte Simulationen mit 1.500 Partien je Strategie dienten dazu, Fehler zu finden und die Skalierung anzupassen (vgl. Abschnitt 3.8.3). Sie zeigten auch, ob ein Umbau das Verhalten ändert: Als der bereits abgeschaltete Flughafen auch aus dem Code gelöscht wurde, lieferten 60 simulierte Partien vorher und nachher identische Ergebnisse. Die Simulationsergebnisse sind im Git-Projektarchiv dokumentiert, die Programme wurden nicht archiviert.
+Neben den eigenen Testrunden im Browser (vgl. Abschnitt 3.8.3) wurde das Modell rechnerisch geprüft. Weil es ohne Browser läuft, ließen sich Partien in Node.js durchspielen. Testpartien mit festen Entscheidungen zeigen, ob das Modell seine Regeln wie vorgesehen umsetzt. So pendelt sich der Strandmüll ohne Maßnahmen bei den 86 Teilen ein, die Abschnitt 4.4 berechnet. Aus ihnen stammen auch die Diagramme in Abbildung 8, Abbildung 17 und Abbildung 18 sowie Tabelle 12, die Entscheidungen jeder Partie nennt Tabelle A3 im Anhang. Automatisierte Simulationen mit 1.500 Partien je Strategie dienten dazu, Fehler zu finden und die Skalierung anzupassen (vgl. Abschnitt 3.8.3). Sie zeigten auch, ob ein Umbau das Verhalten ändert: Als der bereits abgeschaltete Flughafen auch aus dem Code gelöscht wurde, lieferten 60 simulierte Partien vorher und nachher identische Ergebnisse. Die Simulationsergebnisse sind im Git-Projektarchiv dokumentiert, die Programme wurden nicht archiviert.
 
-Anfang Dezember spielten außerdem drei KI-Agenten das Spiel in den Rollen Neuling, spielerfahrene Person und Logikprüfung durch. Ihre Hinweise führten unter anderem zu klareren Texten und einer Warnung bei knappen Zielwerten. Einen Test mit Menschen ersetzen sie nicht.
+Anfang Dezember spielten außerdem drei KI-Agenten das Spiel in den Rollen Neuling, spielerfahrene Person und Logikprüfung durch. Weil sie wie der Code auf Claude beruhen, ersetzen sie keinen unabhängigen Test mit Menschen.
 
 Ob die Regeln die Wirklichkeit treffen, belegt keines dieser Verfahren. Automatisierte Tests einzelner Funktionen (Unit-Tests), eine Prüfung mit Bildschirmleseprogrammen und ein Test mit der Zielgruppe stehen noch aus.
 
 4.8 Einsatz von KI-Werkzeugen
 
-Bei dieser Arbeit wurden drei KI-Werkzeuge eingesetzt. Claude (Anthropic) wurde für die Recherche, das Schreiben von Texten, die Programmierung, die Simulationen sowie für Diagramme, Tabellen und Bildschirmfotos genutzt. Welche Änderungen am Code mit Claude entstanden sind, weist das Git-Projektarchiv aus. Abbildungen und Tabellen sind in der Beschriftung gekennzeichnet, die Bildschirmfotos zeigen das tatsächliche Spiel. Gemini (Google) diente der Suche nach Literatur und Copilot (Microsoft) der sprachlichen Verbesserung, etwa bei Grammatik und Synonymen.
+Bei dieser Arbeit wurden drei KI-Werkzeuge eingesetzt. Claude (Anthropic) wurde für die Recherche, das Schreiben von Texten, die Programmierung, die Simulationen sowie für Diagramme, Tabellen und Bildschirmfotos genutzt. Der Code entstand überwiegend mit Claude, wie das Git-Projektarchiv ausweist. Abbildungen und Tabellen sind in der Beschriftung gekennzeichnet, die Bildschirmfotos zeigen das tatsächliche Spiel. Gemini (Google) diente der Suche nach Literatur und Copilot (Microsoft) der sprachlichen Verbesserung, etwa bei Grammatik und Synonymen.
 
 Die Entscheidungen über die Gestaltung der Lernanwendung wurden eigenständig getroffen. Dazu zählen die Spielidee, der Spielablauf, die Regeln und die Bewertungslogik, die Auswahl der Maßnahmen und Lerninhalte sowie die visuelle Gestaltung. Vorschläge der Werkzeuge wurden geprüft und bei Bedarf überarbeitet oder verworfen, Zahlenwerte zusätzlich im Spiel getestet.
 
@@ -572,38 +573,41 @@ Tabelle 11: Abgleich der Umsetzung mit den Anforderungen (eigene Darstellung, g
 Nr.	Umsetzung	Bewertung	Abschnitt
 A1	sechs Kennzahlen in drei Säulen mit Zielwerten	erfüllt	3.3.1
 A2	Rundenscore zu 60 % aus der schwächsten Säule, keine Zusatzpunkte über dem Kurs, Grenzen in Spielinfo und Quiz erklärt	teilweise erfüllt: Ausgleich beim Ziel ausgeschlossen, im Score nur begrenzt	3.5.1, 3.5.2
-A3	Strandmüll startet nahe dem Median des OSPAR-Gebiets, Ziel ist der EU-Schwellenwert	teilweise erfüllt: Startwert über dem Median der Region, übrige Kennzahlen sind Indexwerte	3.3.1, 3.3.2
-A4	Richtwerte mit Verzögerung, Müll als Bestand und Fluss, wachsende Erwärmung, Nebenwirkungen der Maßnahmen	in der Gestaltung erfüllt, Meeresschutz belastet die Wirtschaft aber kaum; Wirkung nicht empirisch geprüft	3.3, 3.4
-A5	Akzeptanz als Kennzahl, Sperre für einschränkende Maßnahmen, drei Personen, Kooperation und Umstiegshilfe	erfüllt	3.4, 3.6.1
-A6	Abwägung als Kernhandlung, Wissen zählt 20 %	erfüllt	3.5.2, 3.6.2
-A7	drei Level, Rundenbericht mit Ursachen, Kegelrobbe, Kompetenzprofil	in der Gestaltung erfüllt, Budget am Ende aber nicht mehr knapp; Wirkung nicht empirisch geprüft	3.2, 3.5.3, 3.6
+A3	Strandmüll startet nahe dem Median des OSPAR-Gebiets, Ziel ist der EU-Schwellenwert	teilweise erfüllt: Startwert über dem Median der Region und kein Gleichgewicht des Modells, übrige Kennzahlen Indexwerte	3.3.1, 3.3.2
+A4	Richtwerte mit Verzögerung, Müll als Bestand und Fluss, wachsende Erwärmung, Nebenwirkungen der Maßnahmen	teilweise erfüllt: Bestand und Verzögerung abgebildet, Zielkonflikte lassen sich aber umgehen	3.3, 3.4
+A5	Akzeptanz als Kennzahl, Sperre für einschränkende Maßnahmen, drei Personen, Kooperation und Umstiegshilfe	teilweise erfüllt: Anliegen der Personen sind nur Hinweise, Ziel auch ohne Bürgerdialog und Kooperation erreichbar	3.4, 3.6.1
+A6	Müllmodell und Maßnahmenwahl als Kernhandlung, Wissen zählt 20 %	erfüllt	3.5.2, 3.6.2
+A7	drei Level, Rundenbericht mit Ursachen, Kegelrobbe, Rangliste nur außerhalb der Runden	in der Gestaltung erfüllt, Budget am Ende aber nicht mehr knapp; Wirkung nicht empirisch geprüft	3.2, 3.5.3, 3.6
 A8	drei Entscheidungen pro Runde, kurze Texte, reduzierte Oberfläche	teilweise erfüllt: viele Regeln im Hintergrund	3.2, 3.8.2
 A9	Quellen bei Infopunkten, Fakten und fast allen Faktenfragen im Quiz, Fenster „Quellen“	teilweise erfüllt: Sollkurs nur rückblickend, Wirkungen erst nach der Entscheidung sichtbar	3.6.2, 3.8.2
 A10	Browser ohne Installation, Einführung, Hinweise in Runde 1, Reflexionsfragen für eine Nachbesprechung	teilweise erfüllt: Spieldauer nicht erhoben, Begleitmaterial fehlt, Spielinhalte nur auf Deutsch	3.2, 3.6.1, 3.6.3, 4.1, 4.5
-Die Anforderungen A1 und A4 bis A7 sind umgesetzt. Bei A4 und A7 gilt das allerdings nur für die Gestaltung: Ob die Spielhandlung systemisches Denken tatsächlich fördert und die Rückmeldung motiviert, bleibt ohne Erprobung offen. Besonders der Unterschied zwischen Bestand und Eintrag des Mülls ist als Regel im Spiel verankert. Wer nur aufräumt, sieht den Strand nach wenigen Runden wieder vermüllt (Abbildung 8), und auch die Meeresgesundheit bleibt dann kaum über dem Niveau eines Spiels ohne Maßnahmen (Abbildung 18). Von den dort gezeigten Testpartien hebt nur „Ursachen zuerst“ sie über den Zielwert.
+Vollständig umgesetzt sind A1 und A6, in der Gestaltung auch A7. Besonders der Unterschied zwischen Bestand und Eintrag des Mülls ist als Regel im Spiel verankert. Wer nur aufräumt, sieht den Strand nach wenigen Runden wieder vermüllt (Abbildung 8), und auch die Meeresgesundheit bleibt dann kaum über dem Niveau eines Spiels ohne Maßnahmen (Abbildung 18). Von den dort gezeigten Testpartien hebt nur „Ursachen zuerst“ sie über den Zielwert.
 
 [Abbildung 18: Meeresgesundheit in drei Testpartien im Vergleich zum Sollkurs, Achse ab 45 % (Quelle: eigene Darstellung mit dem Simulationsmodell des Spiels, generiert mit KI)]
 
-Ob das Spiel auch den Konflikt zwischen den Säulen abbildet, zeigen zwei weitere Testpartien, die in jeder Runde nur die erste verfügbare Maßnahme einer einzigen Säule umsetzen (Tabelle 12). „Nur Ökonomie“ hebt die Wirtschaft auf 74 %, während die Meeresgesundheit auf 47 % sinkt, und kommt mit rund 26 Punkten nicht über ein Spiel ohne Maßnahmen hinaus. „Nur Ökologie“ hebt die Meeresgesundheit auf 83 %, verfehlt das Ziel aber ebenfalls, vor allem weil die Akzeptanz auf 46 % fällt. Der Wirtschaft schadet Meeresschutz im Modell dagegen kaum. Nur „Ursachen zuerst“ erreicht das Ziel, mit zwölf Maßnahmen aus allen drei Säulen.
+Ob das Spiel auch den Konflikt zwischen den Säulen abbildet, zeigen zwei weitere Testpartien, die in jeder Runde nur die erste verfügbare Maßnahme einer einzigen Säule umsetzen (Tabelle 12). „Nur Ökonomie“ hebt die Wirtschaft auf 74 %, während die Meeresgesundheit auf 47 % sinkt, und kommt mit rund 26 Punkten nicht über ein Spiel ohne Maßnahmen hinaus. „Nur Ökologie“ hebt die Meeresgesundheit auf 83 %, verfehlt das Ziel aber ebenfalls, weil die Akzeptanz auf 46 % fällt und die Wirtschaft bei 53 % stehen bleibt. Im Score liegt sie sogar hinter „Nur Aufräumen“, weil die schwächste Säule am meisten zählt.
 
-Tabelle 12: Ergebnisse der fünf Testpartien: Strandmüll im Schnitt der Zielrunden, Meeresgesundheit (Meer), Wirtschaft und Akzeptanz nach Runde 12, Nachhaltigkeitsscore (eigene Darstellung, generiert mit KI)
+Auch ohne Maßnahmen endet die Wirtschaft allerdings bei nur 52 %, Meeresschutz schadet ihr im Modell also kaum. Vor allem aber lässt sich der Konflikt umgehen: Zehn der 25 Maßnahmen kosten nur Geld, und eine Testpartie mit neun von ihnen erreicht das Ziel mit 100 Punkten, ohne Bürgerdialog und Kooperation und mit mehr Punkten als „Ursachen zuerst“. Das ist die größte inhaltliche Schwäche des Modells.
+
+Tabelle 12: Ergebnisse der sechs Testpartien: Strandmüll im Schnitt der Zielrunden, Meeresgesundheit (Meer), Wirtschaft und Akzeptanz nach Runde 12, Nachhaltigkeitsscore (eigene Darstellung, generiert mit KI)
 Testpartie	Strandmüll	Meer	Wirtschaft	Akzeptanz	Score	Ziel
 Keine Maßnahmen	86 Teile	54 %	52 %	53 %	26	nein
 Nur Aufräumen	45 Teile	55 %	54 %	58 %	41	nein
 Nur Ökonomie	89 Teile	47 %	74 %	56 %	26	nein
 Nur Ökologie	19 Teile	83 %	53 %	46 %	31	nein
 Ursachen zuerst	14 Teile	78 %	60 %	65 %	97	ja
-Die zweite Leitfrage lässt sich damit in weiten Teilen beantworten. Zielkonflikte lassen sich in eine Spielmechanik übersetzen, wenn die meisten Maßnahmen, oft zeitversetzt, mehrere Kennzahlen verändern und die Bewertung den Ausgleich über eine starke Säule begrenzt. Fachlich belegt sind vor allem Start- und Zielwert des Strandmülls (A3) und das Prinzip, dass einmaliges Aufräumen den Bestand nicht dauerhaft senkt, solange der Eintrag gleich bleibt. Die übrigen Zusammenhänge und alle Wirkungsstärken sind begründete Vereinfachungen (vgl. Abschnitt 5.2).
+Nur ohne Nachteile	16 Teile	78 %	63 %	68 %	100	ja
+Die zweite Leitfrage lässt sich damit nur zum Teil beantworten. Zielkonflikte lassen sich in eine Spielmechanik übersetzen, wenn Maßnahmen, oft zeitversetzt, mehrere Kennzahlen verändern und die Bewertung den Ausgleich über eine starke Säule begrenzt. Damit sie zwingend werden, dürfte es aber keine Maßnahmen ohne Nachteil geben. Fachlich belegt sind vor allem Start- und Zielwert des Strandmülls (A3) und das Prinzip, dass einmaliges Aufräumen den Bestand nicht dauerhaft senkt, solange der Eintrag gleich bleibt. Die übrigen Zusammenhänge und alle Wirkungsstärken sind begründete Vereinfachungen (vgl. Abschnitt 5.2).
 
-Fünf Anforderungen sind nur teilweise erfüllt. Bei A2 schließt das Nachhaltigkeitsziel einen Ausgleich aus, weil alle Zielwerte zugleich erreicht sein müssen, der Score begrenzt ihn nur. Eine harte ökologische Grenze auch im Score wäre im Sinne von Ott und Döring (2008, S. 145 ff.) fachlich konsequenter, würde aber frühe Fehler hart bestrafen und dem Gedanken der Einarbeitung widersprechen. Bei A3 beruht nur der Strandmüll auf einer realen Messgröße, und auch sein Startwert liegt über dem Median der Region (vgl. Abschnitt 3.3.1). Die übrigen Kennzahlen sind reine Indexwerte.
+Sieben Anforderungen sind nur teilweise erfüllt. Bei A4 lassen sich die Konflikte umgehen, bei A5 ist Beteiligung nicht zwingend. Das betrifft auch das zweite und vierte Lernziel (Tabelle 4). Bei A2 schließt das Nachhaltigkeitsziel einen Ausgleich aus, weil alle Zielwerte zugleich erreicht sein müssen, der Score begrenzt ihn nur. Eine harte ökologische Grenze auch im Score wäre im Sinne von Ott und Döring (2008, S. 145 ff.) fachlich konsequenter, würde aber frühe Fehler hart bestrafen und dem Gedanken der Einarbeitung widersprechen. Bei A3 beruht nur der Strandmüll auf einer realen Messgröße, und auch sein Startwert liegt über dem Median der Region (vgl. Abschnitt 3.3.1). Die übrigen Kennzahlen sind reine Indexwerte.
 
-A8 und A9 stehen in einem Zielkonflikt. Die Oberfläche hält zwar die Zahl der Entscheidungen gering, im Hintergrund wirken aber viele Regeln. Zudem sind die Quellen offengelegt, die Rechenregeln aber nur teilweise, denn der Sollkurs wird nur rückblickend gezeigt, und die Wirkungen einer Maßnahme werden erst nach der Entscheidung sichtbar. Ballin (2015, S. 103) fordert dagegen, dass Einzelplanspiele die Wirkungszusammenhänge erkennbar machen. Gemessen daran ist das die größte Schwäche der Umsetzung. Sie betrifft auch das zweite Lernziel: Wer die Wirkungen noch nicht kennt, kann beim ersten Spielen nur begrenzt begründet abwägen. Der Versuch, sie schon auf den Maßnahmenkarten zu zeigen, machte das Spiel in den eigenen Testrunden jedoch unübersichtlich (vgl. Abschnitt 3.8.2).
+A8 und A9 stehen in einem Zielkonflikt. Die Oberfläche hält zwar die Zahl der Entscheidungen gering, im Hintergrund wirken aber viele Regeln. Zudem sind die Quellen offengelegt, die Rechenregeln aber nur teilweise, denn der Sollkurs wird nur rückblickend gezeigt, und die Wirkungen einer Maßnahme werden erst nach der Entscheidung sichtbar. Ballin (2015, S. 103) fordert dagegen, dass Einzelplanspiele die Wirkungszusammenhänge erkennbar machen. Gemessen daran ist das eine deutliche Schwäche: Wer die Wirkungen noch nicht kennt, kann beim ersten Spielen nur begrenzt begründet abwägen. Der Versuch, sie schon auf den Maßnahmenkarten zu zeigen, machte das Spiel in den eigenen Testrunden jedoch unübersichtlich (vgl. Abschnitt 3.8.2).
 
 Bei A10 fehlt noch Material für Lehrveranstaltungen. Bislang gibt es dafür nur die Reflexionsfragen, und die Spieldauer ist nicht erhoben.
 
 5.2 Grenzen
 
-Grenzen setzt zunächst das Modell. Sterman (2002, S. 521 und 525) erinnert daran, dass alle Modelle falsch sind und Validierung deshalb Nützlichkeit für einen Zweck bedeutet, nicht Wahrheit. So zeigt auch dieses Modell nur die Richtung von Wirkungen, nicht deren genaue Größe. Ein Pfand halbiert im Spiel den Mülleintrag von Strandbesuchern und aus Flüssen, obwohl die reale Wirkung von Ausgestaltung und Verhalten abhängt. Sammelquoten für Getränkeflaschen und die Abfallabgabe im Hafen sind zudem auf EU-Ebene bereits geregelt (vgl. Abschnitt 2.2.3). Auch die soziale Säule ist stark verkürzt. Sie besteht nur aus der Akzeptanz, während Fragen der Verteilung, der Arbeitsbedingungen oder der Teilhabe im Modell fehlen.
+Grenzen setzt zunächst das Modell. Sterman (2002, S. 521 und 525) erinnert daran, dass alle Modelle falsch sind und Validierung deshalb Nützlichkeit für einen Zweck bedeutet, nicht Wahrheit. So zeigt auch dieses Modell nur die Richtung von Wirkungen, nicht deren genaue Größe. Ein Pfand halbiert im Spiel den Mülleintrag von Strandbesuchern und aus Flüssen, obwohl die reale Wirkung von Ausgestaltung und Verhalten abhängt. Über Pfand, Hafenabgaben, Fangquoten und Windparks wird in Wirklichkeit zudem nicht vor Ort entschieden, sondern auf Ebene von EU, Bund und Ländern. Die soziale Säule besteht nur aus der Akzeptanz. Verteilung und Arbeitsbedingungen fehlen im Modell.
 
 Hinzu kommt, dass die Zahlenwerte nach Spielbarkeit abgestimmt sind und das Spielerlebnis empfindlich auf einzelne Werte reagiert (vgl. Abschnitt 3.8.3). Ohne Maßnahmen sinkt der Strandmüll bis Runde 8 von 250 auf 86 Teile, während die realen Zählungen für die Größere Nordsee nur einen leicht fallenden Trend zeigen (vgl. OSPAR 2023). Ein stabiler Bestand von 250 Teilen würde nach Gleichung (1) einen Eintrag von 125 statt 43 Teilen erfordern. Der Eintrag ist deshalb eine Spielgröße und kein Messwert, und das Modell legt nicht fest, welcher Zeitspanne eine Runde entspricht.
 
@@ -611,11 +615,11 @@ Solche Vereinfachungen sind heikel, denn die Regeln eines Spiels sind immer auch
 
 Auch die Bewertung hat Grenzen. Spielende können lernen, die Punktzahl zu optimieren, ohne die Zusammenhänge zu verstehen. Score und Ziel können zudem auseinanderfallen, weil der Score den Weg bewertet und das Ziel nur den Zustand der letzten drei Runden. So käme „Ursachen zuerst“ ohne die Aufräumaktion auf 93 Punkte und würde das Ziel trotzdem verfehlen. Weil das Angebot jeder Runde feststeht, lässt sich außerdem beim zweiten Spielen ein bekannter Weg nachspielen.
 
-Wer gut spielt, hat am Ende zudem mehr Geld, als nötig ist. In der Testpartie „Ursachen zuerst“ wächst das Budget von rund 6.600 € in Runde 9 auf rund 15.800 € am Ende. Weil Meeresschutz die Wirtschaft zudem kaum belastet (vgl. Abschnitt 5.1), verliert die Abwägung am Ende an Schärfe. Auch die Rangliste birgt Risiken, denn sie fördert den sozialen Vergleich, den Hanus und Fox (2015) kritisch sehen.
+Wer gut spielt, hat zuletzt mehr Geld als nötig. In der Testpartie „Ursachen zuerst“ wächst das Budget von rund 6.600 € in Runde 9 auf rund 15.800 € am Ende. Die Abwägung verliert dadurch weiter an Schärfe. Auch die Rangliste birgt Risiken, denn bei Hanus und Fox (2015) sank die Motivation mit Abzeichen und Rangliste.
 
 Didaktisch ist das Spiel auf das Einzelspiel beschränkt. Lernspiele sind jedoch in Kombination mit anderen Methoden wirksamer (vgl. Wouters et al. 2013), und Planspiele wirken nach Blötz et al. (2015, S. 27) meist nur mit pädagogischer Begleitung. Die Reflexionsfragen am Ende ersetzen keine Nachbesprechung, in der Studierende ihre Strategien vergleichen. Zudem bleibt die Lücke zwischen Wissen und Handeln (vgl. Kollmuss & Agyeman 2002, S. 241 f.).
 
-Schließlich ist auch die Arbeit selbst begrenzt. Die Gestaltung ist theoretisch begründet und in Testrunden und Simulationen erprobt, aber nicht an der Zielgruppe überprüft. Die Arbeit kann deshalb nur zeigen, dass die Anwendung drei der zehn Anforderungen erfüllt, zwei in der Gestaltung und fünf teilweise. Damit ist auch die dritte Leitfrage beantwortet, Abschnitt 6.1 fasst die Stärken und Schwächen zusammen.
+Schließlich ist auch die Arbeit selbst begrenzt. Die Gestaltung ist theoretisch begründet und in Testrunden und Simulationen erprobt, aber nicht an der Zielgruppe überprüft. Die Arbeit kann deshalb nur zeigen, dass die Anwendung zwei der zehn Anforderungen erfüllt, eine in der Gestaltung und sieben teilweise. Abschnitt 6.1 fasst Stärken und Schwächen zusammen.
 
 6 Fazit und Ausblick
 
@@ -625,9 +629,9 @@ Ziel der Studienarbeit war die Entwicklung einer spielerischen digitalen Lernanw
 
 Leitfrage 1 fragte nach den Anforderungen, die sich aus der Literatur ergeben. Die Antwort gibt Tabelle 3 mit zehn Anforderungen. Im Kern verlangen sie, Nachhaltigkeit über messbare Kennzahlen in allen drei Säulen abzubilden, ökologische Defizite nicht durch Erfolge in anderen Säulen ausgleichen zu lassen, Verzögerungen und den Unterschied zwischen Bestand und Eintrag erfahrbar zu machen, Betroffene einzubinden und den Lerninhalt in die Kernmechanik zu legen.
 
-Die Antwort auf Leitfrage 2 hat zwei Teile. Die meisten Maßnahmen müssen, oft zeitversetzt, mehrere Kennzahlen verändern, und die schwächste Säule muss in der Bewertung mehr zählen als der Durchschnitt. Dass Vorbeugen wirksamer ist als Aufräumen und Meeresschutz Akzeptanz braucht, steckt durch das Müllmodell und die Akzeptanzsperre in den Regeln und nicht nur in den Texten. Die meisten Zusammenhänge bleiben allerdings begründete Vereinfachungen (vgl. Abschnitt 5.1). Der Weg zum Endstand hat außerdem gezeigt, dass ein solches Modell erst nach mehreren Durchgängen aus Testen, Simulieren und Neuskalieren spielbar wird.
+Die Antwort auf Leitfrage 2 hat zwei Teile. Die Maßnahmen müssen, oft zeitversetzt, mehrere Kennzahlen verändern, und die schwächste Säule muss in der Bewertung mehr zählen als der Durchschnitt. Dass Vorbeugen wirksamer ist als Aufräumen und Meeresschutz Akzeptanz braucht, steckt durch das Müllmodell und die Akzeptanzsperre in den Regeln und nicht nur in den Texten. Zwingend sind die Konflikte im Endstand allerdings nicht, weil das Ziel auch ohne sie erreichbar ist (vgl. Abschnitt 5.1). Der Weg zum Endstand hat außerdem gezeigt, dass ein solches Modell erst nach mehreren Durchgängen aus Testen, Simulieren und Neuskalieren spielbar wird.
 
-Leitfrage 3 galt den Stärken und Grenzen. Stark ist die Anwendung darin, dass die Spielhandlung den Inhalt trägt und die Quellen offenliegen. Ihre wichtigsten Schwächen sind, dass das Modell stark vereinfacht, dass die Wirkungen vor der Entscheidung nicht sichtbar sind, dass Meeresschutz die Wirtschaft nur wenig belastet und dass eine harte ökologische Grenze im Score fehlt (vgl. Abschnitte 5.1 und 5.2). Ob das Spiel das Verständnis der Spielenden tatsächlich verbessert, kann die Arbeit nicht zeigen.
+Leitfrage 3 galt den Stärken und Grenzen. Stark ist die Anwendung darin, dass das Müllmodell den Inhalt trägt und die Quellen offenliegen. Ihre wichtigsten Schwächen sind, dass das Modell stark vereinfacht, dass die Wirkungen vor der Entscheidung nicht sichtbar sind, dass sich Zielkonflikte umgehen lassen und dass eine harte ökologische Grenze im Score fehlt (vgl. Abschnitte 5.1 und 5.2). Ob das Spiel das Verständnis der Spielenden tatsächlich verbessert, kann die Arbeit nicht zeigen.
 
 6.2 Ausblick
 
@@ -635,7 +639,7 @@ Der wichtigste nächste Schritt ist eine empirische Evaluation mit Studierenden.
 
 Für Lehrbeauftragte wäre Begleitmaterial sinnvoll, etwa ein Ablauf für eine Nachbesprechung, der sich an den sechs Phasen im Sammelband von Blötz (2015a, S. 233–236) orientiert und die Reflexionsfragen des Spiels aufgreift. Technisch sollten die Schriftarten lokal eingebunden und das Modell durch Unit-Tests abgesichert werden.
 
-Inhaltlich ließen sich die im Projektarchiv gesicherten Rundenereignisse wieder einbauen. Eine Algenblüte etwa, die schwächer ausfällt, wenn vorher das Abwasser-Einleitverbot umgesetzt wurde, würde vorausschauendes Handeln sichtbar belohnen. Denkbar sind außerdem eine vollständige Übersetzung der Spielinhalte, eine optionale Anzeige der Wirkungen vor der Wahl und zusätzliche Regionen, etwa an der Ostsee. Der Zielkonflikt würde schärfer, wenn Schutzmaßnahmen die Wirtschaft stärker belasteten und das Budget bis zum Ende knapp bliebe. An der Grundidee würde all das nichts ändern: Wer im Spiel nur aufräumt, kommt nicht ans Ziel.
+Inhaltlich ließen sich die im Projektarchiv gesicherten Rundenereignisse wieder einbauen. Eine Algenblüte etwa, die schwächer ausfällt, wenn vorher das Abwasser-Einleitverbot umgesetzt wurde, würde vorausschauendes Handeln sichtbar belohnen. Denkbar sind außerdem eine vollständige Übersetzung der Spielinhalte, eine optionale Anzeige der Wirkungen vor der Wahl und zusätzliche Regionen, etwa an der Ostsee. Vor allem sollte jede Maßnahme einen spürbaren Nachteil bekommen und das Budget bis zum Ende knapp bleiben, damit sich Zielkonflikte nicht mehr umgehen lassen. An der Grundidee würde all das nichts ändern: Wer im Spiel nur aufräumt, kommt nicht ans Ziel.
 
 Literaturverzeichnis
 
@@ -643,9 +647,9 @@ Abspoel, L. et al. (2021) ‘Communicating Maritime Spatial Planning: The MS
 
 Abt, C. C. (1970) Serious Games. New York: Viking Press.
 
-Ahmad-Kamil, E. I., Syed Zakaria, S. Z. und Othman, M. (2022) ‘What Teachers Should Know for Effective Marine Litter Education: A Scoping Review’, Sustainability, 14(7), 4308. doi:10.3390/su14074308. Online verfügbar unter: https://www.mdpi.com/2071-1050/14/7/4308 (Zugriff: 23.12.2026).
+Ahmad-Kamil, E. I., Syed Zakaria, S. Z. und Othman, M. (2022) ‘What Teachers Should Know for Effective Marine Litter Education: A Scoping Review’, Sustainability, 14(7), 4308. doi:10.3390/su14074308.
 
-Arboleya-García, E. und Miralles, L. (2022) ‘“The Game of the Sea”: An Interdisciplinary Educational Board Game on the Marine Environment and Ocean Awareness for Primary and Secondary Students’, Education Sciences, 12(1), 57. doi:10.3390/educsci12010057. Online verfügbar unter: https://www.mdpi.com/2227-7102/12/1/57 (Zugriff: 23.12.2026).
+Arboleya-García, E. und Miralles, L. (2022) ‘“The Game of the Sea”: An Interdisciplinary Educational Board Game on the Marine Environment and Ocean Awareness for Primary and Secondary Students’, Education Sciences, 12(1), 57. doi:10.3390/educsci12010057.
 
 Arnab, S. et al. (2015) ‘Mapping learning and game mechanics for serious games analysis’, British Journal of Educational Technology, 46(2), S. 391–411. doi:10.1111/bjet.12113.
 
@@ -659,7 +663,7 @@ Blötz, U., Ballin, D. und Gust, M. (2015) ‘Planspiele im Vergleich zu and
 
 Bogost, I. (2007) Persuasive Games: The Expressive Power of Videogames. Cambridge, MA: MIT Press.
 
-Boncu, Ș., Candel, O.-S. und Popa, N. L. (2022) ‘Gameful Green: A Systematic Review on the Use of Serious Computer Games and Gamified Mobile Apps to Foster Pro-Environmental Information, Attitudes and Behaviors’, Sustainability, 14(16), 10400. doi:10.3390/su141610400. Online verfügbar unter: https://www.mdpi.com/2071-1050/14/16/10400 (Zugriff: 23.12.2026).
+Boncu, Ș., Candel, O.-S. und Popa, N. L. (2022) ‘Gameful Green: A Systematic Review on the Use of Serious Computer Games and Gamified Mobile Apps to Foster Pro-Environmental Information, Attitudes and Behaviors’, Sustainability, 14(16), 10400. doi:10.3390/su141610400.
 
 Borrelle, S. B. et al. (2020) ‘Predicted growth in plastic waste exceeds efforts to mitigate plastic pollution’, Science, 369(6510), S. 1515–1518. doi:10.1126/science.aba3656.
 
@@ -670,6 +674,8 @@ Brundiers, K. et al. (2021) ‘Key competencies in sustainability in higher 
 Carlowitz, H. C. von (1713) Sylvicultura oeconomica, oder haußwirthliche Nachricht und Naturmäßige Anweisung zur wilden Baum-Zucht. Leipzig: Johann Friedrich Braun.
 
 Cava, F. et al. (2005) Science Content and Standards for Ocean Literacy: A Report on Ocean Literacy. o. O.
+
+CBD (2022) Decision 15/4: Kunming-Montreal Global Biodiversity Framework. CBD/COP/DEC/15/4. Montreal: Convention on Biological Diversity.
 
 Clark, D. B., Tanner-Smith, E. E. und Killingsworth, S. S. (2016) ‘Digital Games, Design, and Learning: A Systematic Review and Meta-Analysis’, Review of Educational Research, 86(1), S. 79–122. doi:10.3102/0034654315582065.
 
@@ -749,7 +755,7 @@ ISO (2020) ISO 9241-110:2020 Ergonomics of human-system interaction – Part 
 
 Jambeck, J. R. et al. (2015) ‘Plastic waste inputs from land into the ocean’, Science, 347(6223), S. 768–771. doi:10.1126/science.1260352.
 
-Kerres, M. (2018) Mediendidaktik: Konzeption und Entwicklung digitaler Lernangebote. 5. Aufl. Berlin/Boston: De Gruyter Oldenbourg.
+Kitzmann, N. et al. (Hrsg.) (2025) Planetary Health Check 2025: A Scientific Assessment of the State of the Planet. Potsdam: Potsdam-Institut für Klimafolgenforschung (PIK). doi:10.48485/pik.2025.017.
 
 KMK und BMZ (Hrsg.) (2016) Orientierungsrahmen für den Lernbereich Globale Entwicklung im Rahmen einer Bildung für nachhaltige Entwicklung. Zusammengestellt und bearbeitet von J.-R. Schreiber und H. Siege. 2., aktualisierte und erweiterte Aufl. Bonn: Engagement Global.
 
@@ -827,7 +833,7 @@ Sweller, J. (1988) ‘Cognitive Load During Problem Solving: Effects on Learni
 
 Sweller, J., Ayres, P. und Kalyuga, S. (2011) Cognitive Load Theory. New York: Springer.
 
-Torralba-Burrial, A. und Dopico, E. (2023) ‘Promoting the Sustainability of Artisanal Fishing through Environmental Education with Game-Based Learning’, Sustainability, 15(17), 12905. doi:10.3390/su151712905. Online verfügbar unter: https://www.mdpi.com/2071-1050/15/17/12905 (Zugriff: 23.12.2026).
+Torralba-Burrial, A. und Dopico, E. (2023) ‘Promoting the Sustainability of Artisanal Fishing through Environmental Education with Game-Based Learning’, Sustainability, 15(17), 12905. doi:10.3390/su151712905.
 
 Umweltbundesamt (2024) Flusseinträge und direkte Einträge in die Nordsee. Dessau-Roßlau: Umweltbundesamt, zuletzt aktualisiert am 15.11.2024. Online verfügbar unter: https://www.umweltbundesamt.de/daten/wasser/nordsee/flusseintraege-direkte-eintraege-in-die-nordsee (Zugriff: 25.12.2026).
 
@@ -840,6 +846,8 @@ UNESCO (o. J.) The Wadden Sea. World Heritage List, Nr. 1314. Paris: UNESCO W
 Unger, T., Goossens, J. und Becker, L. (2015) ‘Digitale Serious Games’, in Blötz, U. (Hrsg.) Planspiele und Serious Games in der beruflichen Bildung: Auswahl, Konzepte, Lernarrangements, Erfahrungen. 5., überarb. Aufl. Bielefeld: W. Bertelsmann, S. 157–179.
 
 United Nations (2015) Transforming our world: the 2030 Agenda for Sustainable Development. Resolution der Generalversammlung A/RES/70/1. New York: United Nations.
+
+Vester, F. (o. J.) ecopolicy: Das kybernetische Strategiespiel. Online verfügbar unter: https://frederic-vester.de/eng/ecopolicy (Zugriff: 28.12.2026).
 
 W3C (2023) Web Content Accessibility Guidelines (WCAG) 2.2. W3C Recommendation vom 05.10.2023, aktualisiert am 12.12.2024. Online verfügbar unter: https://www.w3.org/TR/WCAG22/ (Zugriff: 25.12.2026).
 
@@ -860,10 +868,97 @@ Die Leitlinien des Studienbereichs Technik verlangen, den Einsatz von KI-Werkzeu
 Tabelle 13: Übersicht über die verwendeten KI-basierten Werkzeuge (eigene Darstellung, generiert mit KI)
 Werkzeug	Verwendung	Betroffene Teile
 Claude (Anthropic)	Recherche zu Fachthemen und Quellen	Kapitel 1 bis 6
-Claude (Anthropic)	Schreiben und Überarbeiten von Texten	Kapitel 1 bis 6, Texte im Spiel
+Claude (Anthropic)	Schreiben und Überarbeiten von Texten	Kapitel 1 bis 6, Anhang, Texte im Spiel
 Claude (Anthropic)	Programmierung der Lernanwendung in HTML, CSS und JavaScript einschließlich der gezeichneten Grafiken, Fehlersuche und Strukturierung des Codes	Lernanwendung „Ocean Balance“, Kapitel 4
-Claude (Anthropic)	Automatisierte Simulationen und Testpartien, um Fehler zu finden und die Skalierung anzupassen	Abschnitte 3.3.2, 3.5.2, 3.8.3, 4.7, 5.1 und 5.2
+Claude (Anthropic)	Automatisierte Simulationen und Testpartien, um Fehler zu finden und die Skalierung anzupassen	Abschnitte 3.3.2, 3.5.2, 3.8.3, 4.7, 5.1, 5.2 und Anhang
 Claude (Anthropic)	Prüfung des Spiels durch KI-Agenten in den Rollen Neuling, spielerfahrene Person und Logikprüfung	Abschnitte 1.3 und 4.7
 Claude (Anthropic)	Erstellung von Diagrammen, Tabellen und Bildschirmfotos des Spiels	in der Beschriftung gekennzeichnete Abbildungen und Tabellen
 Copilot (Microsoft)	Sprachliche Verbesserung von Texten: Grammatik und Suche nach Synonymen	Texte der Arbeit
 Gemini (Google)	Suche nach Literatur	Literatur der Arbeit
+
+Anhang: Simulationsmodell und Testpartien
+
+Mit den folgenden Regeln und Spielplänen lässt sich Tabelle 12 nachrechnen. Alle Werte stammen aus dem Quellcode des Endstands.
+
+A.1 Richtwerte der Kennzahlen
+
+B ist der Strandmüll in Teilen pro 100 m, E der Mülleintrag in Teilen pro Runde, M Meeresgesundheit, V Artenvielfalt, T Tourismus, W Wirtschaft und Z Akzeptanz in Prozent, k die Runde, s die Sauberkeit des Strandes und F die Fischereibelastung. Δ steht für die Summe der Maßnahmenwirkungen auf die jeweilige Größe, f für das Produkt der Maßnahmenfaktoren einer Müllquelle. Der Stern kennzeichnet den Richtwert. Auf der rechten Seite stehen für M, T und W die Werte der Vorrunde, für B und E die neuen Werte der Runde.
+
+    E = 15 · (0,3 + 0,7 · T / 60) · f(Strand) + 12,5 · f(Meer) + 15,5 · f(Land)    (3)
+
+    s = (250 − B) / 230, begrenzt auf 0 bis 1    (4)
+
+    M* = 100 − Müll − Wasser − F − Erwärmung    (5)
+
+    Müll = 22 · min(1; E / 43) + 8 · min(1; B / 250)    (6)
+
+    Wasser = 7 + 0,15 · max(0; T − 60) + 0,15 · max(0; W − 58) + Δ    (7)
+
+    F = 6 + Δ, Erwärmung = 3 + 0,5 · max(0; k − 3) + Δ    (8)
+
+    V* = M − 0,5 · F + Δ    (9)
+
+    T* = 48 + 15 · s + 0,3 · (M − 45) + Δ    (10)
+
+    W* = 48 + 0,35 · (T − 50) + Δ    (11)
+
+    Z* = 44 + 0,4 · (W − 50) + 10 · s − 0,5 · max(0; T − 72) + Δ    (12)
+
+Jede Kennzahl nähert sich ihrem Richtwert nach Gleichung (2). Der Eintrag je Quelle wird auf eine Nachkommastelle gerundet, Belastungen und Richtwerte auf ganze Punkte. Belastungen sind nie negativ, Richtwerte liegen zwischen 0 und 100. Der Strandmüll geht mit 100 · ln(250 / B) / ln(250 / 19) Punkten in den Score ein, begrenzt auf 0 bis 100. Die Einnahmen einer Runde betragen 1.200 € + 0,65 € · T · W mit den neuen Werten, zuzüglich Förderungen und Zusatzeinnahmen und abzüglich laufender Kosten.
+
+A.2 Wirkungen der Maßnahmen
+
+Tabelle A1: Alle Maßnahmen mit Preis ab Runde 4 (vorher 80 %) und Wirkungen; „ab 2“: zwei Runden nach dem Beschluss, „für 2“: zwei Runden lang (eigene Darstellung, generiert mit KI)
+Maßnahme	Preis in €	laufend in €	Z sofort	Wirkungen auf die Größen aus A.1
+Mülleimer und Hinweisschilder	3.750	–	0	ab 2: f(Strand) × 0,6
+Strandkontrollen und Bußgelder	4.500	150	−8	ab 1: f(Strand) × 0,5, T −1, Z −3
+Brutzonen am Strand abzäunen	3.000	–	−3	ab 1: V +6, T −2, Z −2
+Maschinelle Strandreinigung	4.500	350	0	ab 1: Reinigung 60 %, V −3, T +2
+Netz-Rückgabestation im Hafen	4.500	150	+2	ab 1: f(Meer) × 0,55, F −2
+Meeresschutzgebiet ausweisen	7.500	–	−8	ab 1: F −6, f(Meer) × 0,8, W −3, Z −3; ab 1: V +8
+Schonende Fanggeräte fördern	4.800	–	+2	ab 1: F −4, W −1; ab 2: V +3
+Abfallabgabe für Schiffe im Hafen	4.200	100	+1	ab 1: f(Meer) × 0,45
+Pfand auf Einwegverpackungen	6.000	–	−4	ab 1 für 2: W −3, Z −2; ab 2: f(Strand) × 0,5, f(Land) × 0,5
+Müllfänger an den Flussmündungen	5.250	200	+1	ab 1: f(Land) × 0,35
+Abwasser-Einleitverbot	7.500	–	−6	ab 1: Wasser −8, f(Land) × 0,8; ab 1 für 3: W −6, Z −3; ab 4: W +2
+Flussaue renaturieren	5.700	–	+2	ab 3: Wasser −5, f(Land) × 0,85, V +3
+Kreuzfahrtanleger ausbauen	5.250	–	−2	ab 1: T +4, W +4, f(Meer) × 1,3, Wasser +1, Einnahmen +300 €
+Fangquoten anheben	750	–	+4	sofort: W +5, F +5
+Gewerbegebiet erweitern	4.500	–	+2	ab 1: W +7, f(Land) × 1,25, Wasser +2
+Siegel für sanften Tourismus	3.750	–	+1	ab 1 für 2: T −4; ab 3: T +7, f(Strand) × 0,85
+Offshore-Windpark genehmigen	5.250	–	−3	sofort für 2: V −4; ab 2: W +6, Erwärmung −2
+Regionale Fischvermarktung	3.000	100	+2	ab 1: W +3, F −2
+Umweltauflagen für Hotels	3.000	–	−3	ab 1: f(Strand) × 0,8, f(Land) × 0,9, Wasser −2; ab 1 für 2: T −12, Z −2; ab 3: T +5
+Kurtaxe für Gäste	1.800	–	−5	ab 1: T −3, Einnahmen +900 €, Z −3
+Freiwillige Strand-Aufräumaktion	1.800	–	+2	–
+Bürgerdialog und Infokampagne	1.500	–	+10	–
+Umweltbildung an Schulen	3.000	–	+3	ab 2: Z +5; ab 3: f(Strand) × 0,75
+Umstiegshilfe für betroffene Betriebe	4.500	–	+3	ab 1 für 4: W +4, Z +2
+Kooperation mit der Küstenfischerei	3.750	–	+4	ab 1: F −2, Z +2; ab 1 für 2: W −2
+Die Aufräumaktion entfernt zusätzlich sofort 90 % des Strandmülls. Sie und der Bürgerdialog lassen sich wiederholen und werden dabei teurer. Nach einer Kooperation mit der Küstenfischerei kostet das Schutzgebiet sofort nur 3 statt 8 Punkte Akzeptanz.
+
+A.3 Sollkurs und Testpartien
+
+Tabelle A2: Sollkurs der Kennzahlen je Runde, Strandmüll in Teilen pro 100 m, sonst in Prozent (eigene Darstellung, generiert mit KI)
+Kennzahl	1	2	3	4	5	6	7	8	9	10–12
+Meeresgesundheit	53	55	57	60	64	68	70	72	74	75
+Artenvielfalt	50	52	53	57	61	65	69	72	74	75
+Strandmüll	175	135	105	85	60	48	42	36	26	19
+Wirtschaft	50,3	50,7	51	52	53	54	54,7	55,3	56	56
+Tourismus	58,3	58,7	59	59,3	59,7	60	60,7	61,3	62	62
+Akzeptanz	61,7	61,3	61	60,7	60,3	60	60	60	60	60
+
+Tabelle A3: Entscheidungen der Testpartien je Runde, ohne die Partie „Keine Maßnahmen“ (eigene Darstellung, generiert mit KI)
+Runde	Nur Aufräumen	Nur Ökonomie	Nur Ökologie	Ursachen zuerst	Nur ohne Nachteile
+1	Aufräumaktion	Kreuzfahrtanleger	Mülleimer und Schilder	Mülleimer und Schilder, Fischvermarktung	Mülleimer und Schilder, Fischvermarktung, Aufräumaktion
+2	–	Gewerbegebiet	Netz-Rückgabe	Netz-Rückgabe	Netz-Rückgabe
+3	–	Fangquoten	Pfand	Müllfänger	Müllfänger
+4	Strandreinigung	Hotelauflagen	Strandkontrollen	Umweltbildung	Umweltbildung
+5	Aufräumaktion	Tourismussiegel	–	–	Aufräumaktion
+6	Aufräumaktion	Kurtaxe	Flussaue	Pfand, Bürgerdialog	Flussaue
+7	Aufräumaktion	–	Brutzonen	Brutzonen	–
+8	Aufräumaktion	Fischvermarktung	Hafenabgabe	Hafenabgabe	Hafenabgabe, Aufräumaktion
+9	–	–	Müllfänger	Umstiegshilfe	Umstiegshilfe
+10	Aufräumaktion	–	–	Aufräumaktion	Aufräumaktion
+11	Aufräumaktion	–	Schutzgebiet	Kooperation	Aufräumaktion
+12	Aufräumaktion	–	–	–	Aufräumaktion
