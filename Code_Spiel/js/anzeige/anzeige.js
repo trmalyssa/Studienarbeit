@@ -63,8 +63,8 @@ function kopfleisteAnzeigen() {
   const balken = el("akzeptanzBalken");
   balken.style.width = z.akzeptanz + "%";
   balken.style.backgroundColor = zielwert("akzeptanz").farbe(z.akzeptanz);
-  el("akzeptanzSperre").style.left = AKZEPTANZ_SPERRE + "%";
-  el("akzeptanzSperre").parentNode.title = "Ziel: mind. " + AKZEPTANZ_MINDEST + " %. Unter " + AKZEPTANZ_SPERRE +
+  el("akzeptanzMarke").style.left = AKZEPTANZ_MINDEST + "%";   // Zielwert wie in Einführung und Rundenbericht
+  el("akzeptanzMarke").parentNode.title = "Ziel: mind. " + AKZEPTANZ_MINDEST + " %. Unter " + AKZEPTANZ_SPERRE +
     " % sind einschränkende Maßnahmen gesperrt.";
 }
 

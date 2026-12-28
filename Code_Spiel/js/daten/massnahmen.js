@@ -434,8 +434,8 @@ export const QUELLEN_MODELL = [
   { thema: "Quellen des Mülls (Strand, Fischerei und Schifffahrt, Flüsse) als Orientierung für die Anteile",
     name: "OSPAR, Quality Status Report 2023: Marine Litter (Thematic Assessment)",
     url: "https://oap.ospar.org/media/filer_public/41/1b/411b78c2-cb52-46e6-b239-a38a00c38ed1/p00878_qsr2023_marine_litter_ta.pdf" },
-  { thema: "Drei Säulen der Nachhaltigkeit", name: "Brundtland-Bericht „Our Common Future“, 1987",
-    url: "https://sustainabledevelopment.un.org/content/documents/5987our-common-future.pdf" },
+  { thema: "Drei Säulen der Nachhaltigkeit", name: "Enquete-Kommission „Schutz des Menschen und der Umwelt“, Bundestagsdrucksache 13/11200, 1998",
+    url: "https://dserver.bundestag.de/btd/13/112/1311200.pdf" },
   { thema: "Starke und schwache Nachhaltigkeit", name: "von Egan-Krieger, Ott und Voget (bpb, APuZ), 2007",
     url: "https://www.bpb.de/apuz/30431/der-schutz-des-naturerbes-als-postulat-der-zukunftsverantwortung" }
 ];
