@@ -351,13 +351,13 @@ Wie streng die Bewertung ist, zeigt eine Testpartie ganz ohne Maßnahmen, die im
 
 3.5.3 Kompetenzprofil
 
-Die Auswertung zeigt zusätzlich ein Kompetenzprofil. Vier seiner fünf Werte leitet es aus dem Spielverlauf ab, den fünften aus dem Quiz. Anders als das Stealth Assessment, das Kompetenzen aus Handlungen im Spiel erschließt (vgl. Shute 2011, S. 504), beschreibt es vor allem Ergebnisse. „Ursachen statt Symptome“ gibt volle Punkte ab einer Senkung des Mülleintrags um 70 %, etwas weniger, als ohne Reinigung für den Schwellenwert nötig wäre. „Vorausschauend handeln“ übernimmt den Wert der Ökologie in den Runden 4 bis 9, in denen frühere Entscheidungen wirken. „Säulen abwägen“ und „Menschen mitnehmen“ beruhen auf dem Schnitt der schwächsten beziehungsweise der sozialen Säule. Eine Kompetenzmessung im testtheoretischen Sinn ist das nicht.
+Die Auswertung zeigt zusätzlich ein Kompetenzprofil. Vier seiner fünf Werte leitet es aus dem Spielverlauf ab, den fünften aus dem Quiz. Anders als das Stealth Assessment, das Kompetenzen aus Handlungen im Spiel erschließt (vgl. Shute 2011, S. 504), beschreibt es vor allem Ergebnisse. „Ursachen statt Symptome“ gibt volle Punkte ab einer Senkung des Mülleintrags um 70 %, etwas weniger, als ohne Reinigung für den Schwellenwert nötig wäre. „Vorausschauend handeln“ übernimmt den Wert der Ökologie in den Runden 4 bis 9, in denen frühere Entscheidungen wirken. „Säulen abwägen“ und „Menschen mitnehmen“ beruhen auf dem Schnitt der schwächsten beziehungsweise der sozialen Säule. Eine Kompetenzmessung im testtheoretischen Sinn ist das nicht, worauf auch die Auswertung hinweist.
 
 3.6 Rückmeldung und Lerninhalte
 
 3.6.1 Rückmeldung im Spiel
 
-Die Rückmeldung orientiert sich an den drei Fragen von Hattie und Timperley (2007, S. 86). Die Frage „Wohin gehe ich?“ beantwortet die Einführung, die das Ziel mit sechs Balken und ihren Marken zeigt. Während des Spiels zeigen die Kopfleiste und das einklappbare Fenster „Zustand der Region“ alle Kennzahlen und das Budget (Abbildung 6). Die Balken sind nach einer Ampel gefärbt, und eine Marke zeigt den Zielwert. Weil Farbe nicht das einzige Mittel sein darf, um Informationen zu vermitteln (vgl. W3C 2023, Erfolgskriterium 1.4.1), steht neben jedem Balken der Zahlenwert. Nicht einheitlich ist die Marke der Akzeptanz: In der Kopfleiste steht sie bei der Akzeptanzsperre von 50 %, in der Einführung beim Zielwert von 55 %.
+Die Rückmeldung orientiert sich an den drei Fragen von Hattie und Timperley (2007, S. 86). Die Frage „Wohin gehe ich?“ beantwortet die Einführung, die das Ziel mit sechs Balken und ihren Marken zeigt. Während des Spiels zeigen die Kopfleiste und das einklappbare Fenster „Zustand der Region“ alle Kennzahlen und das Budget (Abbildung 6). Die Balken sind nach einer Ampel gefärbt, und eine Marke zeigt den Zielwert. Weil Farbe nicht das einzige Mittel sein darf, um Informationen zu vermitteln (vgl. W3C 2023, Erfolgskriterium 1.4.1), steht neben jedem Balken der Zahlenwert.
 
 Die Frage „Wie komme ich voran?“ beantwortet der Rundenbericht (Abbildung 10). Er nennt die Entscheidungen der Runde, die Wirkungen früherer Beschlüsse, die jetzt einsetzen oder enden, und die Veränderung der Kennzahlen. Die Rundenwertung nennt den Rundenscore und zeigt, welche Kennzahl hinter dem Sollkurs lag und ab welchem Wert es volle Punkte gegeben hätte. Der Bericht erklärt damit nicht nur, was passiert ist, sondern auch warum, wie es Shute (2008, S. 177) für wirksames Feedback fordert.
 
@@ -377,7 +377,7 @@ Wissen wird über 13 Infopunkte auf der Karte vermittelt. Acht haben direkten B
 
 [Abbildung 12: Infopunkt „Wie viel Müll ist zu viel?“ (links) und zugehörige Quizfrage nach Runde 1 mit Erklärung (rechts) (Quelle: eigenes Spiel „Ocean Balance“, Bildschirmfoto mit KI aufgenommen)]
 
-Das Quiz fragt in der ersten Runde die beiden Pflicht-Infopunkte ab, danach gibt es höchstens eine Frage pro Runde, teils als Bonusfrage ohne Wertung. Vorrang haben Fragen zur Spielmechanik, etwa zu Zielkonflikten, zum Unterschied von Bestand und Eintrag oder zu starker und schwacher Nachhaltigkeit. Das Abschlussquiz stellt eine Frage zu jedem der sechs freiwilligen Infopunkte mit Spielbezug, sodass sich die Beschäftigung mit dem Wissen lohnt, ohne erzwungen zu werden. Jede Antwort wird erklärt, und Fragen zu Fakten nennen bis auf eine Ausnahme ihre Quelle. Ein eigenes Fenster „Quellen“ nennt außerdem die Daten, auf denen das Modell beruht, und die Spielinfo erklärt die Bewertungsregeln.
+Das Quiz fragt in der ersten Runde die beiden Pflicht-Infopunkte ab, danach gibt es höchstens eine Frage pro Runde, teils als Bonusfrage ohne Wertung. Vorrang haben Fragen zur Spielmechanik, etwa zu Zielkonflikten, zum Unterschied von Bestand und Eintrag oder zu starker und schwacher Nachhaltigkeit. Das Abschlussquiz stellt eine Frage zu jedem der sechs freiwilligen Infopunkte mit Spielbezug, sodass sich die Beschäftigung mit dem Wissen lohnt, ohne erzwungen zu werden. Jede Antwort wird erklärt, und alle Fragen zu Fakten nennen ihre Quelle. Ein eigenes Fenster „Quellen“ nennt außerdem die Daten, auf denen das Modell beruht, und die Spielinfo erklärt die Bewertungsregeln.
 
 3.6.3 Auswertung und Reflexion
 
@@ -452,7 +452,7 @@ Die Lernanwendung ist auf Empfehlung der Betreuerin mit HTML und CSS umgesetzt. 
 
 Diese Wahl passt zur Anforderung A10. Die Anwendung läuft in aktuellen Browsern, ohne Installation und ohne Konto, und Lehrbeauftragte können sie über einen Link teilen.
 
-Der Code verzichtet auf Frameworks, Programmbibliotheken und einen Build-Schritt, bei dem ein Werkzeug (Bundler) den Code vor der Auslieferung zusammenfasst. Insgesamt umfasst das Spiel rund 8.300 Zeilen JavaScript in 47 Modulen, davon rund 860 für den Simulationskern, und rund 3.400 Zeilen CSS.
+Der Code verzichtet auf Frameworks, Programmbibliotheken und einen Build-Schritt, bei dem ein Werkzeug (Bundler) den Code vor der Auslieferung zusammenfasst. Insgesamt umfasst das Spiel rund 8.300 Zeilen JavaScript in 47 Modulen, davon rund 860 für den Simulationskern, und rund 3.450 Zeilen CSS.
 
 Versioniert wurde der Code in einem Git-Projektarchiv. Die Fassungen in Abschnitt 3.8 sind durch dieses Archiv und eigene Bildschirmaufnahmen belegt, die Ausgangsfassung durch die gespeicherten Protokolle der Entwicklungssitzungen. Die Anwendung ist unter [Adresse des Spiels ergänzen] erreichbar, der Quellcode liegt [Ablageort ergänzen].
 
@@ -545,7 +545,7 @@ Die Bedienung berücksichtigt einzelne Grundsätze der Web Content Accessibility
 
 Die Anwendung benötigt keine serverseitige Programmlogik, ein Webserver für statische Dateien genügt. Dauerhaft gespeichert werden nur die Sprachwahl und die Rangliste, und zwar im lokalen Speicher des Browsers (vgl. Haverbeke 2024, Kap. 18). Optional kann die Rangliste online geführt werden, im ausgelieferten Stand ist diese Anbindung aber nicht eingerichtet. Für einen öffentlichen Betrieb wären Prüfregeln gegen gefälschte Einträge und eine Moderation der Namen nötig.
 
-In der Rangliste stehen der selbst gewählte Name, die Scores und Endwerte der Partie. Weitere Daten erhebt das Spiel nicht, was dem Grundsatz der Datenminimierung entspricht (vgl. Europäisches Parlament & Rat der Europäischen Union 2016, Art. 5 Abs. 1 lit. c). Der Hosting-Dienst verarbeitet aber die IP-Adresse der Spielenden, und auch Google erhält sie, weil der Browser die Schriftarten von Google Fonts nachlädt. Für einen Einsatz in der Hochschule sollten die Schriftarten deshalb lokal eingebunden und ein kurzer Datenschutzhinweis ergänzt werden.
+In der Rangliste stehen der selbst gewählte Name, die Scores und Endwerte der Partie. Weitere Daten erhebt das Spiel nicht, was dem Grundsatz der Datenminimierung entspricht (vgl. Europäisches Parlament & Rat der Europäischen Union 2016, Art. 5 Abs. 1 lit. c). Nur der Hosting-Dienst verarbeitet die IP-Adresse der Spielenden. Damit sie nicht zusätzlich an Google geht, liegen die Schriftarten lokal im Projekt. Für einen Einsatz in der Hochschule sollte noch ein kurzer Datenschutzhinweis ergänzt werden.
 
 4.7 Test
 
@@ -579,7 +579,7 @@ A5	Akzeptanz als Kennzahl, Sperre für einschränkende Maßnahmen, drei Personen
 A6	Müllmodell und Maßnahmenwahl als Kernhandlung, Wissen zählt 20 %	erfüllt	3.5.2, 3.6.2
 A7	drei Level, Rundenbericht mit Ursachen, Kegelrobbe, Rangliste nur außerhalb der Runden	in der Gestaltung erfüllt, Budget am Ende aber nicht mehr knapp; Wirkung nicht empirisch geprüft	3.2, 3.5.3, 3.6
 A8	drei Entscheidungen pro Runde, kurze Texte, reduzierte Oberfläche	teilweise erfüllt: viele Regeln im Hintergrund	3.2, 3.8.2
-A9	Quellen bei Infopunkten, Fakten und fast allen Faktenfragen im Quiz, Fenster „Quellen“	teilweise erfüllt: Sollkurs nur rückblickend, Wirkungen erst nach der Entscheidung sichtbar	3.6.2, 3.8.2
+A9	Quellen bei Infopunkten, Fakten und allen Faktenfragen im Quiz, Fenster „Quellen“	teilweise erfüllt: Sollkurs nur rückblickend, Wirkungen erst nach der Entscheidung sichtbar	3.6.2, 3.8.2
 A10	Browser ohne Installation, Einführung, Hinweise in Runde 1, Reflexionsfragen für eine Nachbesprechung	teilweise erfüllt: Spieldauer nicht erhoben, Begleitmaterial fehlt, Spielinhalte nur auf Deutsch	3.2, 3.6.1, 3.6.3, 4.1, 4.5
 Vollständig umgesetzt sind A1 und A6, in der Gestaltung auch A7. Besonders der Unterschied zwischen Bestand und Eintrag des Mülls ist als Regel im Spiel verankert. Wer nur aufräumt, sieht den Strand nach wenigen Runden wieder vermüllt (Abbildung 8), und auch die Meeresgesundheit bleibt dann kaum über dem Niveau eines Spiels ohne Maßnahmen (Abbildung 18). Von den dort gezeigten Testpartien hebt nur „Ursachen zuerst“ sie über den Zielwert.
 
@@ -637,7 +637,7 @@ Leitfrage 3 galt den Stärken und Grenzen. Stark ist die Anwendung darin, dass 
 
 Der wichtigste nächste Schritt ist eine empirische Evaluation mit Studierenden. Der Sammelband von Blötz (2015a, S. 212) stellt die vier Evaluationsebenen von Kirkpatrick vor, nämlich Reaktion, Lernen, Verhalten und Resultate. Bei Trainingsmaßnahmen werde meist nur auf den ersten beiden Ebenen gemessen, und bei Planspielen sei es vermutlich kaum anders. Eine Evaluation sollte deshalb mindestens das Verständnis von Zielkonflikten und Verzögerungen vor und nach dem Spiel messen und mit einer Vergleichsgruppe arbeiten (vgl. Sitzmann 2011; Döring 2023).
 
-Für Lehrbeauftragte wäre Begleitmaterial sinnvoll, etwa ein Ablauf für eine Nachbesprechung, der sich an den sechs Phasen im Sammelband von Blötz (2015a, S. 233–236) orientiert und die Reflexionsfragen des Spiels aufgreift. Technisch sollten die Schriftarten lokal eingebunden und das Modell durch Unit-Tests abgesichert werden.
+Für Lehrbeauftragte wäre Begleitmaterial sinnvoll, etwa ein Ablauf für eine Nachbesprechung, der sich an den sechs Phasen im Sammelband von Blötz (2015a, S. 233–236) orientiert und die Reflexionsfragen des Spiels aufgreift. Technisch sollte das Modell durch Unit-Tests abgesichert werden.
 
 Inhaltlich ließen sich die im Projektarchiv gesicherten Rundenereignisse wieder einbauen. Eine Algenblüte etwa, die schwächer ausfällt, wenn vorher das Abwasser-Einleitverbot umgesetzt wurde, würde vorausschauendes Handeln sichtbar belohnen. Denkbar sind außerdem eine vollständige Übersetzung der Spielinhalte, eine optionale Anzeige der Wirkungen vor der Wahl und zusätzliche Regionen, etwa an der Ostsee. Vor allem sollte jede Maßnahme einen spürbaren Nachteil bekommen und das Budget bis zum Ende knapp bleiben, damit sich Zielkonflikte nicht mehr umgehen lassen. An der Grundidee würde all das nichts ändern: Wer im Spiel nur aufräumt, kommt nicht ans Ziel.
 
