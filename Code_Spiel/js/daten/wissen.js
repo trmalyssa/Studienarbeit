@@ -233,6 +233,7 @@ export const FRAGEN = [
 
   // Runde 3
   { id: "druck", runde: 3, art: "vorab",
+    quelle: { name: "NOAA Ocean Service, How does pressure change with ocean depth?", url: "https://oceanservice.noaa.gov/facts/pressure.html" },
     frage: "Um wie viel steigt der Wasserdruck mit jeweils 10 m Wassertiefe?",
     antworten: ["um etwa 0,1 bar", "um etwa 1 bar", "um etwa 10 bar", "um etwa 100 bar"], richtig: 1,
     erklaerung: "Druck ist Kraft pro Fläche: p = ρ · g · h ≈ 1.025 kg/m³ · 9,81 m/s² · 10 m ≈ 100.000 N/m² " +
@@ -247,7 +248,7 @@ export const FRAGEN = [
 
   // Fragen zum Drei-Säulen-Modell und zu Zielkonflikten (Runden 4, 6, 9 und 10)
   { id: "saeulen", runde: 4, art: "spiel",
-    quelle: { name: "Weltkommission für Umwelt und Entwicklung, Our Common Future (Brundtland-Bericht), 1987", url: "https://sustainabledevelopment.un.org/content/documents/5987our-common-future.pdf" },
+    quelle: { name: "Enquete-Kommission „Schutz des Menschen und der Umwelt“, Bundestagsdrucksache 13/11200, 1998", url: "https://dserver.bundestag.de/btd/13/112/1311200.pdf" },
     frage: "Wofür steht das Drei-Säulen-Modell der Nachhaltigkeit?",
     antworten: [
       "Ökologie, Ökonomie und Soziales sollen gleichzeitig berücksichtigt werden.",
@@ -272,7 +273,7 @@ export const FRAGEN = [
       "Einheimischen und Gästen auf Widerstand, und wer die Last trägt, ist nicht immer derjenige, der " +
       "profitiert. Im Spiel kostet ein solcher Beschluss deshalb dauerhaft Zustimmung." },
   { id: "starke", runde: 9, art: "spiel",
-    quelle: { name: "Ott und Döring, Der Schutz des Naturerbes als Postulat der Zukunftsverantwortung (bpb, APuZ)", url: "https://www.bpb.de/apuz/30431/der-schutz-des-naturerbes-als-postulat-der-zukunftsverantwortung" },
+    quelle: { name: "von Egan-Krieger, Ott und Voget, Der Schutz des Naturerbes als Postulat der Zukunftsverantwortung (bpb, APuZ)", url: "https://www.bpb.de/apuz/30431/der-schutz-des-naturerbes-als-postulat-der-zukunftsverantwortung" },
     frage: "Was unterscheidet starke von schwacher Nachhaltigkeit?",
     antworten: [
       "Bei starker Nachhaltigkeit gilt Naturkapital als nicht durch Geld oder Technik ersetzbar.",

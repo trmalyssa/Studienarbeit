@@ -157,7 +157,7 @@ export function auswertungZeigen() {
 
   // Kompetenzprofil und Zielkonflikte
   html += '<section class="bericht-block"><h3>Dein Kompetenzprofil</h3>' +
-    '<p class="klein">Aus deinem Spielverhalten abgeleitet, ohne zusätzliche Fragen.</p>' +
+    '<p class="klein">Berechnet aus dem Verlauf deiner Region und dem Quiz. Eine Messung deiner Fähigkeiten ist es nicht.</p>' +
     '<ul class="profil-liste">' + kompetenzProfil(z).map(function (k) {
       return '<li><div class="profil-kopf"><span>' + k.name + "</span><strong>" + k.wert + " von 100</strong></div>" +
         '<div class="profil-balken" role="img" aria-label="' + k.name + ": " + k.wert + ' von 100"><span style="width:' + k.wert +

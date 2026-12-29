@@ -197,8 +197,8 @@ export function konflikte(z, anzahl) {
   return liste.sort(function (a, b) { return b.fall - a.fall; }).slice(0, anzahl || 3);
 }
 
-// Kompetenzprofil (vereinfachte Stealth Assessment): Aus dem Spielverhalten wird abgeleitet,
-// wie gut jemand Nachhaltigkeit anwendet. Jede Kompetenz hat eine Messgröße (Beleg) und einen Wert 0 bis 100.
+// Kompetenzprofil: Beschreibt vor allem Ergebnisse (Verlauf der Region) und das Quiz. Es misst keine Fähigkeiten.
+// Jede Kompetenz hat eine Messgröße (Beleg) und einen Wert 0 bis 100.
 export function kompetenzProfil(z) {
   const gespielt = z.verlauf.filter(function (s) { return s.runde >= 1; });
   const mittel = function (liste, f) {
